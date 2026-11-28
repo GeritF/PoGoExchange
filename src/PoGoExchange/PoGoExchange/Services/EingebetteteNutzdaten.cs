@@ -12,11 +12,14 @@ namespace PoGoExchange.Services;
 // an Datenbestand.Laden, damit sie nicht vom Inhalt der echten Daten abhaengen.
 // Version stammt aus nutzdaten_info.csv (Schluessel "Version"); Exportpakete
 // lassen sich nur bei gleicher Version einspielen.
+// Schreibweisen (schreibweisen.csv) dienen nur dem Einlesen fremder Listen;
+// fehlen sie (z.B. in Tests), gelten nur die eigenen Texte.
 public sealed record Nutzdaten(
   IReadOnlyList<Pokemon> Pokemon,
   IReadOnlyList<PokemonForm> Formen,
   IReadOnlyList<RegionBereich> Regionen,
-  string Version = "");
+  string Version = "",
+  IReadOnlyList<SchreibweisenEintrag>? Schreibweisen = null);
 
 public static class EingebetteteNutzdaten
 {
@@ -41,6 +44,7 @@ public static class EingebetteteNutzdaten
       Lesen<Pokemon, PokemonMap>("pokemon.csv"),
       Lesen<PokemonForm, PokemonFormMap>("formen.csv"),
       Lesen<RegionBereich, RegionBereichMap>("regionen.csv"),
-      version);
+      version,
+      Lesen<SchreibweisenEintrag, SchreibweisenEintragMap>("schreibweisen.csv"));
   }
 }

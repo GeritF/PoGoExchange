@@ -600,8 +600,17 @@ gewohnten Darstellung. Die dritte Zeile erscheint nur bei "pruefen" oder
 
 Zeilen der fremden Liste, die keiner bekannten Form zugeordnet werden
 konnten, stehen am Ende in einem aufklappbaren Bereich "Nicht erkannte
-Zeilen", jeweils mit Zeilennummer, Text und Grund. Erkannt werden derzeit nur
-Zeilen mit Dex-Nummer (`#4 ...`).
+Zeilen", jeweils mit Zeilennummer, Text und Grund. Darunter folgt bei Bedarf
+ein Bereich "Hinweise zu erkannten Zeilen": Zeilen, die uebernommen wurden,
+aber auffaellig waren, z.B. "Nummer #1 passt nicht zum Namen, verwendet: #6
+Glurak".
+
+Fremde Listen muessen nicht mit dieser App erstellt sein. Erkannt werden
+auch Zeilen ohne Dex-Nummer, abweichende Schreibweisen ("Flabebe", "Ho Oh",
+"Nidoran w"), Merkmale an beliebiger Stelle ("Weibliches Quabbel",
+"Schillerndes Glumanda") und Ueberschriften wie "Suche:", "Biete:" oder
+"Tausche 1:1". Die Regeln stehen in Teil 3 unter "Einlesen von
+Tauschlisten".
 
 ## Abgleich zwischen Geraeten (z.B. Handy und PC)
 
@@ -887,6 +896,38 @@ Einschraenkungen:
 - Es gibt hoechstens eine Auffang-Region. Fehlt sie, gilt der Name
   `Unbekannt`.
 
+### schreibweisen.csv
+
+Abweichende Schreibweisen in fremden Tauschlisten (siehe "Einlesen von
+Tauschlisten" in Teil 3). Wird nur ueber Programmaenderungen gepflegt.
+
+| Spalte       | Inhalt                                                   |
+|--------------|----------------------------------------------------------|
+| Bereich      | `Merkmal`, `Pokemon` oder `Abschnitt`                    |
+| Schreibweise | Wie es in fremden Listen steht, z.B. `weibliches`        |
+| Ziel         | Je nach Bereich, siehe unten                             |
+| Geschlecht   | Nur bei `Pokemon`: `Weiblich` oder `Maennlich`           |
+
+- **Merkmal:** Ziel ist `Shiny`, `Weiblich`, `Maennlich`, `Dynamax` oder
+  `Gigadynamax`. Beispiele: `schillernd` -> Shiny, `weibchen` -> Weiblich,
+  `(m)` -> Maennlich.
+- **Pokemon:** Ziel ist eine Dex-Nummer. Fuer Pokemon, deren Geschlecht Teil
+  der Art ist: `nidoran` mit `Weiblich` ergibt #29, mit `Maennlich` #32.
+- **Abschnitt:** Ziel ist `abzugeben` oder `fehlt`. Beispiele: `biete`,
+  `tausche`, `ueber` -> abzugeben; `suche`, `wunschliste` -> fehlt.
+
+Was nicht in die Tabelle gehoert, weil der Vergleich es allgemein erledigt:
+Gross-/Kleinschreibung, Akzente, `ss` fuer das Eszett, Umlaute als `ae` oder
+`a`, Leerzeichen, Bindestriche und Doppelpunkte in Namen. Deshalb Woerter mit
+Umlaut auch mit Umlaut eintragen (`maennliche` mit echtem ae-Umlaut); daraus
+ergeben sich beide Varianten. Die Texte, die das Programm selbst schreibt
+("Shiny", "Weiblich", "fehlt", ...), gelten immer und stehen nicht in der
+Tabelle; "1:1" in Ueberschriften erkennt das Programm selbst.
+
+Tests pruefen die Tabelle: Jede Zeile ist gueltig, kein Vergleichsschluessel
+fuehrt zu zwei Zielen, und kein Pokemon-Name und kein Wort eines Formtexts
+ist ein Merkmalswort.
+
 ### nutzdaten_info.csv
 
 Schluessel-Wert-Paare zu den Nutzdaten.
@@ -1077,9 +1118,10 @@ Abzugeben:
   Abschnitte und Regionen entfallen.
 - "Abzugeben" steht ohne Region am Ende, getrennt durch eine Trennlinie aus
   20 Bindestrichen. Fehlen "1:1" und "fehlt", entfaellt die Trennlinie.
-- Beim Einlesen gilt das letzte Wort einer Ueberschrift als Abschnitt; eine
-  Region ist nicht noetig. Aeltere Listen mit "<Region> abzugeben:" werden
-  deshalb weiterhin erkannt. Die Trennlinie wird wie anderer Text ignoriert.
+- Beim Einlesen entscheidet "1:1" bzw. das erste Abschnittswort einer
+  Ueberschrift; eine Region ist nicht noetig. Aeltere Listen mit
+  "<Region> abzugeben:" werden deshalb weiterhin erkannt. Die Trennlinie
+  wird wie anderer Text ignoriert (siehe "Einlesen von Tauschlisten").
 - Innerhalb eines Abschnitts wird nach Dex-Nummer und dann nach
   Eintragstext sortiert.
 - Zeilenende ist immer ein einfacher Zeilenvorschub, unabhaengig vom
@@ -1269,42 +1311,93 @@ innerhalb des Textes bleiben erhalten, nur am Anfang und Ende wird getrimmt.
 
 ## Einlesen von Tauschlisten
 
-Grundregeln:
+Fremde Listen stammen oft nicht aus dieser App. Das Einlesen ist deshalb
+grosszuegig, meldet aber alles, was es nicht sicher zuordnen kann.
 
-- Als Eintrag gilt jede Zeile der Form `#<DexNr> ...`, optional mit
-  Aufzaehlungszeichen `-` oder `*` davor. Alle anderen Zeilen (z.B. eine
-  Begruessung) werden ignoriert.
-- Eine Zeile, die mit `:` endet, ist eine Ueberschrift. Das letzte Wort davor
-  bestimmt den Abschnitt (`1:1`, `fehlt` oder `abzugeben`). Eine
-  Ueberschrift mit unbekanntem Abschnitt beendet den aktuellen Abschnitt,
-  damit nachfolgende Eintraege nicht falsch zugeordnet werden.
-- Die Region in der Ueberschrift wird nicht ausgewertet, massgeblich ist die
-  Dex-Nummer.
-- Gross- und Kleinschreibung spielt keine Rolle, Windows-Zeilenenden sind
-  erlaubt.
+**Zeilenarten:**
 
-Ablauf pro Eintrag:
+- **Eintrag** ist jede Zeile mit `#<DexNr>` (optional mit
+  Aufzaehlungszeichen davor) und jede Zeile, die mit einem
+  Aufzaehlungszeichen beginnt und mindestens einen Buchstaben enthaelt, auch
+  ohne Dex-Nummer. Aufzaehlungszeichen sind `-`, `*`, der Punkt U+2022, der
+  Gedankenstrich U+2013 und der Mittelpunkt U+00B7. Eine Trennlinie aus
+  Strichen ist deshalb kein Eintrag.
+- **Ueberschrift** ist jede andere Zeile, die mit `:` endet, auch mit
+  Aufzaehlungszeichen ("- Biete:"). Ausserdem eine kurze Zeile ohne
+  Doppelpunkt (hoechstens drei Woerter, "1:1" zaehlt nicht mit), die keinen
+  Pokemon-Namen, aber "1:1" oder ein Abschnittswort enthaelt, z.B. "Suche",
+  "Biete Shinys", "*Tausche 1 zu 1*".
+- Alle anderen Zeilen (Begruessung, laengere Saetze) werden ignoriert.
 
-1. Abschnitt aus der letzten Ueberschrift uebernehmen.
-2. Aufzaehlungszeichen und `#<DexNr>` abtrennen.
-3. Zaehler `(a/b)` und Zaehlbedingungen `[...]` am Ende abtrennen und
-   ignorieren.
-4. Den Rest an ` - ` ausserhalb von Anfuehrungszeichen zerlegen.
-5. Im ersten Teil den bekannten Namen zu dieser Dex-Nummer abtrennen, der
-   Rest ist die Form.
-6. Die uebrigen Teile als Merkmale erkennen: `Form (beliebig)`, Geschlecht,
-   `Shiny`, Regionsname, `Dynamax`/`Gigadynamax`, Kostuem, Hintergrund.
-7. Bei `Form (beliebig)` bleibt die Form leer. Steht zusaetzlich eine Form
+**Abschnitt einer Ueberschrift:**
+
+1. Enthaelt sie "1:1" (auch "1 zu 1"): `1:1`.
+2. Sonst entscheidet das erste Abschnittswort von links: `abzugeben` (z.B.
+   abzugeben, biete, habe, ueber, doppelt, tausche) oder `fehlt` (z.B.
+   fehlt, suche, wunschliste). Die Woerter stehen in `schreibweisen.csv`.
+3. Sonst `fehlt`.
+
+Eintraege vor der ersten Ueberschrift oder ganz ohne Ueberschrift gehoeren
+zu `fehlt`. Die Region in der Ueberschrift wird nicht ausgewertet:
+"Zapdos" unter "Galar:" ist das normale Zapdos; eine Regionalform muss in der
+Zeile selbst stehen. Gross- und Kleinschreibung spielt keine Rolle,
+Windows-Zeilenenden sind erlaubt.
+
+**Ablauf pro Eintrag:**
+
+1. Aufzaehlungszeichen und gegebenenfalls `#<DexNr>` abtrennen.
+2. Zaehler `(a/b)` und Zaehlbedingungen `[...]` am Ende abtrennen und
+   ignorieren. Ausnahme: Ist der Inhalt der eckigen Klammer ein
+   Merkmalswort (z.B. `[m]`), bleibt er stehen.
+3. Den Rest an ` - ` ausserhalb von Anfuehrungszeichen zerlegen.
+4. Im ersten Teil:
+   - Pokemon, deren Geschlecht Teil der Art ist, aufloesen: "Nidoran" mit
+     einem Geschlechtswort direkt dahinter (dort auch `w` oder `m`) oder
+     direkt davor ergibt #29 bzw. #32 ("Nidoran w", "Nidoran (m)",
+     "Weibliches Nidoran").
+   - Merkmalswoerter an beliebiger Stelle herausnehmen und setzen:
+     Shiny, Geschlecht, Dynamax ("Weibliches Quabbel", "Shiny Glumanda",
+     "Quabbel (w)"). Ein einzelnes `w` oder `m` ohne Klammern zaehlt nur bei
+     Nidoran, damit "Icognito W" und "Groesse M" Formen bleiben.
+   - Den Namen suchen (siehe unten). Was danach uebrig bleibt, ist die Form.
+5. Die uebrigen Teile als Merkmale erkennen: `Form (beliebig)`, Geschlecht,
+   Shiny, Regionsname, Dynamax/Gigadynamax, Kostuem, Hintergrund; dazu die
+   Merkmalswoerter aus `schreibweisen.csv` ("- Schillernd").
+6. Bei `Form (beliebig)` bleibt die Form leer. Steht zusaetzlich eine Form
    oder Region dabei, ist das ein Fehler.
-8. Sonst die Form ueber Dex-Nummer, Form und Region suchen.
+7. Sonst die Form ueber Pokemon, Form und Region suchen; der Form-Text darf
+   abweichend geschrieben sein ("Groesse M").
 
-Eintraege, die sich nicht zuordnen lassen, landen mit Zeilennummer und Grund
-in einer Fehlerliste, z.B. "Dex-Nummer 999 unbekannt", "Name passt nicht zu
-#4 (Glumanda)", "Unbekannter Bestandteil: Glitzer" oder "Form nicht
-gefunden". Eintraege vor der ersten gueltigen Ueberschrift werden ebenfalls
-gemeldet. Freie Texte stehen in Anfuehrungszeichen, deshalb duerfen sie
-selbst keine enthalten. Trennstriche innerhalb von Anfuehrungszeichen
-stoeren nicht.
+**Namen und Schreibweisen:** Namen und Formtexte werden ueber
+Vergleichsschluessel verglichen. Gleich gelten Schreibweisen, die sich nur
+unterscheiden in Gross-/Kleinschreibung, Akzenten ("Flabebe" mit oder ohne
+Akut oder Gravis), `ss` statt Eszett, Umlauten als `ae` oder `a`
+("Unratuetox", "Unratutox"), Leerzeichen, Bindestrichen, Doppelpunkten und
+Punkten ("Ho Oh", "Typ Null", "Porygon 2") sowie dem unsichtbaren
+Emoji-Zeichen U+FE0F hinter den Geschlechtszeichen U+2640 und U+2642. Ein Name
+darf in fremden Listen auf bis zu drei Woerter verteilt sein; Pokemon-Namen
+selbst enthalten keine Leerzeichen. Passen mehrere Laengen ("Porygon" und
+"Porygon 2"), gewinnt die zur Dex-Nummer passende, sonst die laengste.
+
+**Name vor Nummer:** Steht eine Dex-Nummer dabei, die nicht zum erkannten
+Namen passt oder unbekannt ist, gilt der Name: Menschen vertippen sich eher
+bei der Nummer. Der Eintrag wird uebernommen und als Hinweis gemeldet, z.B.
+"Nummer #1 passt nicht zum Namen, verwendet: #6 Glurak". Wird kein Name
+erkannt, ist das ein Fehler ("Name passt nicht zu #4 (Glumanda)" bzw. ohne
+Nummer "Name nicht erkannt").
+
+**Fehler** landen mit Zeilennummer und Grund in einer Fehlerliste, z.B.
+"Dex-Nummer 999 unbekannt", "Name nicht erkannt", "Unbekannter Bestandteil:
+Glitzer", "Form nicht gefunden", "Geschlecht widerspruechlich angegeben"
+("Weibliches Quabbel - Maennlich") oder "Geschlecht passt nicht zu Nidoran"
+(mit U+2640). Freie Texte stehen in Anfuehrungszeichen, deshalb duerfen sie
+selbst keine enthalten. Trennstriche innerhalb von Anfuehrungszeichen stoeren
+nicht.
+
+**Warum das Herausnehmen der Merkmalswoerter sicher ist:** Pokemon-Namen
+enthalten keine Leerzeichen und sind nie selbst ein Merkmalswort; Formtexte
+enthalten keine Klammern (`FormVerwaltung.FormTextFehler`) und kein
+Merkmalswort. Beides pruefen Tests gegen die echten Nutzdaten.
 
 ## Abgleich der Merkmale mit fremden Listen
 
@@ -1615,6 +1708,13 @@ zugeordnet werden koennen.
   Markierung in der Liste. So bleibt die Auswahl erhalten, wenn das Suchfeld
   sie voruebergehend ausblendet. Die
   Aufbereitung fuer die Anzeige uebernimmt `Services/ListenAnzeige.cs`.
+- Das Einlesen fremder Listen liegt in `Services/TauschlistenImport.cs`.
+  Den Vergleich abweichender Schreibweisen bildet
+  `Services/VergleichsSchluessel.cs`. `Katalog` haelt dazu einmalig
+  aufbereitete Schluessel der Namen (`PokemonZuSchreibweise`,
+  `FormZuSchreibweise`) und die Tabelle `schreibweisen.csv` als
+  `Katalog.Schreibweisen` (`Services/Schreibweisen.cs`). Hinweise
+  (`ImportHinweis`) reicht `Abgleich` an die Ergebnisseite durch.
 - Der Regionsfilter ist `ListenAnzeige.RegionPasst`; `Suche`, `Habe`, `Ueber`,
   `SuchBearbeitung.Ziele`, `HabeBearbeitung.Ziele` und `FormVerwaltung.Pokemon`
   nehmen die Region als optionalen Parameter (null = alle). In der Oberflaeche

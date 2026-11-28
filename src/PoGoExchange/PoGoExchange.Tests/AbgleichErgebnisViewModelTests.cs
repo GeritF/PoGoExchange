@@ -87,4 +87,18 @@ public class AbgleichErgebnisViewModelTests : IDisposable
     Assert.Empty(vm.Abschnitte);
     Assert.False(vm.HatFehler);
   }
+
+  [Fact]
+  public void FalscheDexNummer_WirdUebernommen_UndAlsHinweisGezeigt()
+  {
+    var vm = Abgleichen(MitGlumandaSuche(), "Kanto abzugeben:\n- #1 Glumanda - Shiny\n");
+
+    Assert.False(vm.HatFehler);
+    var treffer = Assert.Single(Assert.Single(vm.Abschnitte).Treffer);
+    Assert.Equal("#4 Glumanda - Shiny (0/2)", treffer.Ich);
+    Assert.True(vm.HatHinweise);
+    var hinweis = Assert.Single(vm.Hinweise);
+    Assert.StartsWith("Zeile 2:", hinweis);
+    Assert.Contains("verwendet: #4 Glumanda", hinweis);
+  }
 }

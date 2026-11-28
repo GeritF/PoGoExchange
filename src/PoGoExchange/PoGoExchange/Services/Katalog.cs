@@ -23,6 +23,10 @@ public sealed class Katalog
   private readonly Dictionary<int, Pokemon> _pokemonNachDex;
   private readonly ILookup<Guid, PokemonForm> _formenNachPokemon;
 
+  // Vergleichsschluessel der Namen (siehe VergleichsSchluessel);
+  // null bei einem Schluessel, der zu mehreren Pokemon passt
+  private readonly Dictionary<string, Pokemon?> _pokemonNachSchluessel = new();
+
   // Regionen fuer die Gruppierung der Tauschliste (siehe Hinweis oben)
   private readonly List<RegionBereich> _regionenMitBereich;
   private readonly List<string> _regionenReihenfolge;
@@ -31,7 +35,8 @@ public sealed class Katalog
   public Katalog(
     IEnumerable<Pokemon> pokemon,
     IEnumerable<PokemonForm> formen,
-    IEnumerable<RegionBereich> regionen)
+    IEnumerable<RegionBereich> regionen,
+    IEnumerable<SchreibweisenEintrag>? schreibweisen = null)
   {
     _pokemon = pokemon.ToDictionary(p => p.Guid);
     _formen = formen.ToDictionary(f => f.Guid);
@@ -39,6 +44,21 @@ public sealed class Katalog
       .GroupBy(p => p.DexNr)
       .ToDictionary(g => g.Key, g => g.First());
     _formenNachPokemon = _formen.Values.ToLookup(f => f.PokemonGuid);
+    foreach (var p in _pokemon.Values)
+    {
+      foreach (var schluessel in VergleichsSchluessel.Bilden(p.Name))
+      {
+        if (
+          !_pokemonNachSchluessel.TryAdd(schluessel, p) &&
+          _pokemonNachSchluessel[schluessel] != p
+        )
+        {
+          _pokemonNachSchluessel[schluessel] = null;
+        }
+      }
+    }
+
+    Schreibweisen = new Schreibweisen(schreibweisen ?? [], PokemonZuDex);
 
     var alle = regionen.ToList();
     _regionenMitBereich =
@@ -63,6 +83,9 @@ public sealed class Katalog
       _regionenReihenfolge.Add(_auffangRegion);
     }
   }
+
+  // Abweichende Schreibweisen fuer das Einlesen fremder Listen
+  public Schreibweisen Schreibweisen { get; }
 
   // Reihenfolge der Ueberschriften in der Tauschliste (siehe Hinweis oben):
   // Regionen mit Bereich nach Dex-Nummer, Regionen ohne Bereich zuletzt
@@ -114,6 +137,33 @@ public sealed class Katalog
     return _formenNachPokemon[pokemonGuid].FirstOrDefault(f =>
       string.Equals(f.Form, form, StringComparison.OrdinalIgnoreCase) &&
       string.Equals(f.Region, region, StringComparison.OrdinalIgnoreCase));
+  }
+
+  // Pokemon zu einer Schreibweise aus einer fremden Liste, z.B. "Flabebe"
+  // oder "Ho Oh" (siehe VergleichsSchluessel); null, wenn unbekannt oder
+  // mehrdeutig
+  public Pokemon? PokemonZuSchreibweise(string text)
+  {
+    foreach (var schluessel in VergleichsSchluessel.Bilden(text))
+    {
+      if (_pokemonNachSchluessel.TryGetValue(schluessel, out var pokemon) && pokemon != null)
+      {
+        return pokemon;
+      }
+    }
+
+    return null;
+  }
+
+  // Wie FormSuchen, der Form-Text darf aber abweichend geschrieben sein
+  // (z.B. "Groesse M" mit oe). Eine genau passende Form hat Vorrang.
+  public PokemonForm? FormZuSchreibweise(Guid pokemonGuid, string form, string region)
+  {
+    return
+      FormSuchen(pokemonGuid, form, region)
+      ?? _formenNachPokemon[pokemonGuid].FirstOrDefault(f =>
+        string.Equals(f.Region, region, StringComparison.OrdinalIgnoreCase) &&
+        VergleichsSchluessel.Passt(f.Form, form));
   }
 
   public Pokemon? PokemonZuGuid(Guid pokemonGuid)

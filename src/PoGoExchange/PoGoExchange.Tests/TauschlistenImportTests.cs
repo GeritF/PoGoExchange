@@ -184,7 +184,7 @@ public class TauschlistenImportTests
 
   [Theory]
   [InlineData("- #999 Irgendwas - Shiny", "Dex-Nummer 999 unbekannt")]
-  [InlineData("- #4 Glurak - Shiny", "Name passt nicht")]
+  [InlineData("- #4 Xyz - Shiny", "Name passt nicht zu #4 (Glumanda)")]
   [InlineData("- #4 Glumanda - Glitzer", "Unbekannter Bestandteil: Glitzer")]
   [InlineData("- #37 Vulpix - Galar", "Form nicht gefunden")]
   [InlineData("- #669 Flab\u00e9b\u00e9 Blau", "Form nicht gefunden")]
@@ -199,13 +199,13 @@ public class TauschlistenImportTests
   }
 
   [Fact]
-  public void EintragOhneAbschnitt_LandetInFehlerliste()
+  public void EintragOhneUeberschrift_GiltAlsFehlt()
   {
     var import = TauschlistenImport.Einlesen(_katalog, "- #4 Glumanda\n");
 
-    Assert.Empty(import.Eintraege);
-    var fehler = Assert.Single(import.Fehler);
-    Assert.Contains("keinem bekannten Abschnitt", fehler.Grund);
+    Assert.Empty(import.Fehler);
+    var eintrag = Assert.Single(import.Eintraege);
+    Assert.Equal("fehlt", eintrag.Abschnitt);
   }
 
   [Fact]
@@ -228,20 +228,20 @@ public class TauschlistenImportTests
   }
 
   [Fact]
-  public void UnbekannteUeberschrift_BeendetAbschnitt()
+  public void UnbekannteUeberschrift_GiltAlsFehlt()
   {
     var text =
-      "Kanto fehlt:\n" +
+      "Kanto abzugeben:\n" +
       "- #4 Glumanda\n" +
-      "Kanto Wunschliste:\n" +
+      "Kanto Sonstiges:\n" +
       "- #6 Glurak\n";
 
     var import = TauschlistenImport.Einlesen(_katalog, text);
 
-    var eintrag = Assert.Single(import.Eintraege);
-    Assert.Equal(_glumandaForm.Guid, eintrag.FormGuid);
-    var fehler = Assert.Single(import.Fehler);
-    Assert.Equal(4, fehler.ZeilenNummer);
+    Assert.Empty(import.Fehler);
+    Assert.Equal(2, import.Eintraege.Count);
+    Assert.Equal("abzugeben", import.Eintraege[0].Abschnitt);
+    Assert.Equal("fehlt", import.Eintraege[1].Abschnitt);
   }
 
   [Fact]

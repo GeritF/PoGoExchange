@@ -165,4 +165,139 @@ public class NutzdatenTests
     Assert.Contains(pokemon, p => p.InGoVerfuegbar);
     Assert.Contains(pokemon, p => !p.InGoVerfuegbar);
   }
+
+  // Kein Vergleichsschluessel darf zu zwei Pokemon fuehren, sonst waere ein
+  // Name in fremden Listen nicht mehr eindeutig (siehe VergleichsSchluessel)
+  [Fact]
+  public void Namen_VergleichsschluesselSindEindeutig()
+  {
+    var pokemon = EingebetteteNutzdaten.Lesen<Pokemon, PokemonMap>("pokemon.csv");
+
+    var doppelt = pokemon
+      .SelectMany(p => VergleichsSchluessel.Bilden(p.Name).Select(s => (s, p.DexNr)))
+      .Distinct()
+      .GroupBy(x => x.s)
+      .Where(g => g.Count() > 1)
+      .Select(g => g.Key + ": " + string.Join(", ", g.Select(x => x.DexNr)))
+      .ToList();
+    Assert.True(pokemon.Count > 0, "Keine Pokemon gelesen");
+    Assert.Empty(doppelt);
+  }
+
+  // Ebenso fuer die Formtexte eines Pokemon (bei gleicher Region)
+  [Fact]
+  public void Formen_VergleichsschluesselSindProPokemonEindeutig()
+  {
+    var formen = EingebetteteNutzdaten.Lesen<PokemonForm, PokemonFormMap>("formen.csv");
+
+    var doppelt = formen
+      .SelectMany(f => VergleichsSchluessel.Bilden(f.Form)
+        .Select(s => (f.PokemonGuid, s, Region: f.Region.ToLowerInvariant(), f.Guid)))
+      .Distinct()
+      .GroupBy(x => (x.PokemonGuid, x.s, x.Region))
+      .Where(g => g.Count() > 1)
+      .Select(g => $"{g.Key.PokemonGuid}: '{g.Key.s}' Region '{g.Key.Region}'")
+      .ToList();
+    Assert.True(formen.Count > 0, "Keine Formen gelesen");
+    Assert.Empty(doppelt);
+  }
+
+  private static Func<int, Pokemon?> PokemonZuDex(List<Pokemon> pokemon)
+  {
+    return dex => pokemon.FirstOrDefault(p => p.DexNr == dex);
+  }
+
+  [Fact]
+  public void Schreibweisen_SindGueltig()
+  {
+    var pokemon = EingebetteteNutzdaten.Lesen<Pokemon, PokemonMap>("pokemon.csv");
+    var eintraege =
+      EingebetteteNutzdaten.Lesen<SchreibweisenEintrag, SchreibweisenEintragMap>(
+        "schreibweisen.csv");
+
+    var ungueltig = eintraege
+      .Select(e => (e, Grund: Schreibweisen.EintragPruefen(e, PokemonZuDex(pokemon))))
+      .Where(x => x.Grund != null)
+      .Select(x => $"{x.e.Schreibweise}: {x.Grund}")
+      .ToList();
+    Assert.True(eintraege.Count > 0, "Keine Schreibweisen gelesen");
+    Assert.Empty(ungueltig);
+  }
+
+  // Kein Vergleichsschluessel darf zu zwei verschiedenen Merkmalen fuehren,
+  // auch nicht zusammen mit den eigenen Texten ("Shiny", "Weiblich", ...)
+  [Fact]
+  public void Schreibweisen_MerkmalsschluesselSindEindeutig()
+  {
+    var eintraege =
+      EingebetteteNutzdaten.Lesen<SchreibweisenEintrag, SchreibweisenEintragMap>(
+        "schreibweisen.csv");
+    List<(string Schreibweise, string Ziel)> alle =
+    [
+      ("Shiny", "Shiny"),
+      ("Weiblich", "Weiblich"),
+      ("M\u00e4nnlich", "Maennlich"),
+      ("Dynamax", "Dynamax"),
+      ("Gigadynamax", "Gigadynamax"),
+      .. eintraege
+        .Where(e => e.Bereich == Schreibweisen.BereichMerkmal)
+        .Select(e => (e.Schreibweise, e.Ziel))
+    ];
+
+    var doppelt = alle
+      .SelectMany(x => VergleichsSchluessel.Bilden(x.Schreibweise)
+        .Select(s => (s, Ziel: x.Ziel.ToLowerInvariant())))
+      .Distinct()
+      .GroupBy(x => x.s)
+      .Where(g => g.Count() > 1)
+      .Select(g => g.Key)
+      .ToList();
+    Assert.Empty(doppelt);
+  }
+
+  // Voraussetzung dafuer, dass der Import Merkmalswoerter an beliebiger
+  // Stelle herausnehmen darf: Kein Name und kein Wort eines Formtexts ist ein
+  // Merkmalswort, und kein Formtext enthaelt eine Klammer.
+  [Fact]
+  public void NamenUndFormtexte_EnthaltenKeineMerkmalswoerter()
+  {
+    var pokemon = EingebetteteNutzdaten.Lesen<Pokemon, PokemonMap>("pokemon.csv");
+    var formen = EingebetteteNutzdaten.Lesen<PokemonForm, PokemonFormMap>("formen.csv");
+    var eintraege =
+      EingebetteteNutzdaten.Lesen<SchreibweisenEintrag, SchreibweisenEintragMap>(
+        "schreibweisen.csv");
+    var schreibweisen = new Schreibweisen(eintraege, PokemonZuDex(pokemon));
+
+    var woerter = pokemon.Select(p => p.Name)
+      .Concat(formen.SelectMany(f => f.Form.Split(' ', StringSplitOptions.RemoveEmptyEntries)))
+      .Distinct()
+      .ToList();
+    var treffer = woerter
+      .Where(w => schreibweisen.Merkmal(w) != null || w.IndexOfAny(['(', '[']) >= 0)
+      .ToList();
+    Assert.True(woerter.Count > 0, "Keine Woerter gelesen");
+    Assert.Empty(treffer);
+  }
+
+  [Fact]
+  public void Schreibweisen_AbschnittsschluesselSindEindeutig()
+  {
+    var eintraege =
+      EingebetteteNutzdaten.Lesen<SchreibweisenEintrag, SchreibweisenEintragMap>(
+        "schreibweisen.csv");
+
+    var abschnitte = eintraege
+      .Where(e => e.Bereich == Schreibweisen.BereichAbschnitt)
+      .ToList();
+    var doppelt = abschnitte
+      .SelectMany(e => VergleichsSchluessel.Bilden(e.Schreibweise)
+        .Select(s => (s, Ziel: e.Ziel.ToLowerInvariant())))
+      .Distinct()
+      .GroupBy(x => x.s)
+      .Where(g => g.Count() > 1)
+      .Select(g => g.Key)
+      .ToList();
+    Assert.True(abschnitte.Count > 0, "Keine Abschnittswoerter gelesen");
+    Assert.Empty(doppelt);
+  }
 }

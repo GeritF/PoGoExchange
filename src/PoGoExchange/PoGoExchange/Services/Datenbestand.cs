@@ -386,7 +386,7 @@ public sealed class Datenbestand
       formen.Add(eigene);
     }
 
-    Katalog = new Katalog(daten.Pokemon, formen, daten.Regionen);
+    Katalog = new Katalog(daten.Pokemon, formen, daten.Regionen, daten.Schreibweisen);
   }
 
   private void KonsistenzMelden()

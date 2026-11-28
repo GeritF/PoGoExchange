@@ -6,7 +6,7 @@ Entwicklung in einem neuen Chat fortsetzt. Was das Programm tut und warum,
 steht in der `README.md`; diese Datei wiederholt das nicht, sondern verweist
 darauf.
 
-Stand: 2026-11-27, 349 Tests gruen.
+Stand: 2026-11-27, 431 Tests gruen.
 
 ## Inhalt
 
@@ -85,9 +85,11 @@ Stand: 2026-11-27, 349 Tests gruen.
 ### Echte Nutzdaten (eingebaut)
 
 - `pokemon.csv` mit 1025 Pokemon (Spalte `InGoVerfuegbar`, Kategorie
-  `Paradox`), `formen.csv` mit 1262 Formen, `nutzdaten_info.csv` Version 2,
-  Stand 2026-11-26. Erstellt in einem eigenen Chat nach Gerits
-  `NUTZDATEN_PFLEGE.md` (nicht im Repository).
+  `Paradox`), `formen.csv` mit 1262 Formen, `nutzdaten_info.csv` Version 3,
+  Stand 2026-11-27. Erstellt in einem eigenen Chat nach Gerits
+  `NUTZDATEN_PFLEGE.md` (nicht im Repository). Version 3 kam mit
+  `schreibweisen.csv` hinzu (Einlesen fremder Listen, siehe unten); diese
+  Datei wird nur ueber Programmaenderungen gepflegt.
 - Tests sind entkoppelt: `TestNutzdaten` mit den frueheren 11 Pokemon.
 - Eigene Formen, die es offiziell gibt, werden beim Laden uebernommen
   (`FormAbgleich`). Mit Gerits Daten erprobt: Icognito "?" und "!" wurden
@@ -127,6 +129,36 @@ Stand: 2026-11-27, 349 Tests gruen.
   Pokemon-Auswahl und Region der neuen Form). Von Gerit geprueft und bewusst
   so belassen.
 
+### Einlesen fremder Listen (eingebaut, drei Runden)
+
+- **Schreibweisen:** `VergleichsSchluessel` macht Namen und Formtexte
+  vergleichbar (Klein, ohne Akzente, ss, Umlaute als ae und a, ohne
+  Leerzeichen/Bindestrich/Doppelpunkt/Punkt, ohne U+FE0F). `Katalog` baut
+  die Schluessel der Namen einmal auf (`PokemonZuSchreibweise`,
+  `FormZuSchreibweise`). Ein Name darf auf bis zu drei Woerter verteilt
+  sein ("Ho Oh").
+- **Name vor Nummer** (Gerits Festlegung): Passt die Dex-Nummer nicht zum
+  erkannten Namen, gilt der Name; der Eintrag wird uebernommen und als
+  Hinweis gemeldet (`ImportHinweis`, auf der Ergebnisseite unter "Nicht
+  erkannte Zeilen" als "Hinweise zu erkannten Zeilen").
+- **`schreibweisen.csv`** (Nutzdaten, `Schreibweisen`): Merkmalswoerter
+  (schillernd, weibliches, (w), ...), Pokemon mit Geschlecht in der Art
+  (nidoran -> #29/#32) und Abschnittswoerter (biete, tausche, ueber ->
+  abzugeben; suche -> fehlt). Erweiterbar per Programmupdate.
+- **Merkmalswoerter an beliebiger Stelle** im ersten Teil ("Weibliches
+  Quabbel"). Einzelnes `w`/`m` zaehlt nur bei Nidoran ("Icognito W",
+  "Groesse M" bleiben Formen). Widerspruechliches Geschlecht ist ein Fehler.
+- **Zeilen ohne Dex-Nummer:** Aufzaehlungszeichen (`-`, `*`, U+2022, U+2013,
+  U+00B7) plus Buchstabe. Nicht erkannte Zeilen landen als "Name nicht
+  erkannt" in der Fehlerliste.
+- **Ueberschriften:** Endung `:` oder hoechstens drei Woerter ohne
+  Pokemon-Namen mit "1:1" oder Abschnittswort. "1:1" gewinnt, sonst das
+  erste Abschnittswort, sonst "fehlt". Ohne Ueberschrift gilt "fehlt"
+  (frueher: Fehler "in keinem bekannten Abschnitt"; eine unbekannte
+  Ueberschrift beendete den Abschnitt).
+- Einzelheiten und Beispiele: README, Teil 3 "Einlesen von Tauschlisten",
+  und Teil 2 "schreibweisen.csv".
+
 ### Bildschirmtastatur (eingebaut)
 
 - Zentral in `MainView.axaml.cs` fuer alle Seiten: Bei offener Tastatur
@@ -146,7 +178,8 @@ Alle Dienste liegen in `src/PoGoExchange/PoGoExchange/Services/`:
   (`SuchBearbeitung`), "Habe ich" (`HabeZeilen`, `HabeBearbeitung`),
   "Habe ich ueber" (`UeberBearbeitung`), Entwickeln und Hochziehen
   (`Entwicklung`)
-- Tauschliste erzeugen (`Tauschliste`) und einlesen (`TauschlistenImport`),
+- Tauschliste erzeugen (`Tauschliste`) und einlesen (`TauschlistenImport`,
+  mit `VergleichsSchluessel` und `Schreibweisen` auch fuer fremde Listen),
   Abgleich (`Abgleich`, `AngebotsVergleich`)
 - "+ Mehrere" (`SammelSuche`, mit Region und Shiny-Verfuegbarkeit)
 - Regionsfilter fuer Listen und Auswahlseiten (`ListenAnzeige.RegionPasst`)
@@ -332,6 +365,11 @@ sollen nicht erneut vorgeschlagen werden, ausser Gerit fragt danach.
   in `nutzdaten_info.csv` erhoehen (und `Stand` setzen). Der Import von
   Exportpaketen prueft diese Version; ohne Erhoehung wuerde ein Paket aus
   einer neueren Programmversion nicht als solches erkannt.
+- `schreibweisen.csv` betrifft Exportpakete nicht; eine Erhoehung ist dafuer
+  nicht noetig. Woerter mit Umlaut mit echtem Umlaut eintragen (daraus
+  entstehen beide Varianten ae und a). Neue Zeilen pruefen die
+  `NutzdatenTests` (gueltig, eindeutig, keine Kollision mit Namen und
+  Formtexten).
 - GUIDs nie neu erzeugen; vorhandene Zeilen nur aendern.
 
 ### Tests
@@ -413,7 +451,18 @@ sollen nicht erneut vorgeschlagen werden, ausser Gerit fragt danach.
   Lesen aelterer Dateien (Testdaten) an der fehlenden Kopfzeile.
 - **Sichtbarkeit fuer Tests:** Das Testprojekt sieht nur `public`-Mitglieder
   (kein `InternalsVisibleTo`). Methoden, die ein Test direkt aufruft, muessen
-  `public` sein; nur intern genutzte bleiben `internal` oder `private`.
+  `public` sein; nur intern genutzte bleiben `internal` oder `private`. Das
+  gilt auch fuer Konstanten wie `Tauschliste.AbschnittFehlt`; Tests
+  verwenden dort den Text (`"fehlt"`).
+- **Zaehlbedingungen am Zeilenende:** Der Import entfernt `[...]` am Ende als
+  Zaehlbedingung. "Quabbel [m]" verlor so zunaechst das Geschlecht; jetzt
+  bleibt eine Klammer stehen, deren Inhalt ein Merkmalswort ist. Bei neuen
+  Schreibweisen mit Klammern daran denken.
+- **Testkataloge im Code** enthalten nur die Pokemon, die der Test anlegt.
+  Eine Dex-Nummer, die dort fehlt, ist "unbekannt" (anderer Hinweistext als
+  "passt nicht zum Namen"); passende Nummer waehlen.
+- **Leere `Dictionary` mit `new()`** anlegen; ob ein leerer
+  Sammlungsausdruck `[]` fuer `Dictionary` uebersetzt, ist nicht geprueft.
 - **Android, Speichern-Dialog:** Android haengt die Dateiendung selbst an
   ("abc.zip.zip"). Deshalb wird dort der Name ohne `.zip` vorgeschlagen
   (`OperatingSystem.IsAndroid()` in `MainView.axaml.cs`). Eine vorhandene
@@ -528,8 +577,10 @@ sollen nicht erneut vorgeschlagen werden, ausser Gerit fragt danach.
 | Entwickeln         | Ein Exemplar auf eine andere Form umstellen                  |
 | Hochziehen         | Beim Entwickeln eine Suchzeile auf die neue Form mitnehmen   |
 | passt / pruefen    | Ergebnis des Merkmalsvergleichs mit einer fremden Liste      |
-| Nutzdaten          | Pokemon, Formen, Regionen; werden mit dem Programm geliefert |
+| Nutzdaten          | Pokemon, Formen, Regionen, Schreibweisen; mit dem Programm   |
 | + Mehrere          | Viele Suchzeilen auf einmal anlegen (intern `SammelSuche`)   |
+| Schreibweise       | Abweichende Schreibung in fremden Listen (schreibweisen.csv) |
+| Hinweis (Import)   | Uebernommene, aber auffaellige Zeile einer fremden Liste     |
 | Regionsfilter      | Auswahl "Region" unter dem Suchfeld (Dex- oder Form-Region)  |
 | Eigene Listen      | Export/Import aller eigenen Daten als Datei (Exportpaket)    |
 | Sicherung          | ZIP der eigenen Daten in `sicherungen/`, mit Aufraeumregeln  |
@@ -539,18 +590,10 @@ sollen nicht erneut vorgeschlagen werden, ausser Gerit fragt danach.
 
 ### Als Naechstes
 
-- **Nidoran beim Einlesen fremder Listen:** Die Namen enthalten die Symbole
-  U+2640 und U+2642. Zusaetzlich Schreibweisen wie "Nidoran w", "Nidoran
-  weiblich", "Nidoran (w)" bzw. "Nidoran m", "Nidoran maennlich",
-  "Nidoran (m)" erkennen.
 - **Button "Erhalten" direkt in der Liste "Suche ich"** an jeder Zeile.
 - **Button "Erhalten" im Abgleich-Ergebnis** bei "Er hat, was ich suche".
-- **Fremde Listen ohne Dex-Nummer erkennen:** Spieler ohne die App
-  schreiben Listen ohne `#Nummer`, mit abweichenden Leerzeichen oder anderen
-  Trennern. Vorher festlegen, welche Zeilen erkannt werden sollen (z.B.
-  ueber den Namen). Mindestens alle Zeilen mit Aufzaehlungszeichen, die nicht
-  erkannt wurden, in einer einsehbaren Liste zeigen, statt nur "nichts
-  erkannt".
+  Nach dem vorigen Punkt bauen: Beide nutzen die Seite "Erhalten" mit
+  Vorbelegung (Hinweis aus dem Hauptchat).
 
 ### Spaeter
 

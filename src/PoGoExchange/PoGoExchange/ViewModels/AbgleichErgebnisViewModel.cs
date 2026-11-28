@@ -37,6 +37,12 @@ public sealed class AbgleichErgebnisViewModel : SeiteViewModel
       .. ergebnis.Fehler
         .Select(f => $"Zeile {f.ZeilenNummer}: {f.Zeile.Trim()} ({f.Grund})")
     ];
+
+    Hinweise =
+    [
+      .. ergebnis.Hinweise
+        .Select(h => $"Zeile {h.ZeilenNummer}: {h.Zeile.Trim()} ({h.Text})")
+    ];
   }
 
   public override string Titel => "Abgleich";
@@ -50,6 +56,13 @@ public sealed class AbgleichErgebnisViewModel : SeiteViewModel
   public bool HatFehler => Fehler.Count > 0;
 
   public string FehlerTitel => $"Nicht erkannte Zeilen ({Fehler.Count})";
+
+  // Uebernommene Zeilen mit Auffaelligkeit, z.B. falsche Dex-Nummer
+  public IReadOnlyList<string> Hinweise { get; }
+
+  public bool HatHinweise => Hinweise.Count > 0;
+
+  public string HinweiseTitel => $"Hinweise zu erkannten Zeilen ({Hinweise.Count})";
 
   private void Hinzufuegen(
     List<TrefferAbschnitt> abschnitte,

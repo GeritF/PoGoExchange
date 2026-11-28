@@ -27,6 +27,9 @@ public sealed class AbgleichErgebnis
 
   // Nicht zuordenbare Zeilen der fremden Liste
   public required IReadOnlyList<ImportFehler> Fehler { get; init; }
+
+  // Uebernommene, aber auffaellige Zeilen der fremden Liste
+  public IReadOnlyList<ImportHinweis> Hinweise { get; init; } = [];
 }
 
 public static class Abgleich
@@ -133,7 +136,8 @@ public static class Abgleich
       EinsZuEins = Sortieren(liste1),
       ErHat = Sortieren(liste2),
       ErSucht = Sortieren(liste3),
-      Fehler = fremd.Fehler
+      Fehler = fremd.Fehler,
+      Hinweise = fremd.Hinweise
     };
   }
 

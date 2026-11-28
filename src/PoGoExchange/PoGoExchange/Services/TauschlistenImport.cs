@@ -21,17 +21,54 @@ public sealed class ImportEintrag : ListenEintrag
 // Eine Zeile, die nicht zugeordnet werden konnte
 public sealed record ImportFehler(int ZeilenNummer, string Zeile, string Grund);
 
+// Eine uebernommene Zeile, die aber auffaellig war (z.B. Dex-Nummer passt
+// nicht zum Namen)
+public sealed record ImportHinweis(int ZeilenNummer, string Zeile, string Text);
+
 public sealed class ImportErgebnis
 {
   public required IReadOnlyList<ImportEintrag> Eintraege { get; init; }
   public required IReadOnlyList<ImportFehler> Fehler { get; init; }
+  public IReadOnlyList<ImportHinweis> Hinweise { get; init; } = [];
 }
 
 public static class TauschlistenImport
 {
+  // Hoechstens so viele Woerter bilden einen Namen (z.B. "Ho Oh", "Typ Null")
+  private const int MaxNamensWoerter = 3;
+
+  // Hoechstens so viele Woerter hat eine Ueberschrift ohne Doppelpunkt
+  // ("Biete Shinys"); laengere Zeilen sind Text, z.B. eine Begruessung
+  private const int MaxUeberschriftWoerter = 3;
+
+  // Aufzaehlungszeichen: - * Punkt (U+2022) Gedankenstrich (U+2013)
+  // Mittelpunkt (U+00B7)
+  private const string Aufzaehlung = "[-*\u2022\u2013\u00b7]";
+
   // Eintragszeile: optionales Aufzaehlungszeichen, dann #DexNr und Rest
   private static readonly Regex EintragMuster = new(
-    @"^(?:[-*]\s*)?#(\d{1,5})\s+(.+)$",
+    "^(?:" + Aufzaehlung + @"\s*)?#(\d{1,5})\s+(.+)$",
+    RegexOptions.CultureInvariant);
+
+  // Eintragszeile ohne Dex-Nummer: Aufzaehlungszeichen und Text mit
+  // mindestens einem Buchstaben (eine Trennlinie "-----" ist kein Eintrag)
+  private static readonly Regex AufzaehlungMuster = new(
+    "^" + Aufzaehlung + @"\s*(.*\p{L}.*)$",
+    RegexOptions.CultureInvariant);
+
+  // "1:1" oder "1 zu 1" in einer Ueberschrift
+  private static readonly Regex EinsZuEinsMuster = new(
+    @"1\s*(?::|zu)\s*1",
+    RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+
+  // Trennt eine Ueberschrift in Woerter (Satzzeichen und Sternchen entfallen)
+  private static readonly Regex WortTrenner = new(
+    @"[^\p{L}\p{N}]+",
+    RegexOptions.CultureInvariant);
+
+  // Klammer direkt nach einem Wort, z.B. "Nidoran(w)": davor trennen
+  private static readonly Regex KlammerMuster = new(
+    @"(?<=\S)(?=[\(\[])",
     RegexOptions.CultureInvariant);
 
   // Zaehler "(1/3)" am Zeilenende
@@ -44,18 +81,14 @@ public static class TauschlistenImport
     "\\s*\\[[^\\[\\]\"]*\\]$",
     RegexOptions.CultureInvariant);
 
-  private static readonly string[] Abschnitte =
-  [
-    Tauschliste.AbschnittEinsZuEins,
-    Tauschliste.AbschnittFehlt,
-    Tauschliste.AbschnittAbzugeben
-  ];
-
   public static ImportErgebnis Einlesen(Katalog katalog, string text)
   {
     var eintraege = new List<ImportEintrag>();
     var fehler = new List<ImportFehler>();
-    string? abschnitt = null;
+    var hinweise = new List<ImportHinweis>();
+
+    // Ohne (erkannte) Ueberschrift gilt "fehlt"
+    var abschnitt = Tauschliste.AbschnittFehlt;
 
     var zeilen = text.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n');
     for (var i = 0; i < zeilen.Length; i++)
@@ -67,97 +100,181 @@ public static class TauschlistenImport
         continue;
       }
 
+      // Zeile mit #DexNr: immer ein Eintrag
+      var dexNr = 0;
+      string rest;
       var treffer = EintragMuster.Match(zeile);
-      if (!treffer.Success)
+      if (treffer.Success)
       {
-        if (zeile.EndsWith(':'))
-        {
-          // Ueberschrift; eine unbekannte beendet den aktuellen Abschnitt
-          abschnitt = AbschnittAusUeberschrift(zeile);
-        }
-
-        // Sonstiger Text (z.B. Begruessung) wird ignoriert
+        dexNr = int.Parse(treffer.Groups[1].Value, CultureInfo.InvariantCulture);
+        rest = treffer.Groups[2].Value;
+      }
+      else if (IstUeberschrift(katalog, zeile))
+      {
+        abschnitt = AbschnittAusUeberschrift(katalog, zeile);
         continue;
       }
-
-      if (abschnitt == null)
+      else if (AufzaehlungMuster.Match(zeile) is { Success: true } aufzaehlung)
       {
-        fehler.Add(new ImportFehler(nummer, zeile, "Eintrag steht in keinem bekannten Abschnitt"));
+        rest = aufzaehlung.Groups[1].Value;
+      }
+      else
+      {
+        // Sonstiger Text (z.B. Begruessung) wird ignoriert
         continue;
       }
 
       var eintrag = new ImportEintrag
       {
         Abschnitt = abschnitt,
-        DexNr = int.Parse(treffer.Groups[1].Value, CultureInfo.InvariantCulture),
+        DexNr = dexNr,
         ZeilenNummer = nummer,
         Zeile = zeile
       };
 
-      var grund = Auswerten(katalog, eintrag, treffer.Groups[2].Value);
+      var grund = Auswerten(katalog, eintrag, rest, out var hinweis);
       if (grund != null)
       {
         fehler.Add(new ImportFehler(nummer, zeile, grund));
         continue;
       }
 
+      if (hinweis != null)
+      {
+        hinweise.Add(new ImportHinweis(nummer, zeile, hinweis));
+      }
+
       eintraege.Add(eintrag);
     }
 
-    return new ImportErgebnis { Eintraege = eintraege, Fehler = fehler };
+    return new ImportErgebnis { Eintraege = eintraege, Fehler = fehler, Hinweise = hinweise };
   }
 
-  // "Kanto 1:1:" ergibt "1:1"; unbekannter Abschnitt ergibt null
-  private static string? AbschnittAusUeberschrift(string zeile)
+  // Ueberschrift ist eine Zeile, die mit ":" endet, oder eine kurze Zeile
+  // ohne Pokemon-Namen, die "1:1" oder ein Abschnittswort enthaelt
+  // ("Suche", "*Biete Shinys*"). Gilt auch fuer Zeilen mit
+  // Aufzaehlungszeichen ("- Biete:").
+  private static bool IstUeberschrift(Katalog katalog, string zeile)
   {
-    var ohneDoppelpunkt = zeile.Substring(0, zeile.Length - 1).TrimEnd();
-    var leerzeichen = ohneDoppelpunkt.LastIndexOf(' ');
-    var letztesWort = leerzeichen < 0
-      ? ohneDoppelpunkt
-      : ohneDoppelpunkt.Substring(leerzeichen + 1);
+    if (zeile.EndsWith(':'))
+    {
+      return true;
+    }
 
-    return Abschnitte.FirstOrDefault(a =>
-      string.Equals(a, letztesWort, StringComparison.OrdinalIgnoreCase));
+    // "1:1" bzw. "1 zu 1" zaehlt nicht als Wort ("Tausche 1 zu 1")
+    var einsZuEins = EinsZuEinsMuster.IsMatch(zeile);
+    var woerter = Woerter(EinsZuEinsMuster.Replace(zeile, " "));
+    if (woerter.Count > MaxUeberschriftWoerter)
+    {
+      return false;
+    }
+
+    if (woerter.Any(w => katalog.PokemonZuSchreibweise(w) != null))
+    {
+      return false;
+    }
+
+    return einsZuEins || woerter.Any(w => katalog.Schreibweisen.Abschnitt(w) != null);
+  }
+
+  // "1:1" irgendwo in der Ueberschrift ergibt "1:1", sonst entscheidet das
+  // erste Abschnittswort von links ("Biete" -> abzugeben); ohne Abschnittswort
+  // gilt "fehlt". Die Region in der Ueberschrift wird nicht ausgewertet.
+  private static string AbschnittAusUeberschrift(Katalog katalog, string zeile)
+  {
+    if (EinsZuEinsMuster.IsMatch(zeile))
+    {
+      return Tauschliste.AbschnittEinsZuEins;
+    }
+
+    foreach (var wort in Woerter(zeile))
+    {
+      var abschnitt = katalog.Schreibweisen.Abschnitt(wort);
+      if (abschnitt != null)
+      {
+        return abschnitt;
+      }
+    }
+
+    return Tauschliste.AbschnittFehlt;
+  }
+
+  private static List<string> Woerter(string zeile)
+  {
+    return [.. WortTrenner.Split(zeile).Where(w => w != "")];
   }
 
   // Wertet den Text nach "#DexNr" aus.
-  // Liefert null bei Erfolg, sonst den Grund fuer die Fehlerliste.
-  private static string? Auswerten(Katalog katalog, ImportEintrag eintrag, string rest)
+  // Liefert null bei Erfolg, sonst den Grund fuer die Fehlerliste. Der Name
+  // hat Vorrang vor der Dex-Nummer; passt die Nummer nicht dazu, wird der
+  // Eintrag uebernommen und hinweis gesetzt.
+  private static string? Auswerten(
+    Katalog katalog,
+    ImportEintrag eintrag,
+    string rest,
+    out string? hinweis)
   {
+    hinweis = null;
     rest = ZaehlerMuster.Replace(rest, "");
-    rest = BedingungenMuster.Replace(rest, "");
+    // Zaehlbedingungen wie "[Glueck]" entfallen; eine eckige Klammer, die ein
+    // Merkmalswort ist (z.B. "[m]"), bleibt stehen
+    rest = BedingungenMuster.Replace(
+      rest,
+      treffer => katalog.Schreibweisen.Merkmal(treffer.Value.Trim()) == null ? "" : treffer.Value);
     var teile = AnTrennernZerlegen(rest);
 
-    var pokemon = katalog.PokemonZuDex(eintrag.DexNr);
-    if (pokemon == null)
+    // Erster Teil: Name, optional gefolgt von der Form; Merkmalswoerter
+    // duerfen darin an beliebiger Stelle stehen ("Weibliches Quabbel")
+    var kopfFehler = KopfAufbereiten(katalog, eintrag, teile[0], out var kopf);
+    if (kopfFehler != null)
     {
-      return $"Dex-Nummer {eintrag.DexNr} unbekannt";
+      return kopfFehler;
     }
 
-    // Erster Teil: Name, optional gefolgt von der Form
-    var kopf = teile[0];
-    string formText;
-    if (string.Equals(kopf, pokemon.Name, StringComparison.OrdinalIgnoreCase))
+    var (pokemon, formText) = NameUndForm(katalog, kopf, eintrag.DexNr);
+    if (pokemon == null)
     {
-      formText = "";
+      if (eintrag.DexNr == 0)
+      {
+        return "Name nicht erkannt";
+      }
+
+      var zurNummer = katalog.PokemonZuDex(eintrag.DexNr);
+      return zurNummer == null
+        ? $"Dex-Nummer {eintrag.DexNr} unbekannt"
+        : $"Name passt nicht zu #{eintrag.DexNr} ({zurNummer.Name})";
     }
-    else if (kopf.StartsWith(pokemon.Name + " ", StringComparison.OrdinalIgnoreCase))
+
+    // Ohne Dex-Nummer (0) gibt es nichts zu vergleichen
+    if (eintrag.DexNr != 0 && pokemon.DexNr != eintrag.DexNr)
     {
-      formText = TextBereinigung.Bereinigen(kopf.Substring(pokemon.Name.Length));
+      var verwendet = $"verwendet: #{pokemon.DexNr} {pokemon.Name}";
+      hinweis = katalog.PokemonZuDex(eintrag.DexNr) == null
+        ? $"Dex-Nummer {eintrag.DexNr} unbekannt, {verwendet}"
+        : $"Nummer #{eintrag.DexNr} passt nicht zum Namen, {verwendet}";
     }
-    else
-    {
-      return $"Name passt nicht zu #{eintrag.DexNr} ({pokemon.Name})";
-    }
+
+    eintrag.DexNr = pokemon.DexNr;
 
     var region = "";
     var formBeliebig = false;
     foreach (var teil in teile.Skip(1))
     {
-      if (!MerkmalUebernehmen(katalog, eintrag, teil, ref region, ref formBeliebig))
+      var teilFehler = MerkmalUebernehmen(katalog, eintrag, teil, ref region, ref formBeliebig);
+      if (teilFehler != null)
       {
-        return $"Unbekannter Bestandteil: {teil}";
+        return teilFehler;
       }
+    }
+
+    var artGeschlecht = katalog.Schreibweisen.ArtGeschlecht(pokemon);
+    if (
+      artGeschlecht != Geschlecht.Unbestimmt &&
+      eintrag.Geschlecht != Geschlecht.Unbestimmt &&
+      eintrag.Geschlecht != artGeschlecht
+    )
+    {
+      return $"Geschlecht passt nicht zu {pokemon.Name}";
     }
 
     eintrag.PokemonGuid = pokemon.Guid;
@@ -173,7 +290,7 @@ public static class TauschlistenImport
       return null;
     }
 
-    var form = katalog.FormSuchen(pokemon.Guid, formText, region);
+    var form = katalog.FormZuSchreibweise(pokemon.Guid, formText, region);
     if (form == null)
     {
       return $"Form nicht gefunden: {pokemon.Name}, Form '{formText}', Region '{region}'";
@@ -183,9 +300,167 @@ public static class TauschlistenImport
     return null;
   }
 
+  // Erkennt im ersten Teil den Namen, der Rest ist der Form-Text. Ein Name
+  // darf in fremden Listen auf bis zu MaxNamensWoerter Woerter verteilt sein
+  // ("Ho Oh"); Pokemon-Namen selbst enthalten keine Leerzeichen. Passen
+  // mehrere Laengen (z.B. "Porygon" und "Porygon 2"), gewinnt die zur
+  // Dex-Nummer passende, sonst die laengste.
+  private static (Pokemon? Pokemon, string FormText) NameUndForm(
+    Katalog katalog,
+    string kopf,
+    int dexNr)
+  {
+    var woerter = kopf.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+    Pokemon? gefunden = null;
+    var anzahl = 0;
+    for (var n = Math.Min(MaxNamensWoerter, woerter.Length); n >= 1; n--)
+    {
+      var pokemon = katalog.PokemonZuSchreibweise(string.Join(" ", woerter.Take(n)));
+      if (pokemon == null)
+      {
+        continue;
+      }
+
+      if (gefunden == null || pokemon.DexNr == dexNr)
+      {
+        gefunden = pokemon;
+        anzahl = n;
+      }
+
+      if (pokemon.DexNr == dexNr)
+      {
+        break;
+      }
+    }
+
+    return gefunden == null
+      ? (null, "")
+      : (gefunden, string.Join(" ", woerter.Skip(anzahl)));
+  }
+
+  // Bereitet den ersten Teil auf: Pokemon mit Geschlecht in der Art (Nidoran)
+  // werden zu ihrem Namen aufgeloest, Merkmalswoerter (siehe Schreibweisen)
+  // an beliebiger Stelle herausgenommen und gesetzt. kopf enthaelt danach
+  // nur noch Name und Form. Liefert null oder den Grund fuer die Fehlerliste.
+  // Sicher, weil Namen keine Leerzeichen und Formtexte keine Klammern und
+  // keine Merkmalswoerter enthalten (NutzdatenTests).
+  private static string? KopfAufbereiten(
+    Katalog katalog,
+    ImportEintrag eintrag,
+    string text,
+    out string kopf)
+  {
+    kopf = "";
+    var schreibweisen = katalog.Schreibweisen;
+    var woerter = KlammerMuster.Replace(text, " ")
+      .Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
+      .ToList();
+
+    for (var i = 0; i < woerter.Count; i++)
+    {
+      if (!schreibweisen.HatGeschlechtsRegel(woerter[i]))
+      {
+        continue;
+      }
+
+      var (index, geschlecht) = GeschlechtDaneben(schreibweisen, woerter, i);
+      var pokemon = index < 0 ? null : schreibweisen.PokemonMitGeschlecht(woerter[i], geschlecht);
+      if (pokemon == null)
+      {
+        continue;
+      }
+
+      woerter[i] = pokemon.Name;
+      woerter.RemoveAt(index);
+      break;
+    }
+
+    var rest = new List<string>();
+    foreach (var wort in woerter)
+    {
+      var merkmal = schreibweisen.Merkmal(wort);
+      if (merkmal == null)
+      {
+        rest.Add(wort);
+        continue;
+      }
+
+      var fehler = MerkmalSetzen(eintrag, merkmal.Value);
+      if (fehler != null)
+      {
+        return fehler;
+      }
+    }
+
+    kopf = string.Join(" ", rest);
+    return null;
+  }
+
+  // Geschlechtswort direkt nach dem Namen (dort auch "w" und "m") oder
+  // direkt davor ("Weibliches Nidoran"); Index -1, wenn keins
+  private static (int Index, Geschlecht Geschlecht) GeschlechtDaneben(
+    Schreibweisen schreibweisen,
+    List<string> woerter,
+    int name)
+  {
+    if (name + 1 < woerter.Count)
+    {
+      var danach = schreibweisen.GeschlechtZuWort(woerter[name + 1], kurzErlaubt: true);
+      if (danach != Geschlecht.Unbestimmt)
+      {
+        return (name + 1, danach);
+      }
+    }
+
+    if (name > 0)
+    {
+      var davor = schreibweisen.GeschlechtZuWort(woerter[name - 1], kurzErlaubt: false);
+      if (davor != Geschlecht.Unbestimmt)
+      {
+        return (name - 1, davor);
+      }
+    }
+
+    return (-1, Geschlecht.Unbestimmt);
+  }
+
+  // Setzt ein Merkmal; ein widerspruechliches Geschlecht ist ein Fehler
+  private static string? MerkmalSetzen(ImportEintrag eintrag, MerkmalWort merkmal)
+  {
+    switch (merkmal)
+    {
+      case MerkmalWort.Shiny:
+        eintrag.Shiny = true;
+        return null;
+      case MerkmalWort.Dynamax:
+        eintrag.Dynamax = DynamaxStufe.Dynamax;
+        return null;
+      case MerkmalWort.Gigadynamax:
+        eintrag.Dynamax = DynamaxStufe.Gigadynamax;
+        return null;
+      case MerkmalWort.Weiblich:
+        return GeschlechtSetzen(eintrag, Geschlecht.Weiblich);
+      case MerkmalWort.Maennlich:
+        return GeschlechtSetzen(eintrag, Geschlecht.Maennlich);
+      default:
+        return null;
+    }
+  }
+
+  private static string? GeschlechtSetzen(ImportEintrag eintrag, Geschlecht geschlecht)
+  {
+    if (eintrag.Geschlecht != Geschlecht.Unbestimmt && eintrag.Geschlecht != geschlecht)
+    {
+      return "Geschlecht widerspr\u00fcchlich angegeben";
+    }
+
+    eintrag.Geschlecht = geschlecht;
+    return null;
+  }
+
   // Erkennt einen Bestandteil und setzt das passende Merkmal, die Region
-  // oder "Form beliebig"
-  private static bool MerkmalUebernehmen(
+  // oder "Form beliebig". Liefert null oder den Grund fuer die Fehlerliste.
+  private static string? MerkmalUebernehmen(
     Katalog katalog,
     ImportEintrag eintrag,
     string teil,
@@ -195,61 +470,38 @@ public static class TauschlistenImport
     if (Gleich(teil, EintragText.TextForm + " " + EintragText.TextBeliebig))
     {
       formBeliebig = true;
-      return true;
+      return null;
     }
 
-    if (Gleich(teil, EintragText.TextMaennlich))
+    // Shiny, Geschlecht, Dynamax: eigene Texte und Schreibweisen
+    var merkmal = katalog.Schreibweisen.Merkmal(teil);
+    if (merkmal != null)
     {
-      eintrag.Geschlecht = Geschlecht.Maennlich;
-      return true;
-    }
-
-    if (Gleich(teil, EintragText.TextWeiblich))
-    {
-      eintrag.Geschlecht = Geschlecht.Weiblich;
-      return true;
-    }
-
-    if (Gleich(teil, EintragText.TextShiny))
-    {
-      eintrag.Shiny = true;
-      return true;
-    }
-
-    if (Gleich(teil, EintragText.TextDynamax))
-    {
-      eintrag.Dynamax = DynamaxStufe.Dynamax;
-      return true;
-    }
-
-    if (Gleich(teil, EintragText.TextGigadynamax))
-    {
-      eintrag.Dynamax = DynamaxStufe.Gigadynamax;
-      return true;
+      return MerkmalSetzen(eintrag, merkmal.Value);
     }
 
     if (TextMerkmalLesen(teil, EintragText.TextKostuem, out var kostuem))
     {
       eintrag.KostuemAktiv = true;
       eintrag.KostuemText = kostuem;
-      return true;
+      return null;
     }
 
     if (TextMerkmalLesen(teil, EintragText.TextHintergrund, out var hintergrund))
     {
       eintrag.HintergrundAktiv = true;
       eintrag.HintergrundText = hintergrund;
-      return true;
+      return null;
     }
 
     var regionsname = katalog.RegionsnameFinden(teil);
     if (regionsname != null)
     {
       region = regionsname;
-      return true;
+      return null;
     }
 
-    return false;
+    return $"Unbekannter Bestandteil: {teil}";
   }
 
   // "Kostuem (beliebig)" ergibt "", "Kostuem: \"Partyhut\"" ergibt "Partyhut"

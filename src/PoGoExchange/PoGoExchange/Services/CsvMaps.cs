@@ -88,6 +88,17 @@ public sealed class UeberEintragMap : ListenEintragMap<UeberEintrag>
   }
 }
 
+public sealed class SchreibweisenEintragMap : ClassMap<SchreibweisenEintrag>
+{
+  public SchreibweisenEintragMap()
+  {
+    Map(m => m.Bereich).Name("Bereich").TypeConverter<TextKonverter>();
+    Map(m => m.Schreibweise).Name("Schreibweise").TypeConverter<TextKonverter>();
+    Map(m => m.Ziel).Name("Ziel").TypeConverter<TextKonverter>();
+    Map(m => m.Geschlecht).Name("Geschlecht").TypeConverter<TextKonverter>();
+  }
+}
+
 public sealed class SchluesselWertMap : ClassMap<SchluesselWert>
 {
   public SchluesselWertMap()
