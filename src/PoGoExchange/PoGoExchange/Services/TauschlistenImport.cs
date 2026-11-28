@@ -61,6 +61,12 @@ public static class TauschlistenImport
     @"1\s*(?::|zu)\s*1",
     RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
 
+  // "1:1" als Kennzeichen an einem Eintrag, auch "(1:1)", "[1:1]" oder
+  // "1 zu 1", z.B. "- Icognito T Shiny (1:1)"
+  private static readonly Regex EinsZuEinsKennzeichen = new(
+    @"(?<![\p{L}\p{N}])[\(\[]?1\s*(?::|zu)\s*1[\)\]]?(?![\p{L}\p{N}])",
+    RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+
   // Trennt eine Ueberschrift in Woerter (Satzzeichen und Sternchen entfallen)
   private static readonly Regex WortTrenner = new(
     @"[^\p{L}\p{N}]+",
@@ -217,11 +223,28 @@ public static class TauschlistenImport
     hinweis = null;
     rest = ZaehlerMuster.Replace(rest, "");
     // Zaehlbedingungen wie "[Glueck]" entfallen; eine eckige Klammer, die ein
-    // Merkmalswort ist (z.B. "[m]"), bleibt stehen
+    // Merkmalswort ist (z.B. "[m]"), bleibt stehen; enthaelt sie "1:1"
+    // (z.B. "[Glueck, 1:1]"), bleibt nur das Kennzeichen "1:1"
     rest = BedingungenMuster.Replace(
       rest,
-      treffer => katalog.Schreibweisen.Merkmal(treffer.Value.Trim()) == null ? "" : treffer.Value);
+      treffer => EinsZuEinsKennzeichen.IsMatch(treffer.Value)
+        ? " 1:1"
+        : katalog.Schreibweisen.Merkmal(treffer.Value.Trim()) == null ? "" : treffer.Value);
     var teile = AnTrennernZerlegen(rest);
+
+    // "1:1" an der Zeile selbst (statt in der Ueberschrift): Kennzeichen
+    // herausnehmen, der Eintrag gilt als 1:1 (zugleich Angebot und Suche)
+    var mitKennzeichen = teile.Any(t => EinsZuEinsKennzeichen.IsMatch(t));
+    if (mitKennzeichen)
+    {
+      eintrag.Abschnitt = Tauschliste.AbschnittEinsZuEins;
+      teile =
+      [
+        .. teile
+          .Select(t => TextBereinigung.Bereinigen(EinsZuEinsKennzeichen.Replace(t, " ")))
+          .Where((t, index) => index == 0 || t != "")
+      ];
+    }
 
     // Erster Teil: Name, optional gefolgt von der Form; Merkmalswoerter
     // duerfen darin an beliebiger Stelle stehen ("Weibliches Quabbel")

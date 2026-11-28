@@ -6,7 +6,7 @@ Entwicklung in einem neuen Chat fortsetzt. Was das Programm tut und warum,
 steht in der `README.md`; diese Datei wiederholt das nicht, sondern verweist
 darauf.
 
-Stand: 2026-11-27, 437 Tests gruen.
+Stand: 2026-11-27, 458 Tests gruen.
 
 ## Inhalt
 
@@ -156,6 +156,14 @@ Stand: 2026-11-27, 437 Tests gruen.
   erste Abschnittswort, sonst "fehlt". Ohne Ueberschrift gilt "fehlt"
   (frueher: Fehler "in keinem bekannten Abschnitt"; eine unbekannte
   Ueberschrift beendete den Abschnitt).
+- **"1:1" an einer Zeile** ("(1:1)", "[1:1]", "1 zu 1", auch in
+  "[Glueck, 1:1]") macht den Eintrag zu 1:1, unabhaengig von der Ueberschrift
+  (Anlass: "Icognito T Shiny (1:1)" wurde nicht erkannt).
+- **Bekannte Grenzen, bewusst so gelassen** (Hinweis aus dem Hauptchat):
+  Eine kurze Chatzeile mitten in der Liste mit Abschnittswort (z.B. "Habe
+  auch doppelte") wird zur Ueberschrift; eine Ueberschrift mit unbekanntem
+  Angebotswort ergibt "fehlt" (Eintraege dann in der falschen Richtung,
+  sichtbar). Erst reagieren, wenn das in echten Listen auffaellt.
 - Einzelheiten und Beispiele: README, Teil 3 "Einlesen von Tauschlisten",
   und Teil 2 "schreibweisen.csv".
 
@@ -169,6 +177,28 @@ Stand: 2026-11-27, 437 Tests gruen.
   der Zeilenseite genutzt; Grundlage fuer den Button im Abgleich-Ergebnis).
 - Auf dem S24 geprueft: Der Button oeffnet nicht zusaetzlich die
   Zeilenseite; das Antippen des Texts oeffnet sie weiterhin.
+
+### Button "erhalten" im Abgleich-Ergebnis (eingebaut)
+
+- In "1:1 passt exakt" und "Er hat, was ich suche"; nicht in "Er sucht, was
+  ich uebrig habe". Vorbelegung: meine Suche, Offenes aus seiner Zeile
+  ergaenzt (`HabeBearbeitung.VorlageAusSucheUndAngebot`, Gerits Beispiel
+  "Shiny, Glueck, Maennlich" + "Shiny, Kostuem"); bei "Form beliebig" seine
+  Form vorausgewaehlt.
+- Danach bleibt man auf der Ergebnisseite: Rueckmeldung oben, neuer Zaehler
+  in "Ich:"; das Ergebnis wird nicht neu berechnet. Auf dem S24 geprueft.
+
+### Kopf- und Fusszeilen der Tauschliste (eingebaut)
+
+- Verwaltung > "Kopf- und Fusszeilen der Tauschliste" (Gerit: nicht
+  "Einstellungen", zu ungenau). Texte vor/nach der Liste mit Leerzeile;
+  leere entfallen; bei leerer Liste bleibt alles leer.
+- Gespeichert in `einstellungen.csv` (Schluessel-Wert). Datei und Methoden
+  bewusst allgemein benannt, weitere Einstellungen kommen als Schluessel
+  hinzu. Teil von Sicherungen und Exportpaket (Gerit: alles, was der Nutzer
+  selbst eingibt, wird mit exportiert; das vollstaendige Ersetzen beim
+  Import ist gewollt).
+- `PlatzhalterViewModel`/`PlatzhalterView` sind entfernt.
 
 ### Bildschirmtastatur (eingebaut)
 
@@ -347,9 +377,6 @@ sollen nicht erneut vorgeschlagen werden, ausser Gerit fragt danach.
   mehr (entfernt 2026-11-27). Fehlt der Eintrag, zeigt Avalonia vermutlich
   statt der Seite nur den Klassennamen des ViewModels (nicht beobachtet,
   nur erwartet); beim ersten Oeffnen der Seite auf dem Desktop pruefen.
-- `PlatzhalterViewModel`/`PlatzhalterView` werden derzeit nicht benutzt,
-  bleiben aber bewusst fuer eine spaetere Seite "Einstellungen". Nicht als
-  toten Code entfernen.
 - Compiled Bindings: jede View hat `x:DataType`.
 - Seiten melden Ergebnisse ueber Rueckruf-Funktionen (`Action<...>`) an die
   aufrufende Seite, die dann ihre Listen aktualisiert und eine Rueckmeldung
@@ -604,6 +631,7 @@ sollen nicht erneut vorgeschlagen werden, ausser Gerit fragt danach.
 | + Mehrere          | Viele Suchzeilen auf einmal anlegen (intern `SammelSuche`)   |
 | Schreibweise       | Abweichende Schreibung in fremden Listen (schreibweisen.csv) |
 | Hinweis (Import)   | Uebernommene, aber auffaellige Zeile einer fremden Liste     |
+| Einstellungen      | Schluessel-Wert-Paare in einstellungen.csv (z.B. Kopftext)   |
 | Regionsfilter      | Auswahl "Region" unter dem Suchfeld (Dex- oder Form-Region)  |
 | Eigene Listen      | Export/Import aller eigenen Daten als Datei (Exportpaket)    |
 | Sicherung          | ZIP der eigenen Daten in `sicherungen/`, mit Aufraeumregeln  |
@@ -613,10 +641,8 @@ sollen nicht erneut vorgeschlagen werden, ausser Gerit fragt danach.
 
 ### Als Naechstes
 
-- **Button "Erhalten" im Abgleich-Ergebnis** bei "Er hat, was ich suche".
-  Die Seite "Erhalten" mit Vorbelegung liefert `HabeNeuViewModel.FuerErhalten`
-  (eingebaut mit dem Button in der Liste "Suche ich"); im Ergebnis ist mein
-  Eintrag dort die Suchzeile.
+- Derzeit keine Punkte. Naechste Schritte mit Gerit abstimmen (Kandidaten
+  unter "Spaeter").
 
 ### Spaeter
 
@@ -625,9 +651,6 @@ sollen nicht erneut vorgeschlagen werden, ausser Gerit fragt danach.
   schnell ausprobieren und wechseln lassen. Wichtig: Die Stile sollen
   ressourcenschonend bleiben, kein Komponentenpaket, das das Projekt stark
   vergroessert (z.B. auf 100 MB).
-- **Kopf- und Fusstext** fuer die eigene Tauschliste (z.B. Trainername,
-  Freundescode); erster Punkt unter "Einstellungen" (dafuer bleibt
-  `PlatzhalterViewModel` erhalten).
 - **"Teilen"** der eigenen Tauschliste auf Android (Teilen-Menue, z.B.
   WhatsApp).
 - **Shiny-Verfuegbarkeit offizieller Formen selbst freischalten** (z.B. wenn
@@ -657,4 +680,6 @@ Hier werden kleine Aufraeumpunkte gesammelt, die waehrend anderer Runden
 auffallen (z.B. Hinweise aus dem Hauptchat), und bei passender Gelegenheit
 nebenbei erledigt.
 
-- Derzeit keine offenen Punkte (letzte Aufraeumrunde 2026-11-27).
+- `NutzdatenTests`: Test ergaenzen, dass kein Formtext "1:1" oder "1 zu 1"
+  enthaelt (der Import liest das als 1:1-Kennzeichen; die Regel steht in
+  README und `NUTZDATEN_PFLEGE.md`, ist aber noch nicht abgesichert).

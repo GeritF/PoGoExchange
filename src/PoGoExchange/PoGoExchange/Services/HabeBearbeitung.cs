@@ -164,6 +164,41 @@ public static class HabeBearbeitung
     };
   }
 
+  // Wie VorlageAusSuche, ergaenzt um das, was die Zeile eines Tauschpartners
+  // konkret angibt (Abgleich: ich erhalte sein Exemplar). Was meine Suche
+  // festlegt, hat Vorrang; nur Offenes wird aus dem Angebot uebernommen.
+  // Beispiel: Suche "Shiny, Glueck, Maennlich" + Angebot "Shiny, Kostuem"
+  // ergibt "Shiny, Glueck, Maennlich, Kostuem".
+  public static HabeEintrag VorlageAusSucheUndAngebot(SucheEintrag suche, ListenEintrag angebot)
+  {
+    var vorlage = VorlageAusSuche(suche);
+    vorlage.Shiny = vorlage.Shiny || angebot.Shiny;
+
+    if (vorlage.Geschlecht == Geschlecht.Unbestimmt)
+    {
+      vorlage.Geschlecht = angebot.Geschlecht;
+    }
+
+    if (vorlage.Dynamax == DynamaxStufe.Keins)
+    {
+      vorlage.Dynamax = angebot.Dynamax;
+    }
+
+    if (!vorlage.KostuemAktiv && angebot.KostuemAktiv)
+    {
+      vorlage.KostuemAktiv = true;
+      vorlage.KostuemText = angebot.KostuemText;
+    }
+
+    if (!vorlage.HintergrundAktiv && angebot.HintergrundAktiv)
+    {
+      vorlage.HintergrundAktiv = true;
+      vorlage.HintergrundText = angebot.HintergrundText;
+    }
+
+    return vorlage;
+  }
+
   // Neue Zeile mit den Merkmalen der Vorlage fuer Pokemon und Form
   internal static HabeEintrag NeueZeile(
     HabeEintrag merkmale,

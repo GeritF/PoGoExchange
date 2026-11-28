@@ -148,4 +148,17 @@ public class SicherungenTests : IDisposable
     Assert.Equal("aelteste", Lesen(Dateinamen.Habe));
     Assert.Equal(10, Sicherungen.Liste(_ordner).Count);
   }
+
+  // Alles, was der Nutzer selbst eingibt, gehoert in die Sicherung
+  [Fact]
+  public void Anlegen_EnthaeltEinstellungen()
+  {
+    Schreiben(Dateinamen.Einstellungen, "Schluessel;Wert");
+
+    Sicherungen.Anlegen(_ordner, Utc(2026, 11, 25, 14, 30));
+
+    var sicherung = Assert.Single(Sicherungen.Liste(_ordner));
+    using var zip = System.IO.Compression.ZipFile.OpenRead(sicherung.Pfad);
+    Assert.Contains(zip.Entries, e => e.FullName == Dateinamen.Einstellungen);
+  }
 }

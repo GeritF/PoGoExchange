@@ -58,17 +58,30 @@ public sealed partial class HabeNeuViewModel : SeiteViewModel
   // Seite "Erhalten" zu einer Zeile in "Suche ich": vorbelegt mit deren
   // Anforderungen; eine bestimmte Form ist fest gewaehlt, bei "Form beliebig"
   // stehen nur die Formen dieses Pokemon zur Auswahl. Gemeinsam genutzt von
-  // der Zeilenseite und dem Button in der Liste "Suche ich".
+  // der Zeilenseite, der Liste "Suche ich" und dem Abgleich-Ergebnis.
+  // angebot (nur im Abgleich): die Zeile des Tauschpartners; sie ergaenzt die
+  // Vorbelegung (HabeBearbeitung.VorlageAusSucheUndAngebot) und waehlt bei
+  // "Form beliebig" seine Form vor.
   public static HabeNeuViewModel FuerErhalten(
     Datenbestand bestand,
     SucheEintrag suche,
     Action<HabeAnlegeErgebnis> gespeichert,
-    Navigation navigation)
+    Navigation navigation,
+    ListenEintrag? angebot = null)
   {
-    var vorlage = HabeBearbeitung.VorlageAusSuche(suche);
+    var vorlage = angebot == null
+      ? HabeBearbeitung.VorlageAusSuche(suche)
+      : HabeBearbeitung.VorlageAusSucheUndAngebot(suche, angebot);
     Guid? form = suche.FormBeliebig ? null : suche.FormGuid;
-    return new HabeNeuViewModel(
+    var seite = new HabeNeuViewModel(
       bestand, gespeichert, vorlage, suche.PokemonGuid, form, "Erhalten", navigation);
+
+    if (suche.FormBeliebig && angebot is { FormBeliebig: false })
+    {
+      seite.Auswahl = seite.Ziele.FirstOrDefault(z => z.FormGuid == angebot.FormGuid);
+    }
+
+    return seite;
   }
 
   public override string Titel => _titel;

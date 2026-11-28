@@ -26,7 +26,8 @@ public static class Sicherungen
     Dateinamen.Suche,
     Dateinamen.Ueber,
     Dateinamen.EigeneFormen,
-    Dateinamen.AbgleichInfo
+    Dateinamen.AbgleichInfo,
+    Dateinamen.Einstellungen
   ];
 
   // Zeitpunkt fuer eine Sicherung: UTC, auf die Sekunde abgeschnitten

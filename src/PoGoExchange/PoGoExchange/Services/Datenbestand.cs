@@ -17,6 +17,19 @@ public static class Dateinamen
   public const string Ueber = "habe_ich_ueber.csv";
   public const string EigeneFormen = "eigene_formen.csv";
   public const string AbgleichInfo = "abgleich_info.csv";
+
+  // Einstellungen des Nutzers als Schluessel-Wert-Paare. Bewusst allgemein
+  // benannt: Bisher enthaelt sie nur Kopf- und Fusstext der Tauschliste,
+  // weitere Einstellungen kommen als neue Schluessel hinzu
+  // (siehe EinstellungsSchluessel).
+  public const string Einstellungen = "einstellungen.csv";
+}
+
+// Schluessel in einstellungen.csv
+public static class EinstellungsSchluessel
+{
+  public const string TauschlisteKopftext = "TauschlisteKopftext";
+  public const string TauschlisteFusstext = "TauschlisteFusstext";
 }
 
 public static class Datenordner
@@ -44,6 +57,7 @@ public sealed class Datenbestand
   private readonly HashSet<string> _gesperrt = new(StringComparer.OrdinalIgnoreCase);
   private readonly List<LadeMeldung> _meldungen = [];
   private List<SchluesselWert> _abgleichInfo = [];
+  private List<SchluesselWert> _einstellungen = [];
   private Nutzdaten? _nutzdaten;
 
   private Datenbestand(string ordner)
@@ -109,11 +123,40 @@ public sealed class Datenbestand
     bestand.Ueber = bestand.ListeLaden<UeberEintrag, UeberEintragMap>(Dateinamen.Ueber);
     bestand._abgleichInfo = bestand.DateiLaden<SchluesselWert, SchluesselWertMap>(
       Dateinamen.AbgleichInfo, _ => false);
+    bestand._einstellungen = bestand.DateiLaden<SchluesselWert, SchluesselWertMap>(
+      Dateinamen.Einstellungen, _ => false);
 
     bestand.EigeneFormenAbgleichen(jetzt);
     bestand.KatalogAufbauen();
     bestand.KonsistenzMelden();
     return bestand;
+  }
+
+  // Wert einer Einstellung (siehe EinstellungsSchluessel), "" wenn nicht gesetzt.
+  // Zeilenumbrueche sind immer "\n".
+  public string Einstellung(string schluessel)
+  {
+    var wert = _einstellungen.FirstOrDefault(e => e.Schluessel == schluessel)?.Wert ?? "";
+    return wert.Replace("\r\n", "\n").Replace('\r', '\n');
+  }
+
+  // Setzt Einstellungen und speichert einstellungen.csv. Leere Werte bleiben
+  // als Zeile erhalten. Liefert null bei Erfolg, sonst den Grund.
+  public string? EinstellungenSpeichern(params (string Schluessel, string Wert)[] werte)
+  {
+    foreach (var (schluessel, wert) in werte)
+    {
+      var eintrag = _einstellungen.FirstOrDefault(e => e.Schluessel == schluessel);
+      if (eintrag == null)
+      {
+        eintrag = new SchluesselWert { Schluessel = schluessel };
+        _einstellungen.Add(eintrag);
+      }
+
+      eintrag.Wert = wert.Replace("\r\n", "\n").Replace('\r', '\n');
+    }
+
+    return Speichern<SchluesselWert, SchluesselWertMap>(Dateinamen.Einstellungen, _einstellungen);
   }
 
   // Liefert null bei Erfolg, sonst den Grund

@@ -432,4 +432,34 @@ public class DatenbestandTests : IDisposable
       $"Testdaten wurden ueberschrieben: {pokemon} Pokemon und {formen} Formen statt " +
       "11 und 18. Testdaten nie aus Nutzdaten/ kopieren; danach bin/obj loeschen.");
   }
+
+  [Fact]
+  public void Einstellungen_OhneDatei_Leer()
+  {
+    var bestand = TestNutzdaten.Laden(_ordner, Jetzt);
+
+    Assert.Equal("", bestand.Einstellung(EinstellungsSchluessel.TauschlisteKopftext));
+    Assert.True(File.Exists(Pfad(Dateinamen.Einstellungen)), "einstellungen.csv fehlt");
+  }
+
+  // Mehrzeilige Texte ueberstehen Speichern und Laden; Zeilenumbrueche als "\n"
+  [Fact]
+  public void Einstellungen_Mehrzeilig_SpeichernUndLaden()
+  {
+    var bestand = TestNutzdaten.Laden(_ordner, Jetzt);
+
+    var fehler = bestand.EinstellungenSpeichern(
+      (EinstellungsSchluessel.TauschlisteKopftext, "Trainer: Gerit\r\nCode: 1234; 5678"),
+      (EinstellungsSchluessel.TauschlisteFusstext, "Danke \"und\" bis bald"));
+
+    Assert.Null(fehler);
+    var neu = TestNutzdaten.Laden(_ordner, Jetzt);
+    Assert.Equal(
+      "Trainer: Gerit\nCode: 1234; 5678",
+      neu.Einstellung(EinstellungsSchluessel.TauschlisteKopftext));
+    Assert.Equal(
+      "Danke \"und\" bis bald",
+      neu.Einstellung(EinstellungsSchluessel.TauschlisteFusstext));
+    Assert.Empty(neu.Meldungen);
+  }
 }

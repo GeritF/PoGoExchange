@@ -50,6 +50,17 @@ public sealed partial class VerwaltungViewModel : SeiteViewModel
     }
   }
 
+  public bool HatTauschlistenTexte => _bestand != null && _navigation != null;
+
+  [RelayCommand]
+  private void TauschlistenTexteOeffnen()
+  {
+    if (HatTauschlistenTexte)
+    {
+      _navigation!.Oeffnen(new TauschlistenTexteViewModel(_bestand!));
+    }
+  }
+
   public override string Titel => "Verwaltung";
 
   // Vorlaeufig: Datenordner, Anzahl der Eintraege und Lademeldungen

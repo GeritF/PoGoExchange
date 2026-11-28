@@ -11,7 +11,9 @@ public class TauschlistenImportAbschnitteTests
   private readonly Pokemon _glumanda = Pkmn(4, "Glumanda");
   private readonly Pokemon _glurak = Pkmn(6, "Glurak");
   private readonly Pokemon _mew = Pkmn(151, "Mew");
+  private readonly Pokemon _icognito = Pkmn(201, "Icognito");
   private readonly Pokemon _quabbel = Pkmn(592, "Quabbel");
+  private readonly PokemonForm _icognitoT;
   private readonly Katalog _katalog;
 
   public TauschlistenImportAbschnitteTests()
@@ -27,9 +29,14 @@ public class TauschlistenImportAbschnitteTests
       Zeile("Abschnitt", "wunschliste", "fehlt")
     ];
 
+    _icognitoT = new PokemonForm
+    {
+      Guid = Guid.NewGuid(), PokemonGuid = _icognito.Guid, Form = "T"
+    };
+
     _katalog = new Katalog(
-      [_glumanda, _glurak, _mew, _quabbel],
-      [Form(_glumanda), Form(_glurak), Form(_mew), Form(_quabbel)],
+      [_glumanda, _glurak, _mew, _icognito, _quabbel],
+      [Form(_glumanda), Form(_glurak), Form(_mew), _icognitoT, Form(_quabbel)],
       [new RegionBereich { Region = "Kanto", DexVon = 1, DexBis = 151 }],
       schreibweisen);
   }
@@ -168,5 +175,30 @@ public class TauschlistenImportAbschnitteTests
     Assert.Equal(592, eintrag.DexNr);
     Assert.Equal(Geschlecht.Weiblich, eintrag.Geschlecht);
     Assert.True(eintrag.Shiny);
+  }
+
+  // "1:1" an der Zeile selbst macht den Eintrag zu 1:1, auch unter "Biete:"
+  [Theory]
+  [InlineData("- Icognito T Shiny (1:1)", "icognitoT", true)]
+  [InlineData("- Glumanda - Shiny - 1:1", "glumanda", true)]
+  [InlineData("- Glumanda [1:1]", "glumanda", false)]
+  [InlineData("- Glumanda 1 zu 1", "glumanda", false)]
+  [InlineData("- #4 Glumanda (1:1) - Shiny", "glumanda", true)]
+  public void EinsZuEinsAnDerZeile_MachtEintragZu1zu1(string zeile, string pokemon, bool shiny)
+  {
+    var import = Einlesen("Biete:\n" + zeile + "\n");
+
+    Assert.Empty(import.Fehler);
+    var eintrag = Assert.Single(import.Eintraege);
+    Assert.Equal("1:1", eintrag.Abschnitt);
+    Assert.Equal(shiny, eintrag.Shiny);
+    if (pokemon == "icognitoT")
+    {
+      Assert.Equal(_icognitoT.Guid, eintrag.FormGuid);
+    }
+    else
+    {
+      Assert.Equal(_glumanda.Guid, eintrag.PokemonGuid);
+    }
   }
 }

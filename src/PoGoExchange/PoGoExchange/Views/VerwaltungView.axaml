@@ -15,6 +15,9 @@
       <Button Content="Eigene Formen"
               Command="{Binding EigeneFormenOeffnenCommand}"
               IsVisible="{Binding HatEigeneFormen}" />
+      <Button Content="Kopf- und Fu&#xDF;zeilen der Tauschliste"
+              Command="{Binding TauschlistenTexteOeffnenCommand}"
+              IsVisible="{Binding HatTauschlistenTexte}" />
       <SelectableTextBlock Text="{Binding Status}" TextWrapping="Wrap" />
     </StackPanel>
   </ScrollViewer>

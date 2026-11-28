@@ -1,0 +1,32 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PoGoExchange.ViewModels"
+             x:Class="PoGoExchange.Views.TauschlistenTexteView"
+             x:DataType="vm:TauschlistenTexteViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="16" Spacing="8">
+      <TextBlock Text="{Binding Erklaerung}" TextWrapping="Wrap" />
+      <TextBlock Text="{Binding Hinweis}" TextWrapping="Wrap" Foreground="DarkOrange" />
+
+      <TextBlock Text="Kopfzeilen:" FontWeight="Bold" Margin="0,8,0,0" />
+      <TextBox Text="{Binding Kopftext}"
+               AcceptsReturn="True"
+               TextWrapping="Wrap"
+               MinHeight="80" />
+
+      <TextBlock Text="Fu&#xDF;zeilen:" FontWeight="Bold" Margin="0,8,0,0" />
+      <TextBox Text="{Binding Fusstext}"
+               AcceptsReturn="True"
+               TextWrapping="Wrap"
+               MinHeight="80" />
+
+      <Button Content="Speichern"
+              Command="{Binding SpeichernCommand}"
+              IsEnabled="{Binding !Gesperrt}"
+              Margin="0,8,0,0" />
+      <TextBlock Text="{Binding Meldung}"
+                 IsVisible="{Binding HatMeldung}"
+                 TextWrapping="Wrap" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

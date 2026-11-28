@@ -37,7 +37,12 @@ public sealed partial class ImportExportViewModel : SeiteViewModel
     }
 
     var ergebnis = Tauschliste.Erzeugen(
-      bestand.Katalog, bestand.Suche, bestand.Habe, bestand.Ueber);
+      bestand.Katalog,
+      bestand.Suche,
+      bestand.Habe,
+      bestand.Ueber,
+      bestand.Einstellung(EinstellungsSchluessel.TauschlisteKopftext),
+      bestand.Einstellung(EinstellungsSchluessel.TauschlisteFusstext));
     EigeneListe = ergebnis.Text;
     ExportFehler = [.. ergebnis.Fehler.Select(f => $"{f.Liste}: {f.Meldung}")];
     ListeLeerText = ergebnis.Text == ""
@@ -146,6 +151,6 @@ public sealed partial class ImportExportViewModel : SeiteViewModel
     AbgleichMeldung = "";
     var fremd = TauschlistenImport.Einlesen(_bestand.Katalog, FremderText);
     var ergebnis = Abgleich.Durchfuehren(fremd, _bestand.Suche, _bestand.Habe, _bestand.Ueber);
-    _navigation.Oeffnen(new AbgleichErgebnisViewModel(_bestand, ergebnis));
+    _navigation.Oeffnen(new AbgleichErgebnisViewModel(_bestand, ergebnis, _navigation));
   }
 }

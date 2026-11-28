@@ -225,4 +225,30 @@ public class TauschlisteTests
     Assert.Equal("Habe ich \u00fcber", fehler.Liste);
     Assert.Contains("Form fehlt", fehler.Meldung);
   }
+
+  [Fact]
+  public void KopfUndFuss_UmrahmenListe_JeweilsMitLeerzeile()
+  {
+    var suche = new[] { Suche(_glumandaForm) };
+    var ohne = Tauschliste.Erzeugen(_katalog, suche, KeinHabe, []).Text;
+
+    var mit = Tauschliste.Erzeugen(
+      _katalog, suche, KeinHabe, [], "Trainer: Gerit\nCode: 1234", "Danke!").Text;
+
+    Assert.NotEqual("", ohne);
+    Assert.Equal("Trainer: Gerit\nCode: 1234\n\n" + ohne + "\nDanke!\n", mit);
+  }
+
+  [Fact]
+  public void LeereTexte_AendernNichts_LeereListe_BleibtLeer()
+  {
+    var suche = new[] { Suche(_glumandaForm) };
+    var ohne = Tauschliste.Erzeugen(_katalog, suche, KeinHabe, []).Text;
+
+    var leereTexte = Tauschliste.Erzeugen(_katalog, suche, KeinHabe, [], "  ", "").Text;
+    var leereListe = Tauschliste.Erzeugen(_katalog, [], KeinHabe, [], "Kopf", "Fuss").Text;
+
+    Assert.Equal(ohne, leereTexte);
+    Assert.Equal("", leereListe);
+  }
 }

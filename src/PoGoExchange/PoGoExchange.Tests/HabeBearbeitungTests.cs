@@ -206,4 +206,67 @@ public class HabeBearbeitungTests
     Assert.True(vorlage.Glueck);
     Assert.True(vorlage.Hundert);
   }
+
+  // Gerits Beispiel: Suche "Shiny, Glueck, Maennlich" + Angebot "Shiny,
+  // Kostuem" ergibt "Shiny, Glueck, Maennlich, Kostuem"
+  [Fact]
+  public void VorlageAusSucheUndAngebot_ErgaenztOffenes()
+  {
+    var suche = new SucheEintrag { Shiny = true, Glueck = true, Geschlecht = Geschlecht.Maennlich };
+    var angebot = new ImportEintrag { Shiny = true, KostuemAktiv = true, KostuemText = "Partyhut" };
+
+    var vorlage = HabeBearbeitung.VorlageAusSucheUndAngebot(suche, angebot);
+
+    Assert.True(vorlage.Shiny);
+    Assert.True(vorlage.Glueck);
+    Assert.Equal(Geschlecht.Maennlich, vorlage.Geschlecht);
+    Assert.True(vorlage.KostuemAktiv);
+    Assert.Equal("Partyhut", vorlage.KostuemText);
+  }
+
+  [Fact]
+  public void VorlageAusSucheUndAngebot_MeineAngabenHabenVorrang()
+  {
+    var suche = new SucheEintrag
+    {
+      Geschlecht = Geschlecht.Maennlich,
+      Dynamax = DynamaxStufe.Gigadynamax,
+      KostuemAktiv = true,
+      KostuemText = "Hut"
+    };
+    var angebot = new ImportEintrag
+    {
+      Geschlecht = Geschlecht.Weiblich,
+      Dynamax = DynamaxStufe.Dynamax,
+      KostuemAktiv = true,
+      KostuemText = "Brille"
+    };
+
+    var vorlage = HabeBearbeitung.VorlageAusSucheUndAngebot(suche, angebot);
+
+    Assert.Equal(Geschlecht.Maennlich, vorlage.Geschlecht);
+    Assert.Equal(DynamaxStufe.Gigadynamax, vorlage.Dynamax);
+    Assert.Equal("Hut", vorlage.KostuemText);
+  }
+
+  [Fact]
+  public void VorlageAusSucheUndAngebot_GeschlechtDynamaxHintergrundAusAngebot()
+  {
+    var suche = new SucheEintrag();
+    var angebot = new ImportEintrag
+    {
+      Geschlecht = Geschlecht.Weiblich,
+      Dynamax = DynamaxStufe.Dynamax,
+      HintergrundAktiv = true,
+      HintergrundText = "GO Fest"
+    };
+
+    var vorlage = HabeBearbeitung.VorlageAusSucheUndAngebot(suche, angebot);
+
+    Assert.Equal(Geschlecht.Weiblich, vorlage.Geschlecht);
+    Assert.Equal(DynamaxStufe.Dynamax, vorlage.Dynamax);
+    Assert.True(vorlage.HintergrundAktiv);
+    Assert.Equal("GO Fest", vorlage.HintergrundText);
+    Assert.False(vorlage.Shiny);
+  }
 }

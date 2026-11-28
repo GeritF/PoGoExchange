@@ -17,6 +17,10 @@
 
   <ScrollViewer>
     <StackPanel Margin="8" Spacing="12">
+      <TextBlock Text="{Binding Rueckmeldung}"
+                 IsVisible="{Binding HatRueckmeldung}"
+                 TextWrapping="Wrap" />
+
       <TextBlock Text="Keine passenden Eintr&#xE4;ge gefunden."
                  IsVisible="{Binding KeineTreffer}" />
 
@@ -30,16 +34,25 @@
                   <DataTemplate x:DataType="vm:TrefferAnzeige">
                     <Border Classes="treffer" Classes.pruefen="{Binding IstPruefen}"
                             Margin="0,2">
-                      <StackPanel>
-                        <TextBlock Text="{Binding Er, StringFormat='Er:  {0}'}"
-                                   TextWrapping="Wrap" />
-                        <TextBlock Text="{Binding Ich, StringFormat='Ich: {0}'}"
-                                   TextWrapping="Wrap" />
-                        <TextBlock Text="{Binding Zusatz}"
-                                   IsVisible="{Binding HatZusatz}"
-                                   Foreground="DarkOrange"
-                                   TextWrapping="Wrap" />
-                      </StackPanel>
+                      <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Grid.Column="0">
+                          <TextBlock Text="{Binding Er, StringFormat='Er:  {0}'}"
+                                     TextWrapping="Wrap" />
+                          <TextBlock Text="{Binding Ich, StringFormat='Ich: {0}'}"
+                                     TextWrapping="Wrap" />
+                          <TextBlock Text="{Binding Zusatz}"
+                                     IsVisible="{Binding HatZusatz}"
+                                     Foreground="DarkOrange"
+                                     TextWrapping="Wrap" />
+                        </StackPanel>
+                        <!-- Nur in "1:1 passt exakt" und "Er hat, was ich suche" -->
+                        <Button Grid.Column="1"
+                                Content="erhalten"
+                                Margin="8,0,0,0"
+                                VerticalAlignment="Center"
+                                IsVisible="{Binding KannErhalten}"
+                                Command="{Binding ErhaltenCommand}" />
+                      </Grid>
                     </Border>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>

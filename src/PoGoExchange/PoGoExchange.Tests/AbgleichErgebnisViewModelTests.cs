@@ -101,4 +101,90 @@ public class AbgleichErgebnisViewModelTests : IDisposable
     Assert.StartsWith("Zeile 2:", hinweis);
     Assert.Contains("verwendet: #4 Glumanda", hinweis);
   }
+
+  private static (AbgleichErgebnisViewModel Vm, Navigation Navigation) MitNavigation(
+    Datenbestand bestand,
+    string text)
+  {
+    var fremd = TauschlistenImport.Einlesen(bestand.Katalog, text);
+    var ergebnis = Abgleich.Durchfuehren(fremd, bestand.Suche, bestand.Habe, bestand.Ueber);
+    var navigation = new Navigation();
+    var vm = new AbgleichErgebnisViewModel(bestand, ergebnis, navigation);
+    navigation.Oeffnen(vm);
+    return (vm, navigation);
+  }
+
+  [Fact]
+  public void OhneNavigation_KeinButtonErhalten()
+  {
+    var vm = Abgleichen(MitGlumandaSuche(), "Kanto abzugeben:\n- #4 Glumanda - Shiny\n");
+
+    Assert.False(Assert.Single(Assert.Single(vm.Abschnitte).Treffer).KannErhalten);
+  }
+
+  [Fact]
+  public void ButtonErhalten_NurWennIchEtwasBekomme()
+  {
+    var bestand = MitGlumandaSuche();
+    var bisasam = bestand.Katalog.AllePokemon().Single(p => p.DexNr == 1);
+    bestand.Ueber.Add(new UeberEintrag
+    {
+      Guid = Guid.NewGuid(),
+      PokemonGuid = bisasam.Guid,
+      FormGuid = bestand.Katalog.FormenZuPokemon(bisasam.Guid).First().Guid
+    });
+
+    var (vm, _) = MitNavigation(
+      bestand, "Kanto fehlt:\n- #1 Bisasam\nKanto abzugeben:\n- #4 Glumanda - Shiny\n");
+
+    Assert.Equal(2, vm.Abschnitte.Count);
+    var erHat = vm.Abschnitte.Single(a => a.Titel.StartsWith("Er hat"));
+    var erSucht = vm.Abschnitte.Single(a => a.Titel.StartsWith("Er sucht"));
+    Assert.True(Assert.Single(erHat.Treffer).KannErhalten);
+    Assert.False(Assert.Single(erSucht.Treffer).KannErhalten);
+  }
+
+  // Meine Suche laesst das Geschlecht offen, sein Angebot nennt "Weiblich"
+  [Fact]
+  public void Erhalten_VorbelegtAusAngebot_DanachNeuerZaehler()
+  {
+    var (vm, navigation) = MitNavigation(
+      MitGlumandaSuche(), "Kanto abzugeben:\n- #4 Glumanda - Shiny - Weiblich\n");
+    var treffer = Assert.Single(Assert.Single(vm.Abschnitte).Treffer);
+
+    treffer.ErhaltenCommand.Execute(null);
+
+    var seite = Assert.IsType<HabeNeuViewModel>(navigation.AktuelleSeite);
+    Assert.Equal(Geschlecht.Weiblich, seite.Merkmale.Vorlage().Geschlecht);
+    Assert.True(seite.Merkmale.Shiny);
+
+    seite.SpeichernCommand.Execute(null);
+
+    Assert.Same(vm, navigation.AktuelleSeite);
+    Assert.Equal("#4 Glumanda - Shiny (1/2)", treffer.Ich);
+    Assert.Contains("Fortschritt: 1/2", vm.Rueckmeldung);
+    Assert.True(vm.HatRueckmeldung);
+  }
+
+  // Bei "Form beliebig" ist seine Form vorausgewaehlt
+  [Fact]
+  public void Erhalten_FormBeliebig_SeineFormVorausgewaehlt()
+  {
+    var bestand = TestNutzdaten.Laden(_ordner, DateTime.UtcNow);
+    var vulpix = bestand.Katalog.AllePokemon().Single(p => p.DexNr == 37);
+    var alola = bestand.Katalog.FormenZuPokemon(vulpix.Guid).Single(f => f.Region == "Alola");
+    bestand.Suche.Add(new SucheEintrag
+    {
+      Guid = Guid.NewGuid(),
+      PokemonGuid = vulpix.Guid,
+      Anzahl = 1
+    });
+    var (vm, navigation) = MitNavigation(bestand, "Kanto abzugeben:\n- #37 Vulpix - Alola\n");
+    var treffer = Assert.Single(Assert.Single(vm.Abschnitte).Treffer);
+
+    treffer.ErhaltenCommand.Execute(null);
+
+    var seite = Assert.IsType<HabeNeuViewModel>(navigation.AktuelleSeite);
+    Assert.Equal(alola.Guid, seite.Auswahl?.FormGuid);
+  }
 }

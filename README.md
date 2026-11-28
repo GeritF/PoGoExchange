@@ -92,8 +92,8 @@ Die Hauptseite fuehrt ueber Kacheln zu den Bereichen:
   importieren (Registerkarte "Eigene Listen")
 - **Verwaltung**: Datenordner, Anzahl der Zeilen (bei "Habe ich" auch der
   Exemplare), Zeitpunkt der letzten Aenderung und Lademeldungen, mit einem
-  Button zum Kopieren in die Zwischenablage; dazu die Buttons "Sicherungen"
-  und "Eigene Formen"
+  Button zum Kopieren in die Zwischenablage; dazu die Buttons "Sicherungen",
+  "Eigene Formen" und "Kopf- und Fusszeilen der Tauschliste"
 - **Beenden**
 
 In allen Listen gilt:
@@ -293,7 +293,7 @@ oeffnet dagegen direkt "Erhalten", siehe dort):
 ## Erhalten
 
 Ein erfolgreicher Tausch wird ueber die Seite "Erhalten" eingetragen. Es gibt
-zwei Wege dorthin:
+drei Wege dorthin:
 
 - der Button **"erhalten"** rechts an jeder Zeile der Liste "Suche ich",
   auch an erledigten Zeilen, wenn diese eingeblendet sind. Fehlerhafte
@@ -302,6 +302,9 @@ zwei Wege dorthin:
   Fortschritt: 1/2".
 - der Button "Erhalten" auf der Seite "Zeile bearbeiten". Danach landet man
   wieder auf der Zeilenseite (siehe unten).
+- der Button **"erhalten"** an einem Treffer im Abgleich-Ergebnis (siehe
+  "Tauschlisten anderer Spieler abgleichen"). Dort ergaenzt die Vorbelegung,
+  was meine Suche offen laesst, aus der Zeile des Tauschpartners.
 
 Der Button in der Liste erscheint nur, wenn "Habe ich" bearbeitet werden kann,
 denn dorthin wird gespeichert. Die Seite "Erhalten" ist in beiden Faellen
@@ -550,6 +553,14 @@ Glueck und Werte erst durch den Tausch entstehen.
 
 Vollstaendig erledigte Suchen erscheinen nicht in der Tauschliste.
 
+Unter Verwaltung > "Kopf- und Fusszeilen der Tauschliste" lassen sich Texte
+festlegen, die vor bzw. nach der Liste stehen, z.B. Trainername und
+Freundescode. Sie sind jeweils durch eine Leerzeile von der Liste getrennt;
+leere Texte entfallen. Ist die Liste selbst leer, entfallen auch Kopf- und
+Fusszeilen. Zeilen darin, die mit "-" oder "*" beginnen, haelt die App des
+Tauschpartners fuer Eintraege und meldet sie als nicht erkannt; die Seite
+weist darauf hin. Gespeichert werden die Texte in `einstellungen.csv`.
+
 Gesuchte Pokemon, deren Dex-Nummer in keiner Region liegt (z.B. Meltan und
 Melmetal), stehen in einer eigenen Gruppe "Unbekannt" nach den uebrigen
 Regionen.
@@ -577,6 +588,18 @@ Das Ergebnis besteht aus drei Listen:
    kann es abgeben.
 3. **Er sucht, was ich uebrig habe**: Seine Eintraege unter "fehlt" und "1:1"
    gegen mein "Habe ich ueber" und meine eigenen 1:1-Eintraege.
+
+Treffer in Liste 1 und 2 haben rechts einen Button **"erhalten"** (nur wenn
+"Habe ich" bearbeitet werden kann). Er oeffnet die Seite "Erhalten" fuer die
+eigene Suchzeile. Vorbelegt ist, was meine Suche festlegt; was sie offen
+laesst (Shiny, Geschlecht, Dynamax, Kostuem, Hintergrund), kommt aus seiner
+Zeile. Beispiel: Ich suche "Glumanda - Shiny - Glueck - Maennlich", er bietet
+"Glumanda - Shiny - Kostuem", vorgeschlagen wird "Shiny, Glueck, Maennlich,
+Kostuem". Bei "Form beliebig" ist seine Form vorausgewaehlt. Nach dem
+Speichern bleibt man auf der Ergebnisseite: Die Zeile "Ich:" zeigt den neuen
+Zaehler, oben steht eine Rueckmeldung wie "Erhalten: #4 Glumanda - Shiny.
+Fortschritt: 1/2". Das Ergebnis wird nicht neu berechnet; der Treffer bleibt
+stehen. In Liste 3 gebe ich nur ab, dort gibt es den Button nicht.
 
 Ist an einem Treffer in Liste 2 oder 3 ein 1:1-Eintrag beteiligt, wird er mit
 "1:1 gewuenscht" gekennzeichnet. Ob das streng gemeint ist ("gebe ich nur
@@ -621,8 +644,9 @@ Glurak".
 Fremde Listen muessen nicht mit dieser App erstellt sein. Erkannt werden
 auch Zeilen ohne Dex-Nummer, abweichende Schreibweisen ("Flabebe", "Ho Oh",
 "Nidoran w"), Merkmale an beliebiger Stelle ("Weibliches Quabbel",
-"Schillerndes Glumanda") und Ueberschriften wie "Suche:", "Biete:" oder
-"Tausche 1:1". Die Regeln stehen in Teil 3 unter "Einlesen von
+"Schillerndes Glumanda"), Ueberschriften wie "Suche:", "Biete:" oder
+"Tausche 1:1" und "1:1" an einer einzelnen Zeile ("Icognito T Shiny
+(1:1)"). Die Regeln stehen in Teil 3 unter "Einlesen von
 Tauschlisten".
 
 ## Abgleich zwischen Geraeten (z.B. Handy und PC)
@@ -654,13 +678,16 @@ Wichtig:
 Unter Import/Export, Registerkarte "Eigene Listen":
 
 - **"Eigene Listen als Datei exportieren"** speichert "Habe ich", "Suche ich",
-  "Habe ich ueber", die eigenen Formen und `abgleich_info.csv` in einer
+  "Habe ich ueber", die eigenen Formen, `abgleich_info.csv` und die
+  Einstellungen (`einstellungen.csv`, z.B. Kopf- und Fusszeilen) in einer
   ZIP-Datei. Die Dateiauswahl des Systems schlaegt einen Namen wie
   `PoGoExchange_2026-11-26_15-30.zip` vor; Speicherort frei waehlbar, auf dem
   Handy z.B. "Downloads" oder ein Cloud-Speicher. Damit lassen sich die Daten
   auf ein anderes Geraet uebertragen und ausserhalb des Geraets sichern.
-- **"Eigene Listen aus Datei importieren"** ersetzt alle eigenen Listen durch
-  die der Datei. Vorher prueft das Programm, ohne etwas zu veraendern:
+- **"Eigene Listen aus Datei importieren"** ersetzt alle eigenen Listen und
+  Einstellungen durch die der Datei (gewollt: das Paket bringt den
+  vollstaendigen Stand mit). Vorher prueft das Programm, ohne etwas zu
+  veraendern:
   - ob es ein Paket dieses Programms ist,
   - ob es aus derselben oder einer aelteren Programmversion stammt (Version
     der Nutzdaten); Pakete aus einer neueren Version werden abgelehnt mit dem
@@ -775,8 +802,9 @@ gefundene Probleme als Meldung an:
 
 ## Sicherungen
 
-Sicherungen enthalten die persoenlichen Listen, die eigenen Formen und
-`abgleich_info.csv`. Sie entstehen:
+Sicherungen enthalten die persoenlichen Listen, die eigenen Formen,
+`abgleich_info.csv` und `einstellungen.csv` (z.B. Kopf- und Fusszeilen der
+Tauschliste). Sie entstehen:
 
 - manuell mit "Jetzt sichern" unter Verwaltung > Sicherungen,
 - vor "+ Mehrere", wenn der Haken "Vorher Sicherung anlegen" gesetzt ist,
@@ -957,8 +985,9 @@ Klammern):
 
 Daraus folgt fuer die Pflege von `pokemon.csv` und `formen.csv`: Neue Namen
 sind ein Wort; Formtexte enthalten keine Klammern (das verhindert ohnehin
-`FormVerwaltung.FormTextFehler`) und kein Merkmalswort wie "Shiny" oder
-"weibliches". Wird eine dieser Regeln verletzt, schlaegt der jeweilige Test
+`FormVerwaltung.FormTextFehler`), kein Merkmalswort wie "Shiny" oder
+"weibliches" und kein "1:1" (Kennzeichen fuer 1:1-Eintraege; derzeit ohne
+eigenen Test). Wird eine dieser Regeln verletzt, schlaegt der jeweilige Test
 an.
 
 ### nutzdaten_info.csv
@@ -1073,11 +1102,28 @@ Schluessel-Wert-Paare fuer den Abgleich zwischen Geraeten.
 eigenen Formen gesetzt, auch beim Loeschen. Fehlt die Datei, wird sie beim
 Start leer mit Kopfzeile angelegt.
 
+### einstellungen.csv
+
+Einstellungen des Spielers als Schluessel-Wert-Paare (Spalten `Schluessel`,
+`Wert`). Der Dateiname ist bewusst allgemein: Weitere Einstellungen kommen
+als neue Schluessel hinzu, nicht als neue Dateien.
+
+| Schluessel          | Inhalt                                          |
+|---------------------|-------------------------------------------------|
+| TauschlisteKopftext | Text vor der eigenen Tauschliste (mehrzeilig)   |
+| TauschlisteFusstext | Text nach der eigenen Tauschliste (mehrzeilig)  |
+
+Mehrzeilige Werte stehen in Anfuehrungszeichen, wie in CSV ueblich. Fehlt
+die Datei, wird sie beim Start leer mit Kopfzeile angelegt; fehlende
+Schluessel gelten als leer.
+
 ## Exportpaket (ZIP)
 
-Das Exportpaket enthaelt dieselben persoenlichen Dateien wie eine Sicherung
+Alles, was der Spieler selbst eingibt, gehoert ins Paket. Das Exportpaket
+enthaelt deshalb dieselben persoenlichen Dateien wie eine Sicherung
 (`habe_ich.csv`, `suche_ich.csv`, `habe_ich_ueber.csv`, `eigene_formen.csv`,
-`abgleich_info.csv`) und zusaetzlich `paket_info.csv`:
+`abgleich_info.csv`, `einstellungen.csv`) und zusaetzlich `paket_info.csv`.
+Aeltere Pakete ohne `einstellungen.csv` lassen sich weiterhin einspielen.
 
 | Schluessel       | Wert                                               |
 |------------------|----------------------------------------------------|
@@ -1370,6 +1416,11 @@ grosszuegig, meldet aber alles, was es nicht sicher zuordnen kann.
    fehlt, suche, wunschliste). Die Woerter stehen in `schreibweisen.csv`.
 3. Sonst `fehlt`.
 
+**"1:1" an einer Zeile:** Steht "1:1", "(1:1)", "[1:1]" oder "1 zu 1" in
+einer Eintragszeile selbst (z.B. "- Icognito T Shiny (1:1)"), wird das
+Kennzeichen entfernt und der Eintrag gilt als `1:1`, unabhaengig von der
+Ueberschrift. Formtexte enthalten deshalb kein "1:1".
+
 Eintraege vor der ersten Ueberschrift oder ganz ohne Ueberschrift gehoeren
 zu `fehlt`. Die Region in der Ueberschrift wird nicht ausgewertet:
 "Zapdos" unter "Galar:" ist das normale Zapdos; eine Regionalform muss in der
@@ -1380,8 +1431,9 @@ Windows-Zeilenenden sind erlaubt.
 
 1. Aufzaehlungszeichen und gegebenenfalls `#<DexNr>` abtrennen.
 2. Zaehler `(a/b)` und Zaehlbedingungen `[...]` am Ende abtrennen und
-   ignorieren. Ausnahme: Ist der Inhalt der eckigen Klammer ein
-   Merkmalswort (z.B. `[m]`), bleibt er stehen.
+   ignorieren. Ausnahmen: Ist der Inhalt der eckigen Klammer ein
+   Merkmalswort (z.B. `[m]`), bleibt er stehen; enthaelt sie "1:1" (z.B.
+   `[Glueck, 1:1]`), bleibt das Kennzeichen "1:1" stehen.
 3. Den Rest an ` - ` ausserhalb von Anfuehrungszeichen zerlegen.
 4. Im ersten Teil:
    - Pokemon, deren Geschlecht Teil der Art ist, aufloesen: "Nidoran" mit
@@ -1742,12 +1794,22 @@ zugeordnet werden koennen.
   Markierung in der Liste. So bleibt die Auswahl erhalten, wenn das Suchfeld
   sie voruebergehend ausblendet. Die
   Aufbereitung fuer die Anzeige uebernimmt `Services/ListenAnzeige.cs`.
-- Die Seite "Erhalten" baut `HabeNeuViewModel.FuerErhalten` auf; Zeilenseite
-  und Liste "Suche ich" nutzen sie gemeinsam. In der Liste haengt der Button
-  an `ListenTabViewModel` (optionale Aktion `erhalten`, nur in "Suche ich"
-  gesetzt). Die Zeilenvorlage erreicht die Liste, indem ein innerer Bereich
-  deren ViewModel als `DataContext` bekommt (typisierte Bindung, keine
-  Reflexion).
+- Die Seite "Erhalten" baut `HabeNeuViewModel.FuerErhalten` auf; Zeilenseite,
+  Liste "Suche ich" und Abgleich-Ergebnis nutzen sie gemeinsam. Im Abgleich
+  ergaenzt der optionale Parameter `angebot` die Vorbelegung
+  (`HabeBearbeitung.VorlageAusSucheUndAngebot`, meine Angaben haben Vorrang)
+  und waehlt bei "Form beliebig" seine Form vor. Im Ergebnis ist jeder
+  Treffer ein kleines ViewModel (`TrefferAnzeige`) mit eigenem Befehl. In
+  der Liste "Suche ich" haengt der Button an `ListenTabViewModel` (optionale
+  Aktion `erhalten`, nur in "Suche ich" gesetzt). Die Zeilenvorlage erreicht
+  die Liste, indem ein innerer Bereich deren ViewModel als `DataContext`
+  bekommt (typisierte Bindung, keine Reflexion).
+- Einstellungen: `Datenbestand.Einstellung(schluessel)` und
+  `EinstellungenSpeichern(...)`, Schluessel in `EinstellungsSchluessel`,
+  Datei `Dateinamen.Einstellungen` (gehoert zu `Sicherungen.Dateien` und
+  damit auch zum Exportpaket). Kopf- und Fusszeilen fuegt
+  `Tauschliste.Erzeugen` hinzu; bearbeitet werden sie auf
+  `TauschlistenTexteViewModel`.
 - Das Einlesen fremder Listen liegt in `Services/TauschlistenImport.cs`.
   Den Vergleich abweichender Schreibweisen bildet
   `Services/VergleichsSchluessel.cs`. `Katalog` haelt dazu einmalig

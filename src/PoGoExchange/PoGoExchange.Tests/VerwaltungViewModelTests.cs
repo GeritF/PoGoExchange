@@ -51,4 +51,12 @@ public class VerwaltungViewModelTests
       AppActions.InZwischenablageKopieren = vorher;
     }
   }
+
+  [Fact]
+  public void TauschlistenTexte_OhneDaten_KeinButton()
+  {
+    var vm = new VerwaltungViewModel(null, "/test/ordner", "");
+
+    Assert.False(vm.HatTauschlistenTexte);
+  }
 }

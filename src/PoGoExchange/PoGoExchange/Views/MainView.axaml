@@ -41,8 +41,8 @@
         <DataTemplate DataType="vm:VerwaltungViewModel">
           <views:VerwaltungView />
         </DataTemplate>
-        <DataTemplate DataType="vm:PlatzhalterViewModel">
-          <views:PlatzhalterView />
+        <DataTemplate DataType="vm:TauschlistenTexteViewModel">
+          <views:TauschlistenTexteView />
         </DataTemplate>
         <DataTemplate DataType="vm:SucheNeuViewModel">
           <views:SucheNeuView />

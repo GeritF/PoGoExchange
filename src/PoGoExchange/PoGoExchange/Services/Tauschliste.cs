@@ -38,11 +38,15 @@ public static class Tauschliste
   // Leere Abschnitte und Regionen entfallen. Ungueltige Eintraege (siehe
   // Konsistenz) erscheinen nicht im Text, sondern in der Fehlerliste.
   // "Habe ich" wird fuer die Zaehler gebraucht.
+  // kopftext und fusstext (aus einstellungen.csv) umrahmen die Liste, siehe
+  // MitKopfUndFuss.
   public static TauschlistenErgebnis Erzeugen(
     Katalog katalog,
     IEnumerable<SucheEintrag> suche,
     IEnumerable<HabeEintrag> habe,
-    IEnumerable<UeberEintrag> ueber)
+    IEnumerable<UeberEintrag> ueber,
+    string kopftext = "",
+    string fusstext = "")
   {
     var fehler = new List<ExportFehler>();
     var gueltigeSuche = NurGueltige(katalog, suche, ListenNamen.Suche, false, fehler);
@@ -56,9 +60,23 @@ public static class Tauschliste
 
     return new TauschlistenErgebnis
     {
-      Text = Formatieren(katalog, zeilen),
+      Text = MitKopfUndFuss(Formatieren(katalog, zeilen), kopftext, fusstext),
       Fehler = fehler
     };
+  }
+
+  // Kopftext vor und Fusstext nach der Liste, jeweils durch eine Leerzeile
+  // getrennt; leere Texte entfallen. Ist die Liste leer, bleibt der Text leer
+  // (ein Rahmen ohne Liste ergibt keine Tauschliste).
+  private static string MitKopfUndFuss(string liste, string kopftext, string fusstext)
+  {
+    if (liste == "")
+    {
+      return "";
+    }
+
+    List<string> teile = [kopftext.Trim(), liste.TrimEnd('\n'), fusstext.Trim()];
+    return string.Join("\n\n", teile.Where(t => t != "")) + "\n";
   }
 
   // Liefert die gueltigen Eintraege (Pruefung: Konsistenz.EintragPruefen);

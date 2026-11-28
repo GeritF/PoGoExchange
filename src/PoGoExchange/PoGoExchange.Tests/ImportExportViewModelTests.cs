@@ -129,4 +129,18 @@ public class ImportExportViewModelTests : IDisposable
     var abschnitt = Assert.Single(ergebnis.Abschnitte);
     Assert.Equal("Er hat, was ich suche (1)", abschnitt.Titel);
   }
+
+  [Fact]
+  public void EigeneListe_MitKopfUndFusstext()
+  {
+    var bestand = MitGlumandaSuche();
+    bestand.EinstellungenSpeichern(
+      (EinstellungsSchluessel.TauschlisteKopftext, "Trainer: Gerit"),
+      (EinstellungsSchluessel.TauschlisteFusstext, "Danke!"));
+
+    var vm = new ImportExportViewModel(new Navigation(), bestand);
+
+    Assert.StartsWith("Trainer: Gerit\n\n", vm.EigeneListe);
+    Assert.EndsWith("\n\nDanke!\n", vm.EigeneListe);
+  }
 }
