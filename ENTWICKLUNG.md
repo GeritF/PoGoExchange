@@ -6,7 +6,7 @@ Entwicklung in einem neuen Chat fortsetzt. Was das Programm tut und warum,
 steht in der `README.md`; diese Datei wiederholt das nicht, sondern verweist
 darauf.
 
-Stand: 2026-11-27, 431 Tests gruen.
+Stand: 2026-11-27, 437 Tests gruen.
 
 ## Inhalt
 
@@ -158,6 +158,17 @@ Stand: 2026-11-27, 431 Tests gruen.
   Ueberschrift beendete den Abschnitt).
 - Einzelheiten und Beispiele: README, Teil 3 "Einlesen von Tauschlisten",
   und Teil 2 "schreibweisen.csv".
+
+### Button "erhalten" in der Liste "Suche ich" (eingebaut)
+
+- An jeder Zeile (auch erledigten, nicht fehlerhaften) oeffnet "erhalten"
+  direkt die Seite "Erhalten"; danach zurueck zur Liste mit Rueckmeldung
+  und Fortschritt. Kleingeschrieben und ausgeschrieben, weil "+1" fuer
+  Anwender nicht klar genug war (Gerits Entscheidung).
+- Gemeinsamer Aufbau der Seite: `HabeNeuViewModel.FuerErhalten` (auch von
+  der Zeilenseite genutzt; Grundlage fuer den Button im Abgleich-Ergebnis).
+- Auf dem S24 geprueft: Der Button oeffnet nicht zusaetzlich die
+  Zeilenseite; das Antippen des Texts oeffnet sie weiterhin.
 
 ### Bildschirmtastatur (eingebaut)
 
@@ -367,9 +378,13 @@ sollen nicht erneut vorgeschlagen werden, ausser Gerit fragt danach.
   einer neueren Programmversion nicht als solches erkannt.
 - `schreibweisen.csv` betrifft Exportpakete nicht; eine Erhoehung ist dafuer
   nicht noetig. Woerter mit Umlaut mit echtem Umlaut eintragen (daraus
-  entstehen beide Varianten ae und a). Neue Zeilen pruefen die
-  `NutzdatenTests` (gueltig, eindeutig, keine Kollision mit Namen und
-  Formtexten).
+  entstehen beide Varianten ae und a).
+- Was die `NutzdatenTests` gegen die echten Daten pruefen (Namen ohne
+  Leerzeichen, keine Merkmalswoerter in Namen und Formtexten, keine Klammern
+  in Formtexten, eindeutige Vergleichsschluessel, gueltige Schreibweisen),
+  steht mit den Testnamen in der README unter "schreibweisen.csv". Diese
+  Liste ist auch die Grundlage fuer Gerits `NUTZDATEN_PFLEGE.md`; die
+  aktuelle Nutzdaten-Version ist 3.
 - GUIDs nie neu erzeugen; vorhandene Zeilen nur aendern.
 
 ### Tests
@@ -461,6 +476,14 @@ sollen nicht erneut vorgeschlagen werden, ausser Gerit fragt danach.
 - **Testkataloge im Code** enthalten nur die Pokemon, die der Test anlegt.
   Eine Dex-Nummer, die dort fehlt, ist "unbekannt" (anderer Hinweistext als
   "passt nicht zum Namen"); passende Nummer waehlen.
+- **Bindung aus einer Zeilenvorlage an das ViewModel der Liste:** Der
+  DataContext einer Zeile ist die Zeile selbst. Statt eines langen
+  `$parent[...]`-Casts (sprengt die Zeilenlaenge) oder `ReflectionBinding`
+  (Trimming im Android-Release) bekommt ein innerer Bereich
+  `DataContext="{Binding $parent[ListBox].DataContext}"` und
+  `x:DataType` des Listen-ViewModels; die Zeile kommt per
+  `$parent[ListBoxItem].DataContext` als CommandParameter (siehe
+  `ListenTabView.axaml`).
 - **Leere `Dictionary` mit `new()`** anlegen; ob ein leerer
   Sammlungsausdruck `[]` fuer `Dictionary` uebersetzt, ist nicht geprueft.
 - **Android, Speichern-Dialog:** Android haengt die Dateiendung selbst an
@@ -590,10 +613,10 @@ sollen nicht erneut vorgeschlagen werden, ausser Gerit fragt danach.
 
 ### Als Naechstes
 
-- **Button "Erhalten" direkt in der Liste "Suche ich"** an jeder Zeile.
 - **Button "Erhalten" im Abgleich-Ergebnis** bei "Er hat, was ich suche".
-  Nach dem vorigen Punkt bauen: Beide nutzen die Seite "Erhalten" mit
-  Vorbelegung (Hinweis aus dem Hauptchat).
+  Die Seite "Erhalten" mit Vorbelegung liefert `HabeNeuViewModel.FuerErhalten`
+  (eingebaut mit dem Button in der Liste "Suche ich"); im Ergebnis ist mein
+  Eintrag dort die Suchzeile.
 
 ### Spaeter
 

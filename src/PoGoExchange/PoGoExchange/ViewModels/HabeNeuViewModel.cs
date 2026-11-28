@@ -55,6 +55,22 @@ public sealed partial class HabeNeuViewModel : SeiteViewModel
     }
   }
 
+  // Seite "Erhalten" zu einer Zeile in "Suche ich": vorbelegt mit deren
+  // Anforderungen; eine bestimmte Form ist fest gewaehlt, bei "Form beliebig"
+  // stehen nur die Formen dieses Pokemon zur Auswahl. Gemeinsam genutzt von
+  // der Zeilenseite und dem Button in der Liste "Suche ich".
+  public static HabeNeuViewModel FuerErhalten(
+    Datenbestand bestand,
+    SucheEintrag suche,
+    Action<HabeAnlegeErgebnis> gespeichert,
+    Navigation navigation)
+  {
+    var vorlage = HabeBearbeitung.VorlageAusSuche(suche);
+    Guid? form = suche.FormBeliebig ? null : suche.FormGuid;
+    return new HabeNeuViewModel(
+      bestand, gespeichert, vorlage, suche.PokemonGuid, form, "Erhalten", navigation);
+  }
+
   public override string Titel => _titel;
 
   // Das Suchfeld wird nur gebraucht, wenn alle Pokemon zur Auswahl stehen

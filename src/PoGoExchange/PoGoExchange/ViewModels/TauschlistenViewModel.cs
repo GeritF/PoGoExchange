@@ -1,6 +1,7 @@
 using PoGoExchange.Models;
 using PoGoExchange.Services;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace PoGoExchange.ViewModels;
 
@@ -56,7 +57,8 @@ public sealed class TauschlistenViewModel : SeiteViewModel
       sucheBearbeitbar ? SucheNeuOeffnen : null,
       sucheBearbeitbar ? SucheZeileOeffnen : null,
       sucheBearbeitbar ? MehrereOeffnen : null,
-      regionen);
+      regionen,
+      habeBearbeitbar ? SucheErhalten : null);
 
     Habe = new ListenTabViewModel(
       false,
@@ -139,6 +141,29 @@ public sealed class TauschlistenViewModel : SeiteViewModel
     }
 
     _navigation.Oeffnen(new SuchZeileViewModel(_navigation, _bestand!, eintrag, SucheGeaendert));
+  }
+
+  // Button "erhalten" in der Liste: wie auf der Zeilenseite, danach zurueck
+  // zur Liste. Schreibt nur in "Habe ich", deshalb genuegt dort Schreibrecht.
+  private void SucheErhalten(AnzeigeZeile zeile)
+  {
+    if (zeile.Eintrag is not SucheEintrag eintrag)
+    {
+      return;
+    }
+
+    _navigation.Oeffnen(HabeNeuViewModel.FuerErhalten(
+      _bestand!, eintrag, _ => SucheErhaltenGespeichert(zeile, eintrag), _navigation));
+  }
+
+  private void SucheErhaltenGespeichert(AnzeigeZeile zeile, SucheEintrag eintrag)
+  {
+    _navigation.Zurueck();
+    var schluessel = SuchZeilen.Schluessel(eintrag);
+    var nachher = SuchZeilen.Bilden(_bestand!.Suche, _bestand.Habe)
+      .FirstOrDefault(z => SuchZeilen.Schluessel(z.Muster) == schluessel);
+    var fortschritt = nachher == null ? "" : $". Fortschritt: {nachher.Erledigt}/{nachher.Ziel}";
+    SucheGeaendert($"Erhalten: #{zeile.DexNr} {zeile.Text}{fortschritt}");
   }
 
   // Auch "Habe ich" neu aufbauen: beim Erhalten kommt dort ein Exemplar hinzu

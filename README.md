@@ -269,7 +269,8 @@ und keine Zeilenumbrueche enthalten.
 
 ## Zeile in "Suche ich" bearbeiten
 
-Antippen einer Zeile oeffnet sie:
+Antippen einer Zeile oeffnet sie (der Button "erhalten" rechts an der Zeile
+oeffnet dagegen direkt "Erhalten", siehe dort):
 
 - **Anforderungen aendern** gilt fuer die Zeile. Pokemon und Form lassen sich
   nicht aendern; dafuer wird eine neue Zeile angelegt und die alte auf
@@ -291,8 +292,20 @@ Antippen einer Zeile oeffnet sie:
 
 ## Erhalten
 
-Auf der Seite "Zeile bearbeiten" in "Suche ich" traegt der Button "Erhalten"
-einen erfolgreichen Tausch ein. Er oeffnet die Seite "Erhalten":
+Ein erfolgreicher Tausch wird ueber die Seite "Erhalten" eingetragen. Es gibt
+zwei Wege dorthin:
+
+- der Button **"erhalten"** rechts an jeder Zeile der Liste "Suche ich",
+  auch an erledigten Zeilen, wenn diese eingeblendet sind. Fehlerhafte
+  Zeilen haben keinen Button. Nach dem Speichern landet man wieder in der
+  Liste, mit einer Rueckmeldung wie "Erhalten: #4 Glumanda - Shiny.
+  Fortschritt: 1/2".
+- der Button "Erhalten" auf der Seite "Zeile bearbeiten". Danach landet man
+  wieder auf der Zeilenseite (siehe unten).
+
+Der Button in der Liste erscheint nur, wenn "Habe ich" bearbeitet werden kann,
+denn dorthin wird gespeichert. Die Seite "Erhalten" ist in beiden Faellen
+dieselbe:
 
 - Die Merkmale sind aus den Anforderungen der Zeile vorbelegt (z.B. Shiny,
   Glueck, 100er, Kostuem). Was die Zeile offen laesst (z.B. Geschlecht
@@ -924,9 +937,29 @@ ergeben sich beide Varianten. Die Texte, die das Programm selbst schreibt
 ("Shiny", "Weiblich", "fehlt", ...), gelten immer und stehen nicht in der
 Tabelle; "1:1" in Ueberschriften erkennt das Programm selbst.
 
-Tests pruefen die Tabelle: Jede Zeile ist gueltig, kein Vergleichsschluessel
-fuehrt zu zwei Zielen, und kein Pokemon-Name und kein Wort eines Formtexts
-ist ein Merkmalswort.
+Die `NutzdatenTests` pruefen gegen die echten Nutzdaten (Testname in
+Klammern):
+
+- Jede Zeile von `schreibweisen.csv` ist gueltig
+  (`Schreibweisen_SindGueltig`).
+- Kein Vergleichsschluessel fuehrt zu zwei Merkmalen bzw. zwei Abschnitten
+  (`Schreibweisen_MerkmalsschluesselSindEindeutig`,
+  `Schreibweisen_AbschnittsschluesselSindEindeutig`).
+- Kein Pokemon-Name und kein Wort eines Formtexts ist ein Merkmalswort, und
+  kein Formtext enthaelt `(` oder `[`
+  (`NamenUndFormtexte_EnthaltenKeineMerkmalswoerter`).
+- Kein Pokemon-Name enthaelt ein Leerzeichen
+  (`Namen_EnthaltenKeineLeerzeichen`).
+- Kein Vergleichsschluessel eines Namens fuehrt zu zwei Pokemon, kein
+  Schluessel eines Formtexts zu zwei Formen desselben Pokemon in derselben
+  Region (`Namen_VergleichsschluesselSindEindeutig`,
+  `Formen_VergleichsschluesselSindProPokemonEindeutig`).
+
+Daraus folgt fuer die Pflege von `pokemon.csv` und `formen.csv`: Neue Namen
+sind ein Wort; Formtexte enthalten keine Klammern (das verhindert ohnehin
+`FormVerwaltung.FormTextFehler`) und kein Merkmalswort wie "Shiny" oder
+"weibliches". Wird eine dieser Regeln verletzt, schlaegt der jeweilige Test
+an.
 
 ### nutzdaten_info.csv
 
@@ -1397,7 +1430,8 @@ nicht.
 **Warum das Herausnehmen der Merkmalswoerter sicher ist:** Pokemon-Namen
 enthalten keine Leerzeichen und sind nie selbst ein Merkmalswort; Formtexte
 enthalten keine Klammern (`FormVerwaltung.FormTextFehler`) und kein
-Merkmalswort. Beides pruefen Tests gegen die echten Nutzdaten.
+Merkmalswort. Jede dieser Bedingungen prueft ein eigener Test gegen die
+echten Nutzdaten (Liste unter "schreibweisen.csv" in Teil 2).
 
 ## Abgleich der Merkmale mit fremden Listen
 
@@ -1708,6 +1742,12 @@ zugeordnet werden koennen.
   Markierung in der Liste. So bleibt die Auswahl erhalten, wenn das Suchfeld
   sie voruebergehend ausblendet. Die
   Aufbereitung fuer die Anzeige uebernimmt `Services/ListenAnzeige.cs`.
+- Die Seite "Erhalten" baut `HabeNeuViewModel.FuerErhalten` auf; Zeilenseite
+  und Liste "Suche ich" nutzen sie gemeinsam. In der Liste haengt der Button
+  an `ListenTabViewModel` (optionale Aktion `erhalten`, nur in "Suche ich"
+  gesetzt). Die Zeilenvorlage erreicht die Liste, indem ein innerer Bereich
+  deren ViewModel als `DataContext` bekommt (typisierte Bindung, keine
+  Reflexion).
 - Das Einlesen fremder Listen liegt in `Services/TauschlistenImport.cs`.
   Den Vergleich abweichender Schreibweisen bildet
   `Services/VergleichsSchluessel.cs`. `Katalog` haelt dazu einmalig

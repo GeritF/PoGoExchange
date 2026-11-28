@@ -106,4 +106,41 @@ public class ListenTabViewModelTests
     Assert.Equal("zap", aufrufe.Last().Filter);
     Assert.Equal("Galar", aufrufe.Last().Region);
   }
+
+  private static AnzeigeZeile Zeile(bool fehlerhaft = false)
+  {
+    return new AnzeigeZeile("Kanto", 4, "Glumanda", "", false, fehlerhaft);
+  }
+
+  [Fact]
+  public void OhneErhalten_KeinButton()
+  {
+    var tab = new ListenTabViewModel(false, (_, _, _) => []);
+
+    Assert.False(tab.HatErhalten);
+  }
+
+  [Fact]
+  public void Erhalten_RuftAktionMitZeileAuf()
+  {
+    var aufgerufen = new List<AnzeigeZeile>();
+    var tab = new ListenTabViewModel(false, (_, _, _) => [], erhalten: aufgerufen.Add);
+    var zeile = Zeile();
+
+    tab.ErhaltenCommand.Execute(zeile);
+
+    Assert.True(tab.HatErhalten);
+    Assert.Same(zeile, Assert.Single(aufgerufen));
+  }
+
+  [Fact]
+  public void Erhalten_FehlerhafteZeile_KeinAufruf()
+  {
+    var aufgerufen = new List<AnzeigeZeile>();
+    var tab = new ListenTabViewModel(false, (_, _, _) => [], erhalten: aufgerufen.Add);
+
+    tab.ErhaltenCommand.Execute(Zeile(fehlerhaft: true));
+
+    Assert.Empty(aufgerufen);
+  }
 }

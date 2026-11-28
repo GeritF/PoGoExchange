@@ -300,4 +300,19 @@ public class NutzdatenTests
     Assert.True(abschnitte.Count > 0, "Keine Abschnittswoerter gelesen");
     Assert.Empty(doppelt);
   }
+
+  // Voraussetzung fuer den Import (Name auf bis zu drei Woerter verteilt,
+  // Merkmalswoerter an beliebiger Stelle): Pokemon-Namen sind ein Wort
+  [Fact]
+  public void Namen_EnthaltenKeineLeerzeichen()
+  {
+    var pokemon = EingebetteteNutzdaten.Lesen<Pokemon, PokemonMap>("pokemon.csv");
+
+    var mitLeerzeichen = pokemon
+      .Where(p => p.Name.Any(char.IsWhiteSpace))
+      .Select(p => $"#{p.DexNr} {p.Name}")
+      .ToList();
+    Assert.True(pokemon.Count > 0, "Keine Pokemon gelesen");
+    Assert.Empty(mitLeerzeichen);
+  }
 }

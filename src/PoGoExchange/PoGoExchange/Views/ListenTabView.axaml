@@ -65,10 +65,29 @@
           <TextBlock Text="{Binding Region}" FontWeight="Bold" Margin="0,8,0,0" />
         </DataTemplate>
         <DataTemplate DataType="svc:AnzeigeZeile">
-          <TextBlock Text="{Binding Anzeige}"
-                     Classes.erledigt="{Binding Erledigt}"
-                     Classes.fehlerhaft="{Binding Fehlerhaft}"
-                     TextWrapping="Wrap" />
+          <!-- Button "erhalten" nur in "Suche ich" (HatErhalten), nicht bei
+               fehlerhaften Zeilen. Der innere Bereich bekommt die Liste
+               (ListenTabViewModel) als DataContext; CommandParameter ist die
+               Zeile (DataContext des ListBoxItem). -->
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Grid.Column="0"
+                       Text="{Binding Anzeige}"
+                       Classes.erledigt="{Binding Erledigt}"
+                       Classes.fehlerhaft="{Binding Fehlerhaft}"
+                       VerticalAlignment="Center"
+                       TextWrapping="Wrap" />
+            <Panel Grid.Column="1" IsVisible="{Binding !Fehlerhaft}">
+              <Panel x:DataType="vm:ListenTabViewModel"
+                     DataContext="{Binding $parent[ListBox].DataContext}"
+                     IsVisible="{Binding HatErhalten}">
+                <Button Content="erhalten"
+                        Margin="8,0,0,0"
+                        VerticalAlignment="Center"
+                        Command="{Binding ErhaltenCommand}"
+                        CommandParameter="{Binding $parent[ListBoxItem].DataContext}" />
+              </Panel>
+            </Panel>
+          </Grid>
         </DataTemplate>
       </ListBox.DataTemplates>
     </ListBox>

@@ -14,12 +14,15 @@ public sealed record RegionKopf(string Region);
 // aufbauen(filter, region, mitErledigten) liefert die anzuzeigenden Gruppen;
 // region ist null bei "Alle Regionen". regionen: waehlbare Regionen.
 // neu: optional, oeffnet "Neuer Eintrag"; oeffnen: optional, oeffnet eine angetippte Zeile.
+// erhalten: optional, Button "erhalten" an jeder Zeile (nur "Suche ich"; nicht
+// bei fehlerhaften Zeilen).
 public sealed partial class ListenTabViewModel : ViewModelBase
 {
   private readonly Func<string, string?, bool, List<AnzeigeGruppe>> _aufbauen;
   private readonly Action? _neu;
   private readonly Action<AnzeigeZeile>? _oeffnen;
   private readonly Action? _mehrere;
+  private readonly Action<AnzeigeZeile>? _erhalten;
 
   public ListenTabViewModel(
     bool hatErledigtUmschalter,
@@ -27,13 +30,15 @@ public sealed partial class ListenTabViewModel : ViewModelBase
     Action? neu = null,
     Action<AnzeigeZeile>? oeffnen = null,
     Action? mehrere = null,
-    IReadOnlyList<string>? regionen = null)
+    IReadOnlyList<string>? regionen = null,
+    Action<AnzeigeZeile>? erhalten = null)
   {
     HatErledigtUmschalter = hatErledigtUmschalter;
     _aufbauen = aufbauen;
     _neu = neu;
     _oeffnen = oeffnen;
     _mehrere = mehrere;
+    _erhalten = erhalten;
     RegionFilter = new RegionFilterViewModel(regionen ?? []);
     RegionFilter.Geaendert += Aktualisieren;
     Aktualisieren();
@@ -43,6 +48,7 @@ public sealed partial class ListenTabViewModel : ViewModelBase
 
   public bool HatNeu => _neu != null;
   public bool HatMehrere => _mehrere != null;
+  public bool HatErhalten => _erhalten != null;
 
   public RegionFilterViewModel RegionFilter { get; }
 
@@ -150,5 +156,17 @@ public sealed partial class ListenTabViewModel : ViewModelBase
     }
 
     OnPropertyChanged(nameof(IstLeer));
+  }
+
+  // Button "erhalten" an einer Zeile; fehlerhafte Zeilen zeigen ihn nicht
+  [RelayCommand]
+  private void Erhalten(AnzeigeZeile? zeile)
+  {
+    if (zeile == null || zeile.Fehlerhaft)
+    {
+      return;
+    }
+
+    _erhalten?.Invoke(zeile);
   }
 }
