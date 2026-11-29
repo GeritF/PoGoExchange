@@ -51,6 +51,26 @@ public sealed partial class VerwaltungViewModel : SeiteViewModel
   }
 
   public bool HatTauschlistenTexte => _bestand != null && _navigation != null;
+  public bool HatShinyFreischaltungen => _bestand != null && _navigation != null;
+  public bool HatEigenePokemon => _bestand != null && _navigation != null;
+
+  [RelayCommand]
+  private void EigenePokemonOeffnen()
+  {
+    if (HatEigenePokemon)
+    {
+      _navigation!.Oeffnen(new EigenePokemonViewModel(_navigation, _bestand!));
+    }
+  }
+
+  [RelayCommand]
+  private void ShinyFreischaltungenOeffnen()
+  {
+    if (HatShinyFreischaltungen)
+    {
+      _navigation!.Oeffnen(new ShinyFreischaltungenViewModel(_bestand!));
+    }
+  }
 
   [RelayCommand]
   private void TauschlistenTexteOeffnen()

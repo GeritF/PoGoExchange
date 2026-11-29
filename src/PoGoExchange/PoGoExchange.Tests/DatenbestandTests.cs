@@ -462,4 +462,129 @@ public class DatenbestandTests : IDisposable
       neu.Einstellung(EinstellungsSchluessel.TauschlisteFusstext));
     Assert.Empty(neu.Meldungen);
   }
+
+  // Testdaten: Flabebe "Blau" hat kein Shiny, "Rot" schon
+  [Fact]
+  public void ShinyFreischalten_WirktImKatalog_AuchNachNeuemLaden()
+  {
+    var blau = Guid.Parse("42cfeac1-fbdd-4cb6-b10f-0c342f7a8067");
+    var bestand = TestNutzdaten.Laden(_ordner, Jetzt);
+
+    var fehler = bestand.ShinyFreischalten(blau, Jetzt);
+
+    Assert.Null(fehler);
+    Assert.True(bestand.Katalog.FormZuGuid(blau)?.ShinyVerfuegbar);
+    var neu = TestNutzdaten.Laden(_ordner, Jetzt);
+    Assert.True(neu.Katalog.FormZuGuid(blau)?.ShinyVerfuegbar);
+    Assert.False(neu.OffizielleFormen.Single(f => f.Guid == blau).ShinyVerfuegbar);
+  }
+
+  // Bringt ein Update das Shiny offiziell, entfaellt die Freischaltung beim Laden
+  [Fact]
+  public void Laden_EntferntUeberfluessigeFreischaltung()
+  {
+    Directory.CreateDirectory(_ordner);
+    File.WriteAllText(
+      Pfad(Dateinamen.ShinyFreischaltungen),
+      "FormGuid;FreigeschaltetAm\r\n" +
+      "17321010-ca9c-42f7-9726-5c097ed61f54;2026-11-27T10:00:00Z\r\n" +
+      "42cfeac1-fbdd-4cb6-b10f-0c342f7a8067;2026-11-27T10:00:00Z\r\n");
+
+    var bestand = TestNutzdaten.Laden(_ordner, Jetzt);
+
+    var bleibt = Assert.Single(bestand.ShinyFreischaltungen);
+    Assert.Equal(Guid.Parse("42cfeac1-fbdd-4cb6-b10f-0c342f7a8067"), bleibt.FormGuid);
+    Assert.DoesNotContain("17321010", File.ReadAllText(Pfad(Dateinamen.ShinyFreischaltungen)));
+  }
+
+  // Ein eigenes Pokemon steht nach neuem Laden im Katalog und wird beim
+  // Einlesen fremder Listen ueber seinen Namen erkannt
+  [Fact]
+  public void EigenesPokemon_ImKatalog_UndBeimEinlesenErkannt()
+  {
+    var bestand = TestNutzdaten.Laden(_ordner, Jetzt);
+    var (_, fehler) = PokemonVerwaltung.Anlegen(
+      bestand.EigenePokemon, bestand.EigeneFormen, bestand.Katalog,
+      1026, "Neumon", "", true, true);
+    Assert.Null(fehler);
+    Assert.Null(bestand.EigenePokemonSpeichern());
+    Assert.Null(bestand.EigeneFormenSpeichern());
+
+    var neu = TestNutzdaten.Laden(_ordner, Jetzt);
+
+    Assert.Equal("Neumon", neu.Katalog.PokemonZuDex(1026)?.Name);
+    Assert.Equal("Unbekannt", neu.Katalog.RegionZuDex(1026));
+    var import = TauschlistenImport.Einlesen(neu.Katalog, "Suche:\n- Neumon - Shiny\n");
+    Assert.Empty(import.Fehler);
+    Assert.Equal(1026, Assert.Single(import.Eintraege).DexNr);
+    Assert.Empty(neu.Meldungen);
+  }
+
+  // Nutzdaten wie TestNutzdaten, aber ohne das Pokemon mit dieser Dex-Nummer
+  // (Stand "vor dem Update")
+  private static Nutzdaten OhneDex(int dexNr)
+  {
+    var daten = TestNutzdaten.Daten;
+    var fehlt = daten.Pokemon.Single(p => p.DexNr == dexNr).Guid;
+    return new Nutzdaten(
+      [.. daten.Pokemon.Where(p => p.Guid != fehlt)],
+      [.. daten.Formen.Where(f => f.PokemonGuid != fehlt)],
+      daten.Regionen);
+  }
+
+  // Vor dem Update: eigenes Pokemon #4 "Glumi" mit Grundform und Suche.
+  // Nach dem Update gibt es #4 offiziell (Glumanda): Suche und Grundform
+  // zeigen auf das offizielle Pokemon bzw. dessen Grundform.
+  [Fact]
+  public void Update_EigenesPokemon_WirdDurchOffiziellesErsetzt()
+  {
+    var vorher = Datenbestand.Laden(_ordner, Jetzt, OhneDex(4));
+    var (eigenes, fehler) = PokemonVerwaltung.Anlegen(
+      vorher.EigenePokemon, vorher.EigeneFormen, vorher.Katalog, 4, "Glumi", "", true, true);
+    Assert.Null(fehler);
+    vorher.Suche.Add(new SucheEintrag
+    {
+      Guid = Guid.NewGuid(),
+      PokemonGuid = eigenes!.Guid,
+      FormGuid = vorher.EigeneFormen.Single().Guid,
+      Anzahl = 2
+    });
+    Assert.Null(vorher.EigenePokemonSpeichern());
+    Assert.Null(vorher.EigeneFormenSpeichern());
+    Assert.Null(vorher.SucheSpeichern());
+
+    var nachher = TestNutzdaten.Laden(_ordner, Jetzt.AddHours(1));
+
+    var glumanda = nachher.Katalog.PokemonZuDex(4)!;
+    Assert.Equal("Glumanda", glumanda.Name);
+    Assert.Empty(nachher.EigenePokemon);
+    Assert.Empty(nachher.EigeneFormen);
+    var suche = Assert.Single(nachher.Suche);
+    Assert.Equal(glumanda.Guid, suche.PokemonGuid);
+    Assert.Equal(nachher.Katalog.FormenZuPokemon(glumanda.Guid).Single().Guid, suche.FormGuid);
+    Assert.Contains(nachher.Meldungen, m => m.Text.Contains("offiziell als \"Glumanda\""));
+    Assert.Single(Sicherungen.Liste(_ordner));
+  }
+
+  // Eine eigene Form mit Shiny, deren offizielle Form noch kein Shiny hat
+  // (Flabebe "Blau"), wird nach der Uebernahme freigeschaltet
+  [Fact]
+  public void Update_ShinyDerEigenenForm_BleibtAlsFreischaltungErhalten()
+  {
+    var blau = Guid.Parse("42cfeac1-fbdd-4cb6-b10f-0c342f7a8067");
+    var vorher = Datenbestand.Laden(_ordner, Jetzt, OhneDex(669));
+    var (eigenes, _) = PokemonVerwaltung.Anlegen(
+      vorher.EigenePokemon, vorher.EigeneFormen, vorher.Katalog, 669, "Flabi", "", true, true);
+    var (_, formFehler) = FormVerwaltung.Anlegen(
+      vorher.EigeneFormen, vorher.Katalog, eigenes!.Guid, "Blau", "", true);
+    Assert.Null(formFehler);
+    Assert.Null(vorher.EigenePokemonSpeichern());
+    Assert.Null(vorher.EigeneFormenSpeichern());
+
+    var nachher = TestNutzdaten.Laden(_ordner, Jetzt.AddHours(1));
+
+    Assert.Empty(nachher.EigenePokemon);
+    Assert.Contains(nachher.ShinyFreischaltungen, f => f.FormGuid == blau);
+    Assert.True(nachher.Katalog.FormZuGuid(blau)?.ShinyVerfuegbar);
+  }
 }

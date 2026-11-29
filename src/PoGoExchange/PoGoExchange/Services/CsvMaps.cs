@@ -99,6 +99,15 @@ public sealed class SchreibweisenEintragMap : ClassMap<SchreibweisenEintrag>
   }
 }
 
+public sealed class ShinyFreischaltungMap : ClassMap<ShinyFreischaltung>
+{
+  public ShinyFreischaltungMap()
+  {
+    Map(m => m.FormGuid).Name("FormGuid");
+    Map(m => m.FreigeschaltetAm).Name("FreigeschaltetAm").TypeConverter<ZeitstempelKonverter>();
+  }
+}
+
 public sealed class SchluesselWertMap : ClassMap<SchluesselWert>
 {
   public SchluesselWertMap()

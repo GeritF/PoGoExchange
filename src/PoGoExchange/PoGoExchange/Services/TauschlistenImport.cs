@@ -67,6 +67,13 @@ public static class TauschlistenImport
     @"(?<![\p{L}\p{N}])[\(\[]?1\s*(?::|zu)\s*1[\)\]]?(?![\p{L}\p{N}])",
     RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
 
+  // True, wenn der Text "1:1" bzw. "1 zu 1" enthaelt (auch fuer Pruefungen
+  // ausserhalb des Imports, z.B. Namen eigener Pokemon)
+  internal static bool HatEinsZuEinsKennzeichen(string text)
+  {
+    return EinsZuEinsKennzeichen.IsMatch(text);
+  }
+
   // Trennt eine Ueberschrift in Woerter (Satzzeichen und Sternchen entfallen)
   private static readonly Regex WortTrenner = new(
     @"[^\p{L}\p{N}]+",

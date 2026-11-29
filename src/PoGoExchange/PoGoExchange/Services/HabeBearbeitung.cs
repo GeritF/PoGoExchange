@@ -168,7 +168,8 @@ public static class HabeBearbeitung
   // konkret angibt (Abgleich: ich erhalte sein Exemplar). Was meine Suche
   // festlegt, hat Vorrang; nur Offenes wird aus dem Angebot uebernommen.
   // Beispiel: Suche "Shiny, Glueck, Maennlich" + Angebot "Shiny, Kostuem"
-  // ergibt "Shiny, Glueck, Maennlich, Kostuem".
+  // ergibt "Shiny, Glueck, Maennlich, Kostuem". Ein Kostuem bzw. Hintergrund
+  // ohne Text gilt in der Suche als "beliebig", der Text also als offen.
   public static HabeEintrag VorlageAusSucheUndAngebot(SucheEintrag suche, ListenEintrag angebot)
   {
     var vorlage = VorlageAusSuche(suche);
@@ -184,16 +185,26 @@ public static class HabeBearbeitung
       vorlage.Dynamax = angebot.Dynamax;
     }
 
-    if (!vorlage.KostuemAktiv && angebot.KostuemAktiv)
+    // Ein Text ohne gesetzten Haken zaehlt nicht (siehe Freitext)
+    if (angebot.KostuemAktiv)
     {
+      if (!vorlage.KostuemAktiv || vorlage.KostuemText == "")
+      {
+        vorlage.KostuemText = angebot.KostuemText;
+      }
+
       vorlage.KostuemAktiv = true;
-      vorlage.KostuemText = angebot.KostuemText;
     }
 
-    if (!vorlage.HintergrundAktiv && angebot.HintergrundAktiv)
+    // Ein Text ohne gesetzten Haken zaehlt nicht (siehe Freitext)
+    if (angebot.HintergrundAktiv)
     {
+      if (!vorlage.HintergrundAktiv || vorlage.HintergrundText == "")
+      {
+        vorlage.HintergrundText = angebot.HintergrundText;
+      }
+
       vorlage.HintergrundAktiv = true;
-      vorlage.HintergrundText = angebot.HintergrundText;
     }
 
     return vorlage;

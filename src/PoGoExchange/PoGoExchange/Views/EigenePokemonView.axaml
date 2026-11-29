@@ -1,0 +1,33 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PoGoExchange.ViewModels"
+             x:Class="PoGoExchange.Views.EigenePokemonView"
+             x:DataType="vm:EigenePokemonViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="16" Spacing="8">
+      <TextBlock TextWrapping="Wrap">
+        Pokemon, die in den mitgelieferten Daten noch fehlen,
+        k&#xF6;nnen hier selbst angelegt werden.
+      </TextBlock>
+      <Button Content="+ Neu" Command="{Binding NeuCommand}" />
+      <TextBlock Text="{Binding Rueckmeldung}"
+                 IsVisible="{Binding HatRueckmeldung}"
+                 Foreground="Green"
+                 TextWrapping="Wrap" />
+      <TextBlock Text="Noch keine eigenen Pokemon vorhanden."
+                 IsVisible="{Binding KeineVorhanden}" />
+      <ItemsControl ItemsSource="{Binding Liste}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:EigenesPokemonEintrag">
+            <Button Command="{Binding OeffnenCommand}"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Left"
+                    Margin="0,2">
+              <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+            </Button>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

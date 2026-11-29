@@ -257,7 +257,9 @@ public class NutzdatenTests
 
   // Voraussetzung dafuer, dass der Import Merkmalswoerter an beliebiger
   // Stelle herausnehmen darf: Kein Name und kein Wort eines Formtexts ist ein
-  // Merkmalswort, und kein Formtext enthaelt eine Klammer.
+  // Merkmalswort, und kein Formtext enthaelt eine Klammer. Ausserdem enthaelt
+  // kein Formtext "1:1" oder "1 zu 1", das der Import als Kennzeichen fuer
+  // einen 1:1-Eintrag liest (Muster wie in TauschlistenImport).
   [Fact]
   public void NamenUndFormtexte_EnthaltenKeineMerkmalswoerter()
   {
@@ -275,8 +277,16 @@ public class NutzdatenTests
     var treffer = woerter
       .Where(w => schreibweisen.Merkmal(w) != null || w.IndexOfAny(['(', '[']) >= 0)
       .ToList();
+    var einsZuEins = new System.Text.RegularExpressions.Regex(
+      @"1\s*(?::|zu)\s*1",
+      System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+    var mitEinsZuEins = formen
+      .Where(f => einsZuEins.IsMatch(f.Form))
+      .Select(f => f.Form)
+      .ToList();
     Assert.True(woerter.Count > 0, "Keine Woerter gelesen");
     Assert.Empty(treffer);
+    Assert.Empty(mitEinsZuEins);
   }
 
   [Fact]

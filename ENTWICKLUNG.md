@@ -6,7 +6,7 @@ Entwicklung in einem neuen Chat fortsetzt. Was das Programm tut und warum,
 steht in der `README.md`; diese Datei wiederholt das nicht, sondern verweist
 darauf.
 
-Stand: 2026-11-27, 458 Tests gruen.
+Stand: 2026-11-27, 494 Tests gruen.
 
 ## Inhalt
 
@@ -184,7 +184,8 @@ Stand: 2026-11-27, 458 Tests gruen.
   ich uebrig habe". Vorbelegung: meine Suche, Offenes aus seiner Zeile
   ergaenzt (`HabeBearbeitung.VorlageAusSucheUndAngebot`, Gerits Beispiel
   "Shiny, Glueck, Maennlich" + "Shiny, Kostuem"); bei "Form beliebig" seine
-  Form vorausgewaehlt.
+  Form vorausgewaehlt. Kostuem/Hintergrund mit Haken, aber ohne Text gilt
+  als offen (Text aus seiner Zeile); ein Text ohne Haken zaehlt nicht.
 - Danach bleibt man auf der Ergebnisseite: Rueckmeldung oben, neuer Zaehler
   in "Ich:"; das Ergebnis wird nicht neu berechnet. Auf dem S24 geprueft.
 
@@ -197,8 +198,34 @@ Stand: 2026-11-27, 458 Tests gruen.
   bewusst allgemein benannt, weitere Einstellungen kommen als Schluessel
   hinzu. Teil von Sicherungen und Exportpaket (Gerit: alles, was der Nutzer
   selbst eingibt, wird mit exportiert; das vollstaendige Ersetzen beim
-  Import ist gewollt).
+  Import ist gewollt). Folge: Ein aelteres Paket bzw. eine aeltere Sicherung
+  ohne die Datei loescht beim Einspielen die aktuellen Texte; ein aelterer
+  Programmstand uebergeht die Datei in einem neuen Paket.
 - `PlatzhalterViewModel`/`PlatzhalterView` sind entfernt.
+
+### Shiny-Freischaltungen und eigene Pokemon (eingebaut, drei Runden)
+
+- **Shiny-Freischaltungen** (Verwaltung > "Shiny-Freischaltungen", nur dort;
+  Gerit: nicht zusaetzlich auf "Neuer Sucheintrag", das ueberfuellt die
+  Seite). `shiny_freischaltungen.csv`, nur von "nicht verfuegbar" zu
+  "verfuegbar", zuruecknehmbar. Wirkung zentral im Katalog
+  (`ShinyFreischaltungsRegeln.Anwenden`, Kopien statt Aenderung der
+  Nutzdaten). Eine Freischaltung setzt fuer das Pokemon auch
+  "InGoVerfuegbar", sonst ueberspringt "+ Mehrere" es. Ueberfluessige
+  Freischaltungen entfallen beim Start still.
+- **Eigene Pokemon** (Verwaltung > "Eigene Pokemon", Button ueber "Eigene
+  Formen"). `eigene_pokemon.csv` nutzt dieselbe Klasse `Pokemon` und
+  `PokemonMap` wie `pokemon.csv` (Gerits Wunsch: Struktur nur einmal
+  definiert, alle Spalten gefuellt). Nur freie Dex-Nummern (1 bis 99999).
+  Name nach denselben Regeln wie offizielle Namen
+  (`PokemonVerwaltung.NameFehler`).
+  Beim Anlegen entsteht eine eigene Grundform mit "Shiny verfuegbar".
+- **Update-Abgleich:** `PokemonAbgleich` vor `FormAbgleich`; massgeblich ist
+  die Dex-Nummer, nicht der Name. Eine gemeinsame Sicherung vorher. Eigene
+  Formen mit Shiny, deren offizielle Form noch kein Shiny hat, werden dabei
+  als Shiny-Freischaltung erhalten (gilt auch fuer alle eigenen Formen;
+  vorher ging die Angabe verloren).
+- Alle neuen Dateien gehoeren zu Sicherung und Exportpaket.
 
 ### Bildschirmtastatur (eingebaut)
 
@@ -632,6 +659,8 @@ sollen nicht erneut vorgeschlagen werden, ausser Gerit fragt danach.
 | Schreibweise       | Abweichende Schreibung in fremden Listen (schreibweisen.csv) |
 | Hinweis (Import)   | Uebernommene, aber auffaellige Zeile einer fremden Liste     |
 | Einstellungen      | Schluessel-Wert-Paare in einstellungen.csv (z.B. Kopftext)   |
+| Eigenes Pokemon    | Selbst angelegtes Pokemon mit freier Dex-Nummer              |
+| Shiny-Freischaltung| Selbst als "Shiny verfuegbar" markierte offizielle Form      |
 | Regionsfilter      | Auswahl "Region" unter dem Suchfeld (Dex- oder Form-Region)  |
 | Eigene Listen      | Export/Import aller eigenen Daten als Datei (Exportpaket)    |
 | Sicherung          | ZIP der eigenen Daten in `sicherungen/`, mit Aufraeumregeln  |
@@ -653,13 +682,6 @@ sollen nicht erneut vorgeschlagen werden, ausser Gerit fragt danach.
   vergroessert (z.B. auf 100 MB).
 - **"Teilen"** der eigenen Tauschliste auf Android (Teilen-Menue, z.B.
   WhatsApp).
-- **Shiny-Verfuegbarkeit offizieller Formen selbst freischalten** (z.B. wenn
-  ein Shiny erscheint, bevor ein Update der Nutzdaten kommt). Bis dahin: die
-  Form einzeln ueber "+ Neu" suchen; "+ Mehrere" ueberspringt sie.
-- **Eigene Pokemon** mit noch nicht vergebener Dex-Nummer anlegen. Bringt ein
-  Update diese Dex-Nummer, ersetzt der offizielle Eintrag den eigenen
-  (Verweise umstellen, eigene Formen nach Form und Region zuordnen), egal ob
-  Name oder andere Angaben abweichen.
 
 ### Sehr viel spaeter
 
@@ -680,6 +702,4 @@ Hier werden kleine Aufraeumpunkte gesammelt, die waehrend anderer Runden
 auffallen (z.B. Hinweise aus dem Hauptchat), und bei passender Gelegenheit
 nebenbei erledigt.
 
-- `NutzdatenTests`: Test ergaenzen, dass kein Formtext "1:1" oder "1 zu 1"
-  enthaelt (der Import liest das als 1:1-Kennzeichen; die Regel steht in
-  README und `NUTZDATEN_PFLEGE.md`, ist aber noch nicht abgesichert).
+- Derzeit keine offenen Punkte (letzte Aufraeumrunde 2026-11-27).

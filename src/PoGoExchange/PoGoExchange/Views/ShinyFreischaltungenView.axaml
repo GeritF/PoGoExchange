@@ -1,0 +1,44 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PoGoExchange.ViewModels"
+             xmlns:views="using:PoGoExchange.Views"
+             x:Class="PoGoExchange.Views.ShinyFreischaltungenView"
+             x:DataType="vm:ShinyFreischaltungenViewModel">
+  <DockPanel Margin="16">
+    <StackPanel DockPanel.Dock="Top" Spacing="8">
+      <TextBlock Text="{Binding Erklaerung}" TextWrapping="Wrap" />
+      <TextBlock Text="{Binding GesperrtHinweis}"
+                 IsVisible="{Binding Gesperrt}"
+                 Foreground="DarkOrange"
+                 TextWrapping="Wrap" />
+      <TextBlock Text="Suche (Name oder Dex-Nummer):" />
+      <TextBox Text="{Binding Suchtext}" />
+      <views:RegionFilterView DataContext="{Binding RegionFilter}" />
+      <TextBlock Text="{Binding Meldung}"
+                 IsVisible="{Binding HatMeldung}"
+                 TextWrapping="Wrap" />
+      <TextBlock Text="Keine passenden Formen."
+                 IsVisible="{Binding IstLeer}" />
+    </StackPanel>
+
+    <ListBox ItemsSource="{Binding Zeilen}" Margin="0,8,0,0">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="vm:ShinyFreischaltungZeile">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+              <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding Status}"
+                         IsVisible="{Binding HatStatus}"
+                         Foreground="Green" />
+            </StackPanel>
+            <Button Grid.Column="1"
+                    Content="{Binding ButtonText}"
+                    Margin="8,0,0,0"
+                    VerticalAlignment="Center"
+                    Command="{Binding UmschaltenCommand}" />
+          </Grid>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+  </DockPanel>
+</UserControl>

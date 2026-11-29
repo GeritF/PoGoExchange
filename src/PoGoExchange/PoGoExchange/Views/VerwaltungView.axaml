@@ -12,9 +12,15 @@
       <Button Content="Sicherungen"
               Command="{Binding SicherungenOeffnenCommand}"
               IsVisible="{Binding HatSicherungen}" />
+      <Button Content="Eigene Pokemon"
+              Command="{Binding EigenePokemonOeffnenCommand}"
+              IsVisible="{Binding HatEigenePokemon}" />
       <Button Content="Eigene Formen"
               Command="{Binding EigeneFormenOeffnenCommand}"
               IsVisible="{Binding HatEigeneFormen}" />
+      <Button Content="Shiny-Freischaltungen"
+              Command="{Binding ShinyFreischaltungenOeffnenCommand}"
+              IsVisible="{Binding HatShinyFreischaltungen}" />
       <Button Content="Kopf- und Fu&#xDF;zeilen der Tauschliste"
               Command="{Binding TauschlistenTexteOeffnenCommand}"
               IsVisible="{Binding HatTauschlistenTexte}" />

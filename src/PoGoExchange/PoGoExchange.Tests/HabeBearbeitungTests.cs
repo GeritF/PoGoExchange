@@ -269,4 +269,47 @@ public class HabeBearbeitungTests
     Assert.Equal("GO Fest", vorlage.HintergrundText);
     Assert.False(vorlage.Shiny);
   }
+
+  // Kostuem bzw. Hintergrund ohne Text heisst in der Suche "beliebig": der
+  // Text des Angebots wird uebernommen
+  [Fact]
+  public void VorlageAusSucheUndAngebot_LeererTextBeiGesetztemHaken_AusAngebot()
+  {
+    var suche = new SucheEintrag { KostuemAktiv = true, HintergrundAktiv = true };
+    var angebot = new ImportEintrag
+    {
+      KostuemAktiv = true,
+      KostuemText = "Partyhut",
+      HintergrundAktiv = true,
+      HintergrundText = "GO Fest"
+    };
+
+    var vorlage = HabeBearbeitung.VorlageAusSucheUndAngebot(suche, angebot);
+
+    Assert.True(vorlage.KostuemAktiv);
+    Assert.Equal("Partyhut", vorlage.KostuemText);
+    Assert.True(vorlage.HintergrundAktiv);
+    Assert.Equal("GO Fest", vorlage.HintergrundText);
+  }
+
+  // Ohne Kostuem im Angebot bleibt "Kostuem beliebig" ohne Text; ein alter
+  // Text ohne gesetzten Haken zaehlt nicht und wird ersetzt
+  [Fact]
+  public void VorlageAusSucheUndAngebot_OhneAngebotsText_UndTextOhneHaken()
+  {
+    var suche = new SucheEintrag
+    {
+      KostuemAktiv = true,
+      HintergrundAktiv = false,
+      HintergrundText = "alt"
+    };
+    var angebot = new ImportEintrag { HintergrundAktiv = true, HintergrundText = "GO Fest" };
+
+    var vorlage = HabeBearbeitung.VorlageAusSucheUndAngebot(suche, angebot);
+
+    Assert.True(vorlage.KostuemAktiv);
+    Assert.Equal("", vorlage.KostuemText);
+    Assert.True(vorlage.HintergrundAktiv);
+    Assert.Equal("GO Fest", vorlage.HintergrundText);
+  }
 }

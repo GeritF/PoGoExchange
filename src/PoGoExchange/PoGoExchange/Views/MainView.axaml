@@ -41,6 +41,15 @@
         <DataTemplate DataType="vm:VerwaltungViewModel">
           <views:VerwaltungView />
         </DataTemplate>
+        <DataTemplate DataType="vm:EigenePokemonViewModel">
+          <views:EigenePokemonView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:EigenesPokemonViewModel">
+          <views:EigenesPokemonView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:ShinyFreischaltungenViewModel">
+          <views:ShinyFreischaltungenView />
+        </DataTemplate>
         <DataTemplate DataType="vm:TauschlistenTexteViewModel">
           <views:TauschlistenTexteView />
         </DataTemplate>

@@ -25,7 +25,9 @@ Die Einrichtung der Entwicklungsumgebung ist in
    - [Exemplar zu "Habe ich" hinzufuegen](#exemplar-zu-habe-ich-hinzufuegen)
    - ["Habe ich ueber" bearbeiten](#habe-ich-ueber-bearbeiten)
    - [Mehrere auf einmal suchen ("+ Mehrere")](#mehrere-auf-einmal-suchen--mehrere)
+   - [Eigene Pokemon](#eigene-pokemon)
    - [Eigene Formen](#eigene-formen)
+   - [Shiny-Freischaltungen](#shiny-freischaltungen)
    - [Pokemon entwickeln](#pokemon-entwickeln)
    - [Zeilen in "Habe ich" aendern oder loeschen](#zeilen-in-habe-ich-aendern-oder-loeschen)
    - [Tauschliste erstellen](#tauschliste-erstellen)
@@ -93,7 +95,8 @@ Die Hauptseite fuehrt ueber Kacheln zu den Bereichen:
 - **Verwaltung**: Datenordner, Anzahl der Zeilen (bei "Habe ich" auch der
   Exemplare), Zeitpunkt der letzten Aenderung und Lademeldungen, mit einem
   Button zum Kopieren in die Zwischenablage; dazu die Buttons "Sicherungen",
-  "Eigene Formen" und "Kopf- und Fusszeilen der Tauschliste"
+  "Eigene Pokemon", "Eigene Formen", "Shiny-Freischaltungen" und "Kopf- und
+  Fusszeilen der Tauschliste"
 - **Beenden**
 
 In allen Listen gilt:
@@ -389,6 +392,37 @@ Regeln:
 Eine Funktion, um mehrere Zeilen auf einmal wieder zu entfernen, gibt es
 bewusst nicht; dafuer dient die Sicherung vorher.
 
+## Eigene Pokemon
+
+Fuer Pokemon, die in den mitgelieferten Daten noch fehlen, z.B. weil ein neues
+Pokemon vor dem naechsten Programm-Update erscheint. Unter Verwaltung >
+Eigene Pokemon stehen alle selbst angelegten Pokemon, sortiert nach
+Dex-Nummer.
+
+- **"+ Neu"**: Dex-Nummer, Name, Kategorie (keine, Legendaer, Mysterioes,
+  Ultrabestie, Paradox), "In Pokemon GO verfuegbar" (vorbelegt) und "Shiny
+  verfuegbar" fuer die Grundform. Die Region ergibt sich aus der Dex-Nummer
+  (`regionen.csv`) und wird angezeigt; hinter dem letzten Bereich gilt die
+  Auffang-Region "Unbekannt".
+- Beim Anlegen entsteht automatisch eine eigene Grundform (leerer Form-Text,
+  ohne Region). Weitere Formen und spaeter "Shiny verfuegbar" der Grundform
+  gehen ueber "Eigene Formen".
+- **Nur freie Dex-Nummern** (1 bis 99999). Eine vergebene Nummer wird mit dem
+  vorhandenen Namen abgelehnt.
+- **Name:** ein Wort ohne Leerzeichen (z.B. "Ho-Oh"), ohne
+  Anfuehrungszeichen und Klammern, kein Wort mit besonderer Bedeutung beim
+  Einlesen von Tauschlisten ("Shiny", "Biete", "1:1" usw.) und eindeutig
+  auch in anderer Schreibweise ("Gluemanda" waere zu nah an Glumanda). Das
+  sind dieselben Regeln, die fuer offizielle Namen gelten (siehe
+  "schreibweisen.csv" in Teil 2).
+- **Antippen** oeffnet das Pokemon zum Aendern. **Loeschen** geht nach einer
+  Rueckfrage, aber nur, solange keine Liste es verwendet; seine eigenen
+  Formen werden mit geloescht.
+- Eigene Pokemon stehen ueberall zur Auswahl wie offizielle und werden beim
+  Einlesen fremder Listen ueber ihren Namen erkannt.
+- Bringt ein Update die Dex-Nummer offiziell mit, ersetzt das offizielle
+  Pokemon das eigene (siehe "Updates der Nutzdaten").
+
 ## Eigene Formen
 
 Unter Verwaltung > Eigene Formen stehen alle selbst angelegten Formen,
@@ -417,8 +451,27 @@ beliebig") gibt es den Link **"Form fehlt? Eigene Form anlegen"**. Beim
 Erhalten ist das Pokemon vorgegeben. Danach ist die neue Form gleich
 ausgewaehlt.
 
-Ganz neue Pokemon (eine Dex-Nummer, die in den Nutzdaten fehlt) lassen sich
-nicht anlegen; sie kommen mit einem Update der Nutzdaten.
+Ganz neue Pokemon (eine Dex-Nummer, die in den Nutzdaten fehlt) werden unter
+"Eigene Pokemon" angelegt; ihre Grundform entsteht dabei automatisch.
+
+## Shiny-Freischaltungen
+
+Erscheint das Shiny einer offiziellen Form im Spiel, bevor ein Update der
+Nutzdaten es mitbringt, laesst es sich unter Verwaltung >
+Shiny-Freischaltungen selbst freischalten.
+
+- Die Seite listet alle offiziellen Formen, deren Shiny laut Nutzdaten fehlt,
+  mit Suchfeld und Regionsfilter. Jede Zeile hat "freischalten"; eine
+  freigeschaltete Zeile zeigt "freigeschaltet am ..." und "zuruecknehmen".
+- Eine freigeschaltete Form gilt ueberall als "Shiny verfuegbar" (z.B. bei
+  "+ Mehrere" und bei den Gruppen auf "Neuer Sucheintrag"). Das Pokemon gilt
+  dann auch als "in Pokemon GO verfuegbar".
+- Nur in eine Richtung: Ein Shiny laesst sich freischalten, aber kein
+  offizielles Shiny wegnehmen.
+- Bringt ein Update das Shiny offiziell mit, entfaellt die Freischaltung beim
+  naechsten Start von selbst.
+- Eigene Formen brauchen das nicht; sie haben den Haken "Shiny verfuegbar"
+  selbst.
 
 ## Pokemon entwickeln
 
@@ -593,7 +646,9 @@ Treffer in Liste 1 und 2 haben rechts einen Button **"erhalten"** (nur wenn
 "Habe ich" bearbeitet werden kann). Er oeffnet die Seite "Erhalten" fuer die
 eigene Suchzeile. Vorbelegt ist, was meine Suche festlegt; was sie offen
 laesst (Shiny, Geschlecht, Dynamax, Kostuem, Hintergrund), kommt aus seiner
-Zeile. Beispiel: Ich suche "Glumanda - Shiny - Glueck - Maennlich", er bietet
+Zeile. Ein Kostuem bzw. Hintergrund ohne Text heisst in der Suche "beliebig";
+dann kommt der Text aus seiner Zeile. Ein Text ohne gesetzten Haken zaehlt
+nicht. Beispiel: Ich suche "Glumanda - Shiny - Glueck - Maennlich", er bietet
 "Glumanda - Shiny - Kostuem", vorgeschlagen wird "Shiny, Glueck, Maennlich,
 Kostuem". Bei "Form beliebig" ist seine Form vorausgewaehlt. Nach dem
 Speichern bleibt man auf der Ergebnisseite: Die Zeile "Ich:" zeigt den neuen
@@ -705,9 +760,20 @@ Die Nutzdaten sind nicht enthalten; sie gehoeren zum Programm.
 ## Updates der Nutzdaten
 
 Mit neuen Versionen des Programms koennen neue Pokemon und Formen
-hinzukommen. Eigene Formen, die das Update ebenfalls enthaelt (gleiches
-Pokemon, gleicher Form-Text und gleiche Region), werden beim Start
-automatisch durch die offizielle Form ersetzt:
+hinzukommen. Beim Start werden eigene Daten dann in zwei Schritten
+abgeglichen.
+
+**1. Eigene Pokemon:** Enthaelt das Update die Dex-Nummer eines eigenen
+Pokemon, ersetzt das offizielle Pokemon das eigene, auch wenn der Name
+abweicht (massgeblich ist die Dex-Nummer). Alle Eintraege in den Listen und
+die eigenen Formen werden auf das offizielle Pokemon umgestellt, das eigene
+Pokemon wird entfernt. Ein Hinweis nennt es, z.B. "Das eigene Pokemon #1026
+"Neumon" gibt es jetzt offiziell als "...".". Die eigenen Formen haengen
+danach am offiziellen Pokemon und durchlaufen Schritt 2.
+
+**2. Eigene Formen**, die das Update ebenfalls enthaelt (gleiches Pokemon,
+gleicher Form-Text und gleiche Region, z.B. die automatisch angelegte
+Grundform eines eigenen Pokemon), werden durch die offizielle Form ersetzt:
 
 - Alle Eintraege in "Habe ich", "Suche ich" und "Habe ich ueber" werden auf
   die offizielle Form umgestellt. Entstehen dabei doppelte Zeilen, werden sie
@@ -717,8 +783,16 @@ automatisch durch die offizielle Form ersetzt:
   uebernommen wird.
 - Ein Hinweis nennt jede uebernommene Form, z.B. "Die eigene Form 'Icognito
   ?' gibt es jetzt offiziell".
+- War die eigene Form "Shiny verfuegbar", die offizielle aber (noch) nicht,
+  wird die offizielle Form automatisch freigeschaltet (siehe
+  "Shiny-Freischaltungen"), damit die Angabe nicht verloren geht.
 - Ist eine der Listen wegen Fehlern gesperrt, wird nichts uebernommen, bis
   sie fehlerfrei geladen wird.
+
+Fuer beide Schritte wird vorher eine Sicherung angelegt, aber nur, wenn
+tatsaechlich etwas uebernommen wird. Eigene Formen, die zu keiner
+offiziellen passen, bleiben eigene Formen des offiziellen Pokemon.
+Shiny-Freischaltungen, die das Update ueberfluessig macht, entfallen still.
 
 Dass ein Update eine offizielle Form entfernt, ist bisher nicht vorgekommen
 und noch nicht behandelt (vorgesehen: siehe "Archivieren statt Loeschen").
@@ -802,9 +876,12 @@ gefundene Probleme als Meldung an:
 
 ## Sicherungen
 
-Sicherungen enthalten die persoenlichen Listen, die eigenen Formen,
-`abgleich_info.csv` und `einstellungen.csv` (z.B. Kopf- und Fusszeilen der
-Tauschliste). Sie entstehen:
+Sicherungen enthalten die persoenlichen Listen, die eigenen Pokemon und
+Formen, die Shiny-Freischaltungen, `abgleich_info.csv` und `einstellungen.csv`
+(z.B. Kopf- und Fusszeilen der Tauschliste). Eine Sicherung aus der Zeit vor
+`einstellungen.csv` enthaelt die Datei nicht; beim Wiederherstellen werden die
+aktuellen Texte deshalb geloescht (Wiederherstellen ersetzt alles). Sie
+entstehen:
 
 - manuell mit "Jetzt sichern" unter Verwaltung > Sicherungen,
 - vor "+ Mehrere", wenn der Haken "Vorher Sicherung anlegen" gesetzt ist,
@@ -973,9 +1050,9 @@ Klammern):
 - Kein Vergleichsschluessel fuehrt zu zwei Merkmalen bzw. zwei Abschnitten
   (`Schreibweisen_MerkmalsschluesselSindEindeutig`,
   `Schreibweisen_AbschnittsschluesselSindEindeutig`).
-- Kein Pokemon-Name und kein Wort eines Formtexts ist ein Merkmalswort, und
-  kein Formtext enthaelt `(` oder `[`
-  (`NamenUndFormtexte_EnthaltenKeineMerkmalswoerter`).
+- Kein Pokemon-Name und kein Wort eines Formtexts ist ein Merkmalswort, kein
+  Formtext enthaelt `(` oder `[`, und kein Formtext enthaelt "1:1" oder
+  "1 zu 1" (`NamenUndFormtexte_EnthaltenKeineMerkmalswoerter`).
 - Kein Pokemon-Name enthaelt ein Leerzeichen
   (`Namen_EnthaltenKeineLeerzeichen`).
 - Kein Vergleichsschluessel eines Namens fuehrt zu zwei Pokemon, kein
@@ -986,9 +1063,8 @@ Klammern):
 Daraus folgt fuer die Pflege von `pokemon.csv` und `formen.csv`: Neue Namen
 sind ein Wort; Formtexte enthalten keine Klammern (das verhindert ohnehin
 `FormVerwaltung.FormTextFehler`), kein Merkmalswort wie "Shiny" oder
-"weibliches" und kein "1:1" (Kennzeichen fuer 1:1-Eintraege; derzeit ohne
-eigenen Test). Wird eine dieser Regeln verletzt, schlaegt der jeweilige Test
-an.
+"weibliches" und kein "1:1" (Kennzeichen fuer 1:1-Eintraege). Wird eine dieser
+Regeln verletzt, schlaegt der jeweilige Test an.
 
 ### nutzdaten_info.csv
 
@@ -1000,6 +1076,24 @@ Schluessel-Wert-Paare zu den Nutzdaten.
 | Stand      | Zeitstempel der Erstellung          |
 
 ## Eigene Daten des Spielers
+
+### eigene_pokemon.csv
+
+Aufbau genau wie `pokemon.csv` (im Code dieselbe Klasse `Pokemon` und
+dieselbe Abbildung `PokemonMap`). Enthaelt vom Spieler angelegte Pokemon mit
+Dex-Nummern, die in den Nutzdaten (noch) fehlen. Bringt ein Update eine
+dieser Dex-Nummern, wird das eigene Pokemon beim Start ersetzt und aus der
+Datei entfernt.
+
+### shiny_freischaltungen.csv
+
+| Spalte           | Inhalt                                        |
+|------------------|-----------------------------------------------|
+| FormGuid         | GUID einer offiziellen Form (aus formen.csv)  |
+| FreigeschaltetAm | Zeitstempel der Freischaltung (UTC)           |
+
+Jede Zeile macht eine offizielle Form "Shiny verfuegbar". Beim Start werden
+Zeilen entfernt, deren Form inzwischen offiziell "Shiny verfuegbar" ist.
 
 ### eigene_formen.csv
 
@@ -1121,9 +1215,14 @@ Schluessel gelten als leer.
 
 Alles, was der Spieler selbst eingibt, gehoert ins Paket. Das Exportpaket
 enthaelt deshalb dieselben persoenlichen Dateien wie eine Sicherung
-(`habe_ich.csv`, `suche_ich.csv`, `habe_ich_ueber.csv`, `eigene_formen.csv`,
-`abgleich_info.csv`, `einstellungen.csv`) und zusaetzlich `paket_info.csv`.
+(`habe_ich.csv`, `suche_ich.csv`, `habe_ich_ueber.csv`, `eigene_pokemon.csv`,
+`eigene_formen.csv`, `shiny_freischaltungen.csv`, `abgleich_info.csv`,
+`einstellungen.csv`) und zusaetzlich `paket_info.csv`.
 Aeltere Pakete ohne `einstellungen.csv` lassen sich weiterhin einspielen.
+Weil das Einspielen alles ersetzt, loescht ein solches Paket dabei die
+aktuellen Kopf- und Fusszeilen (gewollt; dasselbe gilt fuer das
+Wiederherstellen einer aelteren Sicherung). Umgekehrt uebergeht ein aelterer
+Programmstand die Datei in einem neuen Paket; die Texte fehlen dort dann.
 
 | Schluessel       | Wert                                               |
 |------------------|----------------------------------------------------|
@@ -1804,6 +1903,13 @@ zugeordnet werden koennen.
   Aktion `erhalten`, nur in "Suche ich" gesetzt). Die Zeilenvorlage erreicht
   die Liste, indem ein innerer Bereich deren ViewModel als `DataContext`
   bekommt (typisierte Bindung, keine Reflexion).
+- Den Katalog baut `Datenbestand.KatalogAufbauen` aus Nutzdaten, eigenen
+  Pokemon, eigenen Formen und Shiny-Freischaltungen. Freischaltungen wendet
+  `ShinyFreischaltungsRegeln.Anwenden` als Kopien an; die Objekte der
+  Nutzdaten bleiben unveraendert (`Datenbestand.OffizielleFormen` liefert
+  sie fuer die Seite "Shiny-Freischaltungen"). Eigene Pokemon verwaltet
+  `PokemonVerwaltung` (Pruefungen, Anlegen mit Grundform, Loeschen), den
+  Abgleich beim Update `PokemonAbgleich` (vor `FormAbgleich`).
 - Einstellungen: `Datenbestand.Einstellung(schluessel)` und
   `EinstellungenSpeichern(...)`, Schluessel in `EinstellungsSchluessel`,
   Datei `Dateinamen.Einstellungen` (gehoert zu `Sicherungen.Dateien` und

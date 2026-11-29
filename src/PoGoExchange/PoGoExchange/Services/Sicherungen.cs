@@ -25,9 +25,11 @@ public static class Sicherungen
     Dateinamen.Habe,
     Dateinamen.Suche,
     Dateinamen.Ueber,
+    Dateinamen.EigenePokemon,
     Dateinamen.EigeneFormen,
     Dateinamen.AbgleichInfo,
-    Dateinamen.Einstellungen
+    Dateinamen.Einstellungen,
+    Dateinamen.ShinyFreischaltungen
   ];
 
   // Zeitpunkt fuer eine Sicherung: UTC, auf die Sekunde abgeschnitten

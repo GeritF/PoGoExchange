@@ -23,6 +23,12 @@ public static class Dateinamen
   // weitere Einstellungen kommen als neue Schluessel hinzu
   // (siehe EinstellungsSchluessel).
   public const string Einstellungen = "einstellungen.csv";
+
+  // Eigene Pokemon (PokemonVerwaltung); gleicher Aufbau wie pokemon.csv
+  public const string EigenePokemon = "eigene_pokemon.csv";
+
+  // Selbst freigeschaltete Shinys offizieller Formen (ShinyFreischaltungsRegeln)
+  public const string ShinyFreischaltungen = "shiny_freischaltungen.csv";
 }
 
 // Schluessel in einstellungen.csv
@@ -68,6 +74,8 @@ public sealed class Datenbestand
   public string Ordner { get; }
   public Katalog Katalog { get; private set; } = null!;
   public List<PokemonForm> EigeneFormen { get; private set; } = [];
+  public List<Pokemon> EigenePokemon { get; private set; } = [];
+  public List<ShinyFreischaltung> ShinyFreischaltungen { get; private set; } = [];
   public List<HabeEintrag> Habe { get; private set; } = [];
   public List<SucheEintrag> Suche { get; private set; } = [];
   public List<UeberEintrag> Ueber { get; private set; } = [];
@@ -112,6 +120,8 @@ public sealed class Datenbestand
     Directory.CreateDirectory(ordner);
     var bestand = new Datenbestand(ordner) { _nutzdaten = nutzdaten };
 
+    bestand.EigenePokemon = bestand.DateiLaden<Pokemon, PokemonMap>(
+      Dateinamen.EigenePokemon, _ => false);
     bestand.EigeneFormen = bestand.DateiLaden<PokemonForm, PokemonFormMap>(
       Dateinamen.EigeneFormen, _ => false);
     bestand.Habe = bestand.ListeLaden<HabeEintrag, HabeEintragMap>(Dateinamen.Habe);
@@ -125,8 +135,16 @@ public sealed class Datenbestand
       Dateinamen.AbgleichInfo, _ => false);
     bestand._einstellungen = bestand.DateiLaden<SchluesselWert, SchluesselWertMap>(
       Dateinamen.Einstellungen, _ => false);
+    bestand.ShinyFreischaltungen =
+      bestand.DateiLaden<ShinyFreischaltung, ShinyFreischaltungMap>(
+        Dateinamen.ShinyFreischaltungen, _ => false);
 
+    // Reihenfolge: erst eigene Pokemon (ihre Formen haengen danach am
+    // offiziellen Pokemon), dann eigene Formen. Die Sicherung vor dem ersten
+    // Abgleich gilt fuer beide (gleicher Zeitpunkt, wird nicht ueberschrieben).
+    bestand.EigenePokemonAbgleichen(jetzt);
     bestand.EigeneFormenAbgleichen(jetzt);
+    bestand.ShinyFreischaltungenBereinigen();
     bestand.KatalogAufbauen();
     bestand.KonsistenzMelden();
     return bestand;
@@ -173,6 +191,11 @@ public sealed class Datenbestand
   public string? UeberSpeichern()
   {
     return Speichern<UeberEintrag, UeberEintragMap>(Dateinamen.Ueber, Ueber);
+  }
+
+  public string? EigenePokemonSpeichern()
+  {
+    return Speichern<Pokemon, PokemonMap>(Dateinamen.EigenePokemon, EigenePokemon);
   }
 
   public string? EigeneFormenSpeichern()
@@ -347,6 +370,63 @@ public sealed class Datenbestand
   // (siehe FormAbgleich). Vorher wird gesichert, weil persoenliche Daten
   // geaendert werden. Ist eine der betroffenen Dateien gesperrt, passiert
   // nichts, damit keine Verweise ins Leere zeigen.
+  private void EigenePokemonAbgleichen(DateTime jetzt)
+  {
+    var daten = _nutzdaten ??= EingebetteteNutzdaten.Alle();
+    var uebernahmen = PokemonAbgleich.Finden(EigenePokemon, daten.Pokemon);
+    if (uebernahmen.Count == 0)
+    {
+      return;
+    }
+
+    var dateien = new[]
+    {
+      Dateinamen.EigenePokemon, Dateinamen.EigeneFormen,
+      Dateinamen.Habe, Dateinamen.Suche, Dateinamen.Ueber
+    };
+    if (dateien.Any(d => _gesperrt.Contains(d)))
+    {
+      Hinweis(
+        Dateinamen.EigenePokemon,
+        "Eigene Pokemon, die es jetzt offiziell gibt, werden erst \u00fcbernommen, " +
+        "wenn alle Listen fehlerfrei geladen werden.");
+      return;
+    }
+
+    try
+    {
+      Sicherungen.Anlegen(Ordner, Sicherungen.Zeitpunkt(jetzt));
+    }
+    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+    {
+      Hinweis(
+        Dateinamen.EigenePokemon,
+        "Eigene Pokemon, die es jetzt offiziell gibt, wurden nicht \u00fcbernommen, " +
+        "weil die Sicherung vorher fehlgeschlagen ist: " + ex.Message);
+      return;
+    }
+
+    PokemonAbgleich.Uebernehmen(uebernahmen, EigenePokemon, EigeneFormen, Habe, Suche, Ueber);
+    var fehler = new[]
+    {
+      EigenePokemonSpeichern(), EigeneFormenSpeichern(),
+      HabeSpeichern(), SucheSpeichern(), UeberSpeichern()
+    };
+    foreach (var text in fehler.Where(f => f != null))
+    {
+      Hinweis(Dateinamen.EigenePokemon, text!);
+    }
+
+    foreach (var u in uebernahmen)
+    {
+      Hinweis(
+        Dateinamen.EigenePokemon,
+        $"Das eigene Pokemon #{u.Eigenes.DexNr} \"{u.Eigenes.Name}\" gibt es jetzt " +
+        $"offiziell als \"{u.Offiziell.Name}\". Alle Eintr\u00e4ge wurden umgestellt " +
+        "und das eigene Pokemon entfernt; der Stand vorher ist gesichert.");
+    }
+  }
+
   private void EigeneFormenAbgleichen(DateTime jetzt)
   {
     var daten = _nutzdaten ??= EingebetteteNutzdaten.Alle();
@@ -382,6 +462,7 @@ public sealed class Datenbestand
       return;
     }
 
+    ShinyBeiUebernahmeErhalten(uebernahmen, jetzt);
     FormAbgleich.Uebernehmen(uebernahmen, EigeneFormen, Habe, Suche, Ueber);
     var fehler = new[]
     {
@@ -409,7 +490,90 @@ public sealed class Datenbestand
     }
   }
 
-  // Wird beim Laden und nach jeder Aenderung an den eigenen Formen aufgerufen
+  // Offizielle Formen aus den Nutzdaten, ohne eigene Formen und ohne
+  // Shiny-Freischaltungen (fuer die Seite "Shiny-Freischaltungen")
+  public IReadOnlyList<PokemonForm> OffizielleFormen =>
+    (_nutzdaten ??= EingebetteteNutzdaten.Alle()).Formen;
+
+  // Schaltet das Shiny einer offiziellen Form frei; liefert null oder den Grund
+  public string? ShinyFreischalten(Guid formGuid, DateTime jetzt)
+  {
+    if (ShinyFreischaltungen.Any(f => f.FormGuid == formGuid))
+    {
+      return null;
+    }
+
+    ShinyFreischaltungen.Add(
+      new ShinyFreischaltung { FormGuid = formGuid, FreigeschaltetAm = jetzt });
+    return ShinyFreischaltungenSpeichern();
+  }
+
+  // Nimmt eine Freischaltung zurueck; liefert null oder den Grund
+  public string? ShinyFreischaltungZuruecknehmen(Guid formGuid)
+  {
+    ShinyFreischaltungen.RemoveAll(f => f.FormGuid == formGuid);
+    return ShinyFreischaltungenSpeichern();
+  }
+
+  private string? ShinyFreischaltungenSpeichern()
+  {
+    var fehler = Speichern<ShinyFreischaltung, ShinyFreischaltungMap>(
+      Dateinamen.ShinyFreischaltungen, ShinyFreischaltungen);
+    KatalogAufbauen();
+    return fehler;
+  }
+
+  // War eine eigene Form "Shiny verfuegbar", die offizielle aber (noch)
+  // nicht, wird die offizielle Form freigeschaltet, damit die Angabe des
+  // Spielers nicht verloren geht
+  private void ShinyBeiUebernahmeErhalten(IEnumerable<FormUebernahme> uebernahmen, DateTime jetzt)
+  {
+    if (_gesperrt.Contains(Dateinamen.ShinyFreischaltungen))
+    {
+      return;
+    }
+
+    var neu = uebernahmen
+      .Where(u => u.Eigene.ShinyVerfuegbar && !u.Offiziell.ShinyVerfuegbar)
+      .Where(u => ShinyFreischaltungen.All(f => f.FormGuid != u.Offiziell.Guid))
+      .Select(u => new ShinyFreischaltung { FormGuid = u.Offiziell.Guid, FreigeschaltetAm = jetzt })
+      .ToList();
+    if (neu.Count == 0)
+    {
+      return;
+    }
+
+    ShinyFreischaltungen.AddRange(neu);
+    var fehler = Speichern<ShinyFreischaltung, ShinyFreischaltungMap>(
+      Dateinamen.ShinyFreischaltungen, ShinyFreischaltungen);
+    if (fehler != null)
+    {
+      Hinweis(Dateinamen.ShinyFreischaltungen, fehler);
+    }
+  }
+
+  // Beim Laden: Freischaltungen entfernen, die ein Update ueberfluessig
+  // gemacht hat (still, ohne Hinweis); nicht bei gesperrter Datei
+  private void ShinyFreischaltungenBereinigen()
+  {
+    if (_gesperrt.Contains(Dateinamen.ShinyFreischaltungen))
+    {
+      return;
+    }
+
+    if (ShinyFreischaltungsRegeln.Bereinigen(ShinyFreischaltungen, OffizielleFormen) > 0)
+    {
+      var fehler = Speichern<ShinyFreischaltung, ShinyFreischaltungMap>(
+        Dateinamen.ShinyFreischaltungen, ShinyFreischaltungen);
+      if (fehler != null)
+      {
+        Hinweis(Dateinamen.ShinyFreischaltungen, fehler);
+      }
+    }
+  }
+
+  // Wird beim Laden und nach jeder Aenderung an den eigenen Pokemon, den
+  // eigenen Formen bzw. den Shiny-Freischaltungen aufgerufen
   public void KatalogAufbauen()
   {
     var daten = _nutzdaten ??= EingebetteteNutzdaten.Alle();
@@ -429,7 +593,27 @@ public sealed class Datenbestand
       formen.Add(eigene);
     }
 
-    Katalog = new Katalog(daten.Pokemon, formen, daten.Regionen, daten.Schreibweisen);
+    var allePokemon = daten.Pokemon.ToList();
+    var guids = allePokemon.Select(p => p.Guid).ToHashSet();
+    var dexNummern = allePokemon.Select(p => p.DexNr).ToHashSet();
+    foreach (var eigenes in EigenePokemon)
+    {
+      // Belegt ein Update die Dex-Nummer, wird das eigene Pokemon ignoriert
+      if (!guids.Add(eigenes.Guid) || !dexNummern.Add(eigenes.DexNr))
+      {
+        Hinweis(
+          Dateinamen.EigenePokemon,
+          $"Eigenes Pokemon #{eigenes.DexNr} {eigenes.Name} ist bereits in den Nutzdaten " +
+          "enthalten und wird ignoriert.");
+        continue;
+      }
+
+      allePokemon.Add(eigenes);
+    }
+
+    var (pokemon, mitFreischaltungen) =
+      ShinyFreischaltungsRegeln.Anwenden(allePokemon, formen, ShinyFreischaltungen);
+    Katalog = new Katalog(pokemon, mitFreischaltungen, daten.Regionen, daten.Schreibweisen);
   }
 
   private void KonsistenzMelden()
