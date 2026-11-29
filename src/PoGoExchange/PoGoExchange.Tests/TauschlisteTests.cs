@@ -127,7 +127,6 @@ public class TauschlisteTests
       "- #6 Glurak - Shiny\n" +
       "\n" +
       "Kanto fehlt:\n" +
-      "- #4 Glumanda - Shiny [100er]\n" +
       "- #37 Vulpix - Shiny - Alola\n" +
       "\n" +
       "Kalos fehlt:\n" +
@@ -154,13 +153,57 @@ public class TauschlisteTests
   }
 
   [Fact]
-  public void GlueckUnd100er_StehenGemeinsamInKlammern()
+  public void GlueckUnd100er_StehenNichtImTauschtext()
   {
     var suche = new[] { Suche(_glumandaForm, glueck: true, hundert: true) };
 
     var ergebnis = Tauschliste.Erzeugen(_katalog, suche, KeinHabe, []);
 
-    Assert.Equal("Kanto fehlt:\n- #4 Glumanda - Shiny [Gl\u00fcck, 100er]\n", ergebnis.Text);
+    Assert.Equal("Kanto fehlt:\n- #4 Glumanda - Shiny\n", ergebnis.Text);
+  }
+
+  // "5x Shiny" und "1x Shiny [100er]" ueberlappen sich; ein Shiny ohne 100er
+  // zaehlt nur fuer die erste. Eine Zeile mit dem Zaehler der groessten Anzahl.
+  [Fact]
+  public void NurGlueck100erVerschieden_EineZeile_GroessteAnzahlGewinnt()
+  {
+    var suche = new[]
+    {
+      Suche(_glumandaForm, anzahl: 5),
+      Suche(_glumandaForm, hundert: true),
+      Suche(_glumandaForm, glueck: true, anzahl: 2)
+    };
+
+    var ergebnis = Tauschliste.Erzeugen(_katalog, suche, [Habe(_glumandaForm)], []);
+
+    Assert.Equal("Kanto fehlt:\n- #4 Glumanda - Shiny (1/5)\n", ergebnis.Text);
+  }
+
+  // Ist die groessere Zeile erledigt, zaehlt die noch offene
+  [Fact]
+  public void GroessereZeileErledigt_OffeneZeileBestimmtZaehler()
+  {
+    var suche = new[] { Suche(_glumandaForm, anzahl: 2), Suche(_glumandaForm, hundert: true) };
+    var habe = new[] { Habe(_glumandaForm), Habe(_glumandaForm) };
+
+    var ergebnis = Tauschliste.Erzeugen(_katalog, suche, habe, []);
+
+    Assert.Equal("Kanto fehlt:\n- #4 Glumanda - Shiny\n", ergebnis.Text);
+  }
+
+  // "3x" und "1x 1:1": eine Zeile im Abschnitt 1:1
+  [Fact]
+  public void EinsZuEinsUndNormal_EineZeileUnter1zu1()
+  {
+    var suche = new[]
+    {
+      Suche(_glumandaForm, anzahl: 3),
+      Suche(_glumandaForm, einsZuEins: true)
+    };
+
+    var ergebnis = Tauschliste.Erzeugen(_katalog, suche, [Habe(_glumandaForm)], []);
+
+    Assert.Equal("Kanto 1:1:\n- #4 Glumanda - Shiny (1/3)\n", ergebnis.Text);
   }
 
   [Fact]

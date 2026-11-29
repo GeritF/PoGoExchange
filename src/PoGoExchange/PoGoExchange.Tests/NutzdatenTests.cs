@@ -325,4 +325,38 @@ public class NutzdatenTests
     Assert.True(pokemon.Count > 0, "Keine Pokemon gelesen");
     Assert.Empty(mitLeerzeichen);
   }
+
+  // Formgruppen im Tauschtext kuerzen Formnamen ab FormGruppen.KuerzenAb
+  // benannten Formen. Mit den echten Daten muss das immer klappen (sonst
+  // stuenden dort unerwartet die vollen Namen).
+  [Fact]
+  public void Formgruppen_KuerzungAbVierFormenGelingt()
+  {
+    var formen = EingebetteteNutzdaten.Lesen<PokemonForm, PokemonFormMap>("formen.csv");
+
+    var misslungen = formen
+      .Where(f => f.ArchiviertAm == null && f.Region == "" && f.Form != "")
+      .GroupBy(f => f.PokemonGuid)
+      .Where(g => g.Count() >= FormGruppen.KuerzenAb)
+      .Where(g => FormGruppen.Kuerzen([.. g.Select(f => f.Form)]) == null)
+      .Select(g => string.Join(", ", g.Select(f => f.Form)))
+      .ToList();
+    Assert.True(formen.Count > 0, "Keine Formen gelesen");
+    Assert.Empty(misslungen);
+  }
+
+  // Woerter fuer die Grundform beim Einlesen ("Normalform", "Standard", ...)
+  // sind kein offizieller Formtext
+  [Fact]
+  public void Formtexte_SindKeineGrundformWoerter()
+  {
+    var formen = EingebetteteNutzdaten.Lesen<PokemonForm, PokemonFormMap>("formen.csv");
+
+    var treffer = formen
+      .Where(f => FormGruppen.GrundformWoerter.Any(w => VergleichsSchluessel.Passt(w, f.Form)))
+      .Select(f => f.Form)
+      .ToList();
+    Assert.True(formen.Count > 0, "Keine Formen gelesen");
+    Assert.Empty(treffer);
+  }
 }

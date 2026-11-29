@@ -3,28 +3,67 @@
              xmlns:vm="using:PoGoExchange.ViewModels"
              x:Class="PoGoExchange.Views.VerwaltungView"
              x:DataType="vm:VerwaltungViewModel">
+  <UserControl.Styles>
+    <!-- Buttons ueber die volle Breite, wie auf der Hauptseite -->
+    <Style Selector="Button.voll">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="MinHeight" Value="50" />
+    </Style>
+    <!-- Trennlinie zwischen den Gruppen -->
+    <Style Selector="Border.trenner">
+      <Setter Property="Height" Value="1" />
+      <Setter Property="Background" Value="Gray" />
+      <Setter Property="Margin" Value="0,4" />
+    </Style>
+  </UserControl.Styles>
+
   <ScrollViewer>
     <StackPanel Margin="16" Spacing="12">
-      <StackPanel Orientation="Horizontal" Spacing="8">
-        <Button Content="Kopieren" Command="{Binding KopierenCommand}" />
-        <TextBlock Text="{Binding Rueckmeldung}" VerticalAlignment="Center" />
-      </StackPanel>
-      <Button Content="Sicherungen"
+      <!-- Gruppe: Sicherungen -->
+      <Button Classes="voll"
+              Content="Sicherungen"
               Command="{Binding SicherungenOeffnenCommand}"
               IsVisible="{Binding HatSicherungen}" />
-      <Button Content="Eigene Pokemon"
+
+      <Border Classes="trenner" IsVisible="{Binding HatEigeneFormen}" />
+
+      <!-- Gruppe: eigene Daten -->
+      <Button Classes="voll"
+              Content="Eigene Pok&#xE9;mon"
               Command="{Binding EigenePokemonOeffnenCommand}"
               IsVisible="{Binding HatEigenePokemon}" />
-      <Button Content="Eigene Formen"
+      <Button Classes="voll"
+              Content="Eigene Formen"
               Command="{Binding EigeneFormenOeffnenCommand}"
               IsVisible="{Binding HatEigeneFormen}" />
-      <Button Content="Shiny-Freischaltungen"
+      <Button Classes="voll"
+              Content="Eigene Shiny-Freischaltungen"
               Command="{Binding ShinyFreischaltungenOeffnenCommand}"
               IsVisible="{Binding HatShinyFreischaltungen}" />
-      <Button Content="Kopf- und Fu&#xDF;zeilen der Tauschliste"
+
+      <Border Classes="trenner" IsVisible="{Binding HatEigeneFormen}" />
+
+      <!-- Gruppe: Tauschliste -->
+      <Button Classes="voll"
+              Content="Kopf- und Fu&#xDF;zeilen der Tauschliste"
               Command="{Binding TauschlistenTexteOeffnenCommand}"
               IsVisible="{Binding HatTauschlistenTexte}" />
-      <SelectableTextBlock Text="{Binding Status}" TextWrapping="Wrap" />
+
+      <Border Classes="trenner" IsVisible="{Binding HatEigeneFormen}" />
+
+      <!-- Systeminformationen; "Kopieren" gehoert zum Text darunter -->
+      <TextBlock Text="Systeminformationen" FontWeight="Bold" />
+      <Button Classes="voll"
+              Content="Kopieren"
+              Command="{Binding KopierenCommand}" />
+      <TextBlock Text="{Binding Rueckmeldung}"
+                 IsVisible="{Binding HatRueckmeldung}"
+                 TextWrapping="Wrap" />
+      <Border BorderThickness="1" BorderBrush="Gray" Padding="8">
+        <SelectableTextBlock Text="{Binding Status}" TextWrapping="Wrap" />
+      </Border>
     </StackPanel>
   </ScrollViewer>
 </UserControl>

@@ -20,7 +20,8 @@ public static class Tauschliste
   internal const string AbschnittEinsZuEins = "1:1";
   internal const string AbschnittFehlt = "fehlt";
   internal const string AbschnittAbzugeben = "abzugeben";
-  internal const string TextGlueck = "Gl\u00fcck";
+  // Kennzeichen in den Listen der App; im Tauschtext stehen Glueck und 100er nicht
+  internal const string TextGlueck = "Gl\u00fccks";
   internal const string TextHundert = "100er";
 
   // Trennlinie vor "Abzugeben"; wird beim Einlesen wie anderer Text ignoriert
@@ -57,6 +58,7 @@ public static class Tauschliste
       .. SuchZeilenFuerExport(katalog, gueltigeSuche, habe),
       .. UeberZeilenFuerExport(katalog, gueltigeUeber)
     ];
+    zeilen = FormenGruppieren(katalog, zeilen);
 
     return new TauschlistenErgebnis
     {
@@ -118,26 +120,49 @@ public static class Tauschliste
     return (pokemon, form);
   }
 
-  // Nur Zeilen mit mindestens einem offenen Eintrag
+  // Glueck und 100er bestimmt der Tauschpartner nicht (100er wird beim Tausch
+  // ausgewuerfelt, Glueck entsteht beim Glueckstausch ohnehin); sie stehen
+  // deshalb nicht im Tauschtext. Zeilen, die sich nur darin oder in "1:1"
+  // unterscheiden, werden eine Zeile: im Abschnitt 1:1, sobald eine davon 1:1
+  // ist. Weil sich Zeilen in "Suche ich" ueberlappen (ein Exemplar zaehlt fuer
+  // jede Zeile, die es erfuellt), wird nicht addiert: Es gilt der Zaehler der
+  // offenen Zeile mit der groessten Anzahl. Ganz erledigte Gruppen entfallen.
   private static IEnumerable<ExportZeile> SuchZeilenFuerExport(
     Katalog katalog,
     IEnumerable<SucheEintrag> suche,
     IEnumerable<HabeEintrag> habe)
   {
-    foreach (var zeile in SuchZeilen.Bilden(suche, habe))
+    var gruppen = SuchZeilen.Bilden(suche, habe)
+      .Select(z => (Zeile: z, Aufgeloest: Aufloesen(katalog, z.Muster)))
+      .Select(x => (
+        x.Zeile,
+        x.Aufgeloest.Pokemon,
+        x.Aufgeloest.Form,
+        Text: EintragText.Erzeugen(x.Aufgeloest.Pokemon, x.Aufgeloest.Form, x.Zeile.Muster)))
+      .GroupBy(x => (x.Pokemon.DexNr, x.Text));
+
+    foreach (var gruppe in gruppen)
     {
-      if (zeile.Offen == 0)
+      var offen = gruppe.Where(x => x.Zeile.Offen > 0).ToList();
+      if (offen.Count == 0)
       {
         continue;
       }
 
-      var (pokemon, form) = Aufloesen(katalog, zeile.Muster);
+      var massgeblich = offen
+        .OrderByDescending(x => x.Zeile.Ziel)
+        .ThenByDescending(x => x.Zeile.Offen)
+        .First();
+      var einsZuEins = gruppe.Any(x => x.Zeile.Muster.EinsZuEins);
       yield return new ExportZeile(
-        katalog.RegionZuDex(pokemon.DexNr),
-        zeile.Muster.EinsZuEins ? AbschnittEinsZuEins : AbschnittFehlt,
-        pokemon.DexNr,
-        EintragText.Erzeugen(pokemon, form, zeile.Muster),
-        Zusatz(zeile));
+        katalog.RegionZuDex(massgeblich.Pokemon.DexNr),
+        einsZuEins ? AbschnittEinsZuEins : AbschnittFehlt,
+        massgeblich.Pokemon.DexNr,
+        massgeblich.Text,
+        massgeblich.Zeile.Zaehler == "" ? "" : " " + massgeblich.Zeile.Zaehler)
+      {
+        Gruppe = Gruppierbar(massgeblich.Pokemon, massgeblich.Form, massgeblich.Zeile.Muster)
+      };
     }
   }
 
@@ -161,8 +186,69 @@ public static class Tauschliste
         AbschnittAbzugeben,
         pokemon.DexNr,
         text,
-        "");
+        "")
+      {
+        Gruppe = Gruppierbar(pokemon, form, eintrag)
+      };
     }
+  }
+
+  // Angaben fuer Formgruppen; null bei "Form beliebig" und Regionalformen
+  // (die bleiben eigene Zeilen). Rest: der Text nach Name und Form, z.B.
+  // " - Shiny".
+  private static GruppenAngaben? Gruppierbar(
+    Pokemon pokemon,
+    PokemonForm? form,
+    ListenEintrag eintrag)
+  {
+    if (form == null || form.Region != "")
+    {
+      return null;
+    }
+
+    var ohneForm = EintragText.Erzeugen(pokemon, new PokemonForm(), eintrag);
+    return new GruppenAngaben(pokemon, form, eintrag.Shiny, ohneForm[pokemon.Name.Length..]);
+  }
+
+  // Ab FormGruppen.MindestGroesse Formen desselben Pokemon mit gleichem Rest,
+  // gleichem Zaehler und im selben Abschnitt wird eine Zeile, z.B.
+  // "Purmel (alle ausser Polar und Tundra) - Shiny (0/2)"
+  private static List<ExportZeile> FormenGruppieren(Katalog katalog, List<ExportZeile> zeilen)
+  {
+    var ergebnis = zeilen.Where(z => z.Gruppe == null).ToList();
+    var gruppen = zeilen
+      .Where(z => z.Gruppe != null)
+      .GroupBy(z => (
+        z.Region, z.Abschnitt, z.Gruppe!.Pokemon.Guid, z.Gruppe.Rest, z.Gruppe.Shiny, z.Zusatz));
+
+    foreach (var gruppe in gruppen)
+    {
+      var liste = gruppe.ToList();
+      if (liste.Count < FormGruppen.MindestGroesse)
+      {
+        ergebnis.AddRange(liste);
+        continue;
+      }
+
+      var angaben = liste[0].Gruppe!;
+      var pokemonGuid = angaben.Pokemon.Guid;
+      var reihenfolge = katalog.FormenZuPokemon(pokemonGuid).Select(f => f.Guid).ToList();
+      var enthalten = liste
+        .Select(z => z.Gruppe!.Form)
+        .OrderBy(f => reihenfolge.IndexOf(f.Guid))
+        .ToList();
+      var klammer = FormGruppen.Klammertext(
+        enthalten,
+        FormGruppen.Alle(katalog, pokemonGuid, angaben.Shiny),
+        FormGruppen.Namen(katalog, pokemonGuid));
+      ergebnis.Add(liste[0] with
+      {
+        Text = $"{angaben.Pokemon.Name} ({klammer}){angaben.Rest}",
+        Gruppe = null
+      });
+    }
+
+    return ergebnis;
   }
 
   private static string Formatieren(Katalog katalog, List<ExportZeile> zeilen)
@@ -225,38 +311,16 @@ public static class Tauschliste
     }
   }
 
-  // Ergibt z.B. " [Glueck, 100er] (1/3)"; nicht gesetzte Teile entfallen
-  private static string Zusatz(SuchZeile zeile)
-  {
-    var bedingungen = new List<string>();
-    if (zeile.Muster.Glueck)
-    {
-      bedingungen.Add(TextGlueck);
-    }
-
-    if (zeile.Muster.Hundert)
-    {
-      bedingungen.Add(TextHundert);
-    }
-
-    var teile = new List<string>();
-    if (bedingungen.Count > 0)
-    {
-      teile.Add("[" + string.Join(", ", bedingungen) + "]");
-    }
-
-    if (zeile.Zaehler != "")
-    {
-      teile.Add(zeile.Zaehler);
-    }
-
-    return teile.Count == 0 ? "" : " " + string.Join(" ", teile);
-  }
-
   private sealed record ExportZeile(
     string Region,
     string Abschnitt,
     int DexNr,
     string Text,
-    string Zusatz);
+    string Zusatz)
+  {
+    // Fuer Formgruppen; null, wenn die Zeile nicht gruppiert werden kann
+    public GruppenAngaben? Gruppe { get; init; }
+  }
+
+  private sealed record GruppenAngaben(Pokemon Pokemon, PokemonForm Form, bool Shiny, string Rest);
 }

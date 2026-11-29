@@ -11,21 +11,33 @@
     <vm:MainViewModel />
   </Design.DataContext>
 
-  <!-- Inhalt: unten Abstand fuer die Bildschirmtastatur (siehe MainView.axaml.cs) -->
+  <!-- Gemeinsamer Rahmen aller Seiten: Ueberschrift oben (zentriert, bei
+       Platzmangel mehrzeilig), "Zurueck" unten (nur wenn es eine vorige
+       Seite gibt; bei eingeblendeter Bildschirmtastatur ausgeblendet).
+       Inhalt: unten Abstand fuer die Bildschirmtastatur (siehe MainView.axaml.cs) -->
   <DockPanel x:Name="Inhalt">
     <Border DockPanel.Dock="Top" Padding="8" BorderThickness="0,0,0,1" BorderBrush="Gray">
-      <Grid ColumnDefinitions="Auto,*">
-        <Button Grid.Column="0"
-                Content="&lt; Zur&#xFC;ck"
-                Command="{Binding ZurueckCommand}"
-                IsVisible="{Binding Navigation.KannZurueck}"
-                Margin="0,0,8,0" />
-        <TextBlock Grid.Column="1"
-                   Text="{Binding Navigation.AktuelleSeite.Titel}"
-                   FontSize="20"
-                   VerticalAlignment="Center" />
-      </Grid>
+      <TextBlock Text="{Binding Navigation.AktuelleSeite.Titel}"
+                 FontSize="20"
+                 FontWeight="Bold"
+                 TextWrapping="Wrap"
+                 TextAlignment="Center"
+                 HorizontalAlignment="Stretch" />
     </Border>
+
+    <!-- Fusszeile blendet MainView.axaml.cs bei offener Tastatur aus; die
+         Bindung an KannZurueck sitzt deshalb am inneren Border -->
+    <Panel x:Name="Fusszeile" DockPanel.Dock="Bottom">
+      <Border Padding="8"
+              BorderThickness="0,1,0,0"
+              BorderBrush="Gray"
+              IsVisible="{Binding Navigation.KannZurueck}">
+        <Button Content="&lt; Zur&#xFC;ck"
+                Command="{Binding ZurueckCommand}"
+                HorizontalAlignment="Stretch"
+                HorizontalContentAlignment="Center" />
+      </Border>
+    </Panel>
 
     <!-- Seiten ausdruecklich zuordnen (keine Reflexion). Jede neue Seite braucht
          hier einen Eintrag; fehlt er, zeigt Avalonia vermutlich nur den

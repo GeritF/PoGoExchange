@@ -113,7 +113,7 @@ public class ListenAnzeigeTests
 
     var zeile = ListenAnzeige.Suche(_katalog, suche, habe, false, "").Single().Zeilen.Single();
 
-    Assert.Equal("#4 Glumanda - Shiny [Gl\u00fcck, 1:1] (1/3)", zeile.Anzeige);
+    Assert.Equal("#4 Glumanda - Shiny [Gl\u00fccks, 1:1] (1/3)", zeile.Anzeige);
   }
 
   [Theory]
@@ -146,7 +146,7 @@ public class ListenAnzeigeTests
 
     var zeile = ListenAnzeige.Habe(_katalog, [exemplar], "").Single().Zeilen.Single();
 
-    Assert.Equal("#4 Glumanda - Shiny [Gl\u00fcck, 100er]", zeile.Anzeige);
+    Assert.Equal("#4 Glumanda - Shiny [Gl\u00fccks, 100er]", zeile.Anzeige);
   }
 
   [Fact]

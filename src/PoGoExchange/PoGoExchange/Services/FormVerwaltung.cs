@@ -170,7 +170,7 @@ public static class FormVerwaltung
 
     if (Konflikt(katalog, pokemonGuid, form, region, ausser) != null)
     {
-      return "Diese Form gibt es f\u00fcr dieses Pokemon bereits.";
+      return "Diese Form gibt es f\u00fcr dieses Pok\u00e9mon bereits.";
     }
 
     return null;

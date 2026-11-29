@@ -6,7 +6,7 @@ Entwicklung in einem neuen Chat fortsetzt. Was das Programm tut und warum,
 steht in der `README.md`; diese Datei wiederholt das nicht, sondern verweist
 darauf.
 
-Stand: 2026-11-27, 494 Tests gruen.
+Stand: 2026-11-29, 529 Tests gruen.
 
 ## Inhalt
 
@@ -226,6 +226,51 @@ Stand: 2026-11-27, 494 Tests gruen.
   als Shiny-Freischaltung erhalten (gilt auch fuer alle eigenen Formen;
   vorher ging die Angabe verloren).
 - Alle neuen Dateien gehoeren zu Sicherung und Exportpaket.
+
+### Seitenrahmen und Design (eingebaut)
+
+- Gemeinsamer Rahmen in `MainView`: Ueberschrift oben (fett, zentriert,
+  mehrzeilig), "< Zurueck" unten ueber die volle Breite; bei offener
+  Bildschirmtastatur ist die Fusszeile ausgeblendet (Anlass: abgeschnittene
+  Ueberschrift "Kopf- und Fusszeilen der Tauschliste").
+- Seiten mit Pokemon-Auswahl: fester Speichern-Bereich unten (Gerit:
+  Variante ohne begrenzte Listenhoehe, kein Scrollen im Scrollen).
+- Verwaltung gruppiert (Sicherungen | eigene Daten | Kopf-/Fusszeilen |
+  Systeminformationen mit "Kopieren" direkt ueber dem Text), Buttons volle
+  Breite; Systeminformationen mit Nutzdaten-Version und Zaehlern. Hauptseite:
+  "Beenden" fest unten, so hoch wie die anderen. Grosse Buttons zentriert.
+- Merkmals-Haken im 2x2-Raster; "Glueck" heisst "Gluecks"; in der Oberflaeche
+  heisst es "Merkmale" statt "Anforderungen" (Klassennamen bleiben).
+- Angezeigte Texte schreiben "Pokemon" mit Akzent (im Code `\u00e9` bzw.
+  `&#xE9;`);
+  Bezeichner, Dateinamen, der CSV-Wert `Pokemon` in `schreibweisen.csv` und
+  die Dokumente bleiben bei "Pokemon".
+
+### Tauschtext: Gluecks/100er, zusammengefasste Zeilen, Formgruppen (eingebaut)
+
+- Gluecks und 100er stehen nicht im Tauschtext. Zeilen, die sich nur darin
+  oder in 1:1 unterscheiden, werden eine Zeile (unter 1:1, wenn eine 1:1
+  ist); Zaehler der offenen Zeile mit der groessten Anzahl (Gerit: gut
+  kommunizieren, zwei FAQ-Eintraege in der README).
+- Formgruppen ab 3 Formen (bis 2 einzeln), auch in "Abzugeben" und bei
+  gleichem Zaehler. "alle ausser", wenn weniger fehlen als enthalten sind.
+  "Alle" ohne Region und Archiv, bei Shiny nur mit verfuegbarem Shiny,
+  einschliesslich Grundform als "Normalform". Kuerzen (gemeinsamer Anfang
+  und gemeinsames Ende) erst ab 4 benannten Formen; mit den echten Daten
+  geprueft, darunter entstuenden Reste wie "We"/"Oe".
+- Einlesen der Gruppen: Klammer oder eigener Teil, "alle/ausser/ohne/bis
+  auf", Trenner Komma, "/", "&", "+", "und"; Namen ueber Grundform-Wort,
+  vollen Text, Kurzname oder eindeutigen Anfang. Je Form ein Eintrag.
+- Formgruppen in der Liste "Suche ich" der App: derzeit nicht gewuenscht,
+  aber nicht ausgeschlossen.
+
+### Rueckfrage beim Erhalten (eingebaut)
+
+- Erfuellt das erhaltene Exemplar keine noch offene Zeile in "Suche ich",
+  fragt die Seite "Erhalten" nach ("Trotzdem speichern" / "Nicht
+  speichern"), mit den offenen Zeilen des Pokemon im Text. Geprueft wird
+  gegen alle Zeilen (Gerit: "5x Shiny" noch offen genuegt, keine Rueckfrage).
+  Nur ueber `FuerErhalten`, nicht bei "Neues Exemplar".
 
 ### Bildschirmtastatur (eingebaut)
 
@@ -538,6 +583,12 @@ sollen nicht erneut vorgeschlagen werden, ausser Gerit fragt danach.
   `x:DataType` des Listen-ViewModels; die Zeile kommt per
   `$parent[ListBoxItem].DataContext` als CommandParameter (siehe
   `ListenTabView.axaml`).
+- **Lokaler Wert ueberschreibt Bindung:** Ein im Code gesetztes `IsVisible`
+  ersetzt eine Bindung im XAML. Die Fusszeile in `MainView` wird deshalb ueber
+  ein aeusseres `Panel` ausgeblendet; die Bindung an `KannZurueck` sitzt am
+  inneren `Border`.
+- **Testaussagen zu Texten** an die Anzeige anpassen: Texte mit Akzent-e
+  stehen in Tests als `"Pok\u00e9mon"`.
 - **Leere `Dictionary` mit `new()`** anlegen; ob ein leerer
   Sammlungsausdruck `[]` fuer `Dictionary` uebersetzt, ist nicht geprueft.
 - **Android, Speichern-Dialog:** Android haengt die Dateiendung selbst an
@@ -661,6 +712,8 @@ sollen nicht erneut vorgeschlagen werden, ausser Gerit fragt danach.
 | Einstellungen      | Schluessel-Wert-Paare in einstellungen.csv (z.B. Kopftext)   |
 | Eigenes Pokemon    | Selbst angelegtes Pokemon mit freier Dex-Nummer              |
 | Shiny-Freischaltung| Selbst als "Shiny verfuegbar" markierte offizielle Form      |
+| Formgruppe         | Mehrere Formen eines Pokemon in einer Zeile des Tauschtexts  |
+| Normalform         | Name der Grundform (leerer Formtext) in Formgruppen          |
 | Regionsfilter      | Auswahl "Region" unter dem Suchfeld (Dex- oder Form-Region)  |
 | Eigene Listen      | Export/Import aller eigenen Daten als Datei (Exportpaket)    |
 | Sicherung          | ZIP der eigenen Daten in `sicherungen/`, mit Aufraeumregeln  |

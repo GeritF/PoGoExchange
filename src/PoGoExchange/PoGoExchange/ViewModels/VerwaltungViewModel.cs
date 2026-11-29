@@ -87,7 +87,10 @@ public sealed partial class VerwaltungViewModel : SeiteViewModel
   public string Status { get; }
 
   // Rueckmeldung nach dem Kopieren, z.B. "In die Zwischenablage kopiert"
-  [ObservableProperty] private string _rueckmeldung = "";
+  [ObservableProperty] [NotifyPropertyChangedFor(nameof(HatRueckmeldung))]
+  private string _rueckmeldung = "";
+
+  public bool HatRueckmeldung => Rueckmeldung != "";
 
   [RelayCommand]
   private async Task Kopieren()
@@ -131,8 +134,12 @@ public sealed partial class VerwaltungViewModel : SeiteViewModel
     var iAnzahl = bestand.Habe.Sum(e => e.Anzahl);
     var sAenderung = bestand.LetzteAenderung?.ToString("yyyy-MM-dd HH:mm:ss") ?? "noch keine";
 
-    text.AppendLine($"Pokemon in den Nutzdaten: {bestand.Katalog.AllePokemon().Count()}");
+    var version = bestand.NutzdatenVersion == "" ? "unbekannt" : bestand.NutzdatenVersion;
+    text.AppendLine($"Nutzdaten-Version: {version}");
+    text.AppendLine($"Pok\u00e9mon (mit eigenen): {bestand.Katalog.AllePokemon().Count()}");
+    text.AppendLine($"Eigene Pok\u00e9mon: {bestand.EigenePokemon.Count}");
     text.AppendLine($"Eigene Formen: {bestand.EigeneFormen.Count}");
+    text.AppendLine($"Shiny-Freischaltungen: {bestand.ShinyFreischaltungen.Count}");
     text.AppendLine($"Habe ich: {bestand.Habe.Count} Zeilen, {iAnzahl} Exemplare");
     text.AppendLine($"Suche ich: {bestand.Suche.Count} Zeilen");
     text.AppendLine($"Habe ich \u00fcber: {bestand.Ueber.Count}");

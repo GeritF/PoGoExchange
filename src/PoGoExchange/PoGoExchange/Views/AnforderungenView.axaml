@@ -18,7 +18,16 @@
                 MinWidth="150" />
     </StackPanel>
 
-    <CheckBox Content="Shiny" IsChecked="{Binding Shiny}" />
+    <!-- Haken im 2x2-Raster, darunter Kostuem und Hintergrund -->
+    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto">
+      <CheckBox Grid.Row="0" Grid.Column="0" Content="Shiny" IsChecked="{Binding Shiny}" />
+      <CheckBox Grid.Row="0" Grid.Column="1" Content="Gl&#xFC;cks" IsChecked="{Binding Glueck}" />
+      <CheckBox Grid.Row="1" Grid.Column="0" Content="100er" IsChecked="{Binding Hundert}" />
+      <CheckBox Grid.Row="1"
+                Grid.Column="1"
+                Content="1:1 m&#xF6;glich"
+                IsChecked="{Binding EinsZuEins}" />
+    </Grid>
 
     <CheckBox Content="Kost&#xFC;m" IsChecked="{Binding KostuemAktiv}" />
     <TextBox Text="{Binding KostuemText}"
@@ -33,10 +42,6 @@
              Margin="24,0,0,0" />
     <TextBlock Text="leer = beliebiger Hintergrund"
                Opacity="0.6" Margin="24,0,0,0" />
-
-    <CheckBox Content="Gl&#xFC;ck" IsChecked="{Binding Glueck}" />
-    <CheckBox Content="100er" IsChecked="{Binding Hundert}" />
-    <CheckBox Content="1:1 m&#xF6;glich" IsChecked="{Binding EinsZuEins}" />
 
     <TextBlock Text="{Binding Fehler}"
                IsVisible="{Binding HatFehler}"

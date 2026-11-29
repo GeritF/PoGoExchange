@@ -34,7 +34,7 @@ public sealed partial class MehrereSuchenViewModel : SeiteViewModel
   public IReadOnlyList<string> ModusAuswahl { get; } =
   [
     "Eine Zeile pro Form",
-    "Eine Zeile pro Pokemon (Form beliebig)"
+    "Eine Zeile pro Pok\u00e9mon (Form beliebig)"
   ];
 
   [ObservableProperty] private int _modusIndex;

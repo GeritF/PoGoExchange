@@ -77,9 +77,10 @@ public class TauschlistenImportTests
     {
       PokemonGuid = _glumanda.Guid, FormGuid = _glumandaForm.Guid, Shiny = true, EinsZuEins = true
     };
+    // Ohne Shiny, damit es nicht mit glumandaEinsZuEins zu einer Zeile wird
     var glumanda100er = new SucheEintrag
     {
-      PokemonGuid = _glumanda.Guid, FormGuid = _glumandaForm.Guid, Shiny = true, Hundert = true
+      PokemonGuid = _glumanda.Guid, FormGuid = _glumandaForm.Guid, Hundert = true
     };
     var vulpixAlola = new SucheEintrag
     {

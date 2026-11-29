@@ -43,7 +43,7 @@ public sealed partial class EigenePokemonViewModel : SeiteViewModel
     Aktualisieren();
   }
 
-  public override string Titel => "Eigene Pokemon";
+  public override string Titel => "Eigene Pok\u00e9mon";
 
   public ObservableCollection<EigenesPokemonEintrag> Liste { get; } = [];
 

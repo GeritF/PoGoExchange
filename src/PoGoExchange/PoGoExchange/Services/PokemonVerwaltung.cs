@@ -171,7 +171,7 @@ public static class PokemonVerwaltung
     var verwendung = Verwendung(pokemon, habe, suche, ueber);
     if (verwendung.Count > 0)
     {
-      return "Das Pokemon wird noch verwendet in: " + string.Join(", ", verwendung) +
+      return "Das Pok\u00e9mon wird noch verwendet in: " + string.Join(", ", verwendung) +
         ". Erst dort entfernen oder \u00e4ndern.";
     }
 

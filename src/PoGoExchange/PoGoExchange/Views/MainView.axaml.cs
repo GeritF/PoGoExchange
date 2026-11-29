@@ -112,6 +112,7 @@ public partial class MainView : UserControl
     }
 
     Inhalt.Margin = default;
+    Fusszeile.IsVisible = true;
 
     base.OnDetachedFromVisualTree(e);
   }
@@ -142,6 +143,10 @@ public partial class MainView : UserControl
   private void TastaturGeaendert(object? sender, InputPaneStateEventArgs e)
   {
     Inhalt.Margin = new Thickness(0, 0, 0, TastaturAbstand(e.NewState, e.EndRect));
+
+    // "Zurueck" unten waere direkt ueber der Tastatur und nimmt dort Platz weg;
+    // waehrenddessen bleibt die Zurueck-Taste bzw. -Geste des Geraets
+    Fusszeile.IsVisible = e.NewState != InputPaneState.Open;
   }
 
   private double TastaturAbstand(InputPaneState zustand, Rect verdeckt)

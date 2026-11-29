@@ -5,51 +5,82 @@
              xmlns:views="using:PoGoExchange.Views"
              x:Class="PoGoExchange.Views.HabeNeuView"
              x:DataType="vm:HabeNeuViewModel">
-  <ScrollViewer>
-    <StackPanel Margin="16" Spacing="8">
-      <TextBlock Text="Merkmale" FontWeight="Bold" />
-      <views:ExemplarView DataContext="{Binding Merkmale}" />
-
-      <StackPanel Orientation="Horizontal" Spacing="8">
-        <TextBlock Text="Anzahl:" VerticalAlignment="Center" Width="100" />
-        <NumericUpDown Value="{Binding Anzahl}"
-                       Minimum="1" Increment="1" FormatString="0"
-                       MinWidth="150" />
+  <!-- Speichern-Bereich fest unten (immer sichtbar), der Rest scrollt -->
+  <DockPanel>
+    <Border DockPanel.Dock="Bottom"
+            Padding="16,8"
+            BorderThickness="0,1,0,0"
+            BorderBrush="Gray">
+      <StackPanel Spacing="6">
+        <TextBlock Text="{Binding AuswahlText}" FontWeight="Bold" TextWrapping="Wrap" />
+        <Button Content="Speichern"
+                Command="{Binding SpeichernCommand}"
+                IsVisible="{Binding !RueckfrageSichtbar}"
+                HorizontalAlignment="Stretch"
+                HorizontalContentAlignment="Center" />
+        <!-- Nur beim Erhalten: Exemplar erfuellt keine offene Zeile in "Suche ich" -->
+        <StackPanel IsVisible="{Binding RueckfrageSichtbar}" Spacing="6">
+          <TextBlock Text="{Binding RueckfrageText}"
+                     Foreground="DarkOrange"
+                     TextWrapping="Wrap" />
+          <Grid ColumnDefinitions="*,8,*">
+            <Button Grid.Column="0"
+                    Content="Trotzdem speichern"
+                    Command="{Binding TrotzdemSpeichernCommand}"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center" />
+            <Button Grid.Column="2"
+                    Content="Nicht speichern"
+                    Command="{Binding NichtSpeichernCommand}"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center" />
+          </Grid>
+        </StackPanel>
+        <TextBlock Text="{Binding Meldung}"
+                   IsVisible="{Binding HatMeldung}"
+                   Foreground="Red"
+                   TextWrapping="Wrap" />
       </StackPanel>
+    </Border>
 
-      <TextBlock Text="Pokemon und Form w&#xE4;hlen" FontWeight="Bold" Margin="0,12,0,0" />
-      <TextBlock Text="Suche (Name oder Dex-Nummer):"
+    <ScrollViewer>
+      <StackPanel Margin="16" Spacing="8">
+        <TextBlock Text="Merkmale" FontWeight="Bold" />
+        <views:ExemplarView DataContext="{Binding Merkmale}" />
+
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <TextBlock Text="Anzahl:" VerticalAlignment="Center" Width="100" />
+          <NumericUpDown Value="{Binding Anzahl}"
+                         Minimum="1" Increment="1" FormatString="0"
+                         MinWidth="150" />
+        </StackPanel>
+
+        <TextBlock Text="Pok&#xE9;mon und Form w&#xE4;hlen" FontWeight="Bold" Margin="0,12,0,0" />
+        <TextBlock Text="Suche (Name oder Dex-Nummer):"
+                   IsVisible="{Binding SuchfeldSichtbar}" />
+        <TextBox Text="{Binding Suchtext}"
                  IsVisible="{Binding SuchfeldSichtbar}" />
-      <TextBox Text="{Binding Suchtext}"
-               IsVisible="{Binding SuchfeldSichtbar}" />
-      <Panel IsVisible="{Binding SuchfeldSichtbar}">
-        <views:RegionFilterView DataContext="{Binding RegionFilter}" />
-      </Panel>
-      <TextBlock Text="{Binding MehrHinweis}"
-                 IsVisible="{Binding HatMehrHinweis}"
-                 Foreground="DarkOrange"
-                 TextWrapping="Wrap" />
+        <Panel IsVisible="{Binding SuchfeldSichtbar}">
+          <views:RegionFilterView DataContext="{Binding RegionFilter}" />
+        </Panel>
+        <TextBlock Text="{Binding MehrHinweis}"
+                   IsVisible="{Binding HatMehrHinweis}"
+                   Foreground="DarkOrange"
+                   TextWrapping="Wrap" />
 
-      <ListBox ItemsSource="{Binding Ziele}"
-               SelectedItem="{Binding Auswahl}">
-        <ListBox.ItemTemplate>
-          <DataTemplate x:DataType="svc:FormZiel">
-            <TextBlock Text="{Binding Anzeige}" />
-          </DataTemplate>
-        </ListBox.ItemTemplate>
-      </ListBox>
+        <ListBox ItemsSource="{Binding Ziele}"
+                 SelectedItem="{Binding Auswahl}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="svc:FormZiel">
+              <TextBlock Text="{Binding Anzeige}" />
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
 
-      <Button Content="Form fehlt? Eigene Form anlegen"
-              Command="{Binding FormAnlegenCommand}"
-              IsVisible="{Binding FormAnlegenSichtbar}" />
-
-      <TextBlock Text="{Binding AuswahlText}" FontWeight="Bold" Margin="0,12,0,0"
-                 TextWrapping="Wrap" />
-      <Button Content="Speichern" Command="{Binding SpeichernCommand}" />
-      <TextBlock Text="{Binding Meldung}"
-                 IsVisible="{Binding HatMeldung}"
-                 Foreground="Red"
-                 TextWrapping="Wrap" />
-    </StackPanel>
-  </ScrollViewer>
+        <Button Content="Form fehlt? Eigene Form anlegen"
+                Command="{Binding FormAnlegenCommand}"
+                IsVisible="{Binding FormAnlegenSichtbar}" />
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
 </UserControl>

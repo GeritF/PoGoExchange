@@ -92,12 +92,18 @@ Die Hauptseite fuehrt ueber Kacheln zu den Bereichen:
 - **Import/Export**: eigene Tauschliste erzeugen und kopieren, fremde Listen
   einfuegen und abgleichen, eigene Listen als Datei exportieren und
   importieren (Registerkarte "Eigene Listen")
-- **Verwaltung**: Datenordner, Anzahl der Zeilen (bei "Habe ich" auch der
-  Exemplare), Zeitpunkt der letzten Aenderung und Lademeldungen, mit einem
-  Button zum Kopieren in die Zwischenablage; dazu die Buttons "Sicherungen",
-  "Eigene Pokemon", "Eigene Formen", "Shiny-Freischaltungen" und "Kopf- und
-  Fusszeilen der Tauschliste"
-- **Beenden**
+- **Verwaltung**: Buttons ueber die volle Breite, durch Linien gruppiert:
+  "Sicherungen" | "Eigene Pokemon", "Eigene Formen", "Eigene
+  Shiny-Freischaltungen" | "Kopf- und Fusszeilen der Tauschliste". Darunter
+  die **Systeminformationen** mit "Kopieren" direkt ueber dem Text:
+  Datenordner, Nutzdaten-Version, Anzahl der Pokemon (mit eigenen), eigene
+  Pokemon, eigene Formen, Shiny-Freischaltungen, Zeilen der Listen (bei "Habe
+  ich" auch Exemplare), letzte Aenderung und Lademeldungen.
+- **Beenden**, fest am unteren Rand.
+
+Grosse Buttons (Hauptseite, Verwaltung) sind horizontal und vertikal
+zentriert. Angezeigte Texte schreiben "Pokemon" mit Akzent (e mit Akut); diese
+Dokumentation und der Code bleiben bei ASCII ("Pokemon").
 
 In allen Listen gilt:
 
@@ -114,7 +120,7 @@ In allen Listen gilt:
   stehen in einer eigenen Gruppe "Fehlerhafte Eintraege" am Ende.
 - Gab es beim Laden Meldungen, weist eine Hinweisleiste darauf hin.
 - In "Habe ich" steht vor Zeilen mit mehreren gleichen Exemplaren die
-  Anzahl, z.B. `3x #4 Glumanda - Shiny [Glueck]`.
+  Anzahl, z.B. `3x #4 Glumanda - Shiny [Gluecks]`.
 
 Suchfeld und Region gibt es genauso auf allen Seiten, auf denen ein Pokemon
 oder eine Form gewaehlt wird: "Neuer Sucheintrag", "Neues Exemplar",
@@ -137,17 +143,26 @@ dort "+ Neu" und das Oeffnen; die Hinweisleiste nennt den Grund.
 In "Suche ich" zusaetzlich:
 
 - Neben "+ Neu" gibt es "+ Mehrere" (siehe "Mehrere auf einmal suchen").
-- Jede Zeile zeigt ihre Bedingungen in eckigen Klammern (Glueck, 100er, 1:1)
-  und den Fortschritt, z.B. `#4 Glumanda - Shiny [Glueck, 1:1] (1/3)`.
+- Jede Zeile zeigt ihre Bedingungen in eckigen Klammern (Gluecks, 100er, 1:1)
+  und den Fortschritt, z.B. `#4 Glumanda - Shiny [Gluecks, 1:1] (1/3)`.
 - Vollstaendig erledigte Zeilen sind ausgeblendet. Der Button "Erledigte
   anzeigen" blendet sie nach einer Rueckfrage ein; sie erscheinen dann blass
   und durchgestrichen. Ein Hinweis zeigt jeweils, ob erledigte Zeilen
   angezeigt werden.
 
-Navigation:
+Seitenrahmen und Navigation (fuer alle Seiten gleich, in `MainView`):
 
-- Jede Unterseite hat oben einen sichtbaren Zurueck-Button, auf allen
-  Plattformen.
+- Oben steht die Ueberschrift der Seite, fett und zentriert; ist sie zu lang,
+  bricht sie auf mehrere Zeilen um.
+- Unten steht "< Zurueck" ueber die volle Breite, sobald es eine vorige Seite
+  gibt, auf allen Plattformen. Ist die Bildschirmtastatur eingeblendet, ist
+  die Zeile ausgeblendet; zurueck geht dann ueber die Taste bzw. Geste des
+  Geraets.
+- Seiten mit Pokemon-Auswahl ("Neuer Sucheintrag", "Neues Exemplar" bzw.
+  "Erhalten", "Habe ich ueber > Neu", "Entwickeln", "Neue eigene Form") haben
+  einen festen Bereich unten mit der Auswahl, "Speichern" (bzw. "Entwickeln")
+  und der Fehlermeldung. Er bleibt sichtbar, waehrend der Rest der Seite mit
+  der Liste scrollt; es gibt kein Scrollen innerhalb des Scrollens.
 - Die Zurueck-Taste bzw. -Geste von Android wirkt wie der Zurueck-Button. Auf
   der Hauptseite wird sie abgefangen, damit die App nicht versehentlich
   verlassen wird; dafuer gibt es den Button "Beenden".
@@ -202,10 +217,10 @@ Jeder Spieler fuehrt drei Listen:
 
 - **Habe ich** ist die "Fertig"-Liste: Exemplare, die man hat (auch bereits
   getauschte), mit allen Merkmalen. Gleiche Exemplare stehen in einer Zeile
-  mit Anzahl, z.B. "3x Glumanda Shiny [Glueck]". Die Liste zeigt den
+  mit Anzahl, z.B. "3x Glumanda Shiny [Gluecks]". Die Liste zeigt den
   Fortschritt der Suche und ist keine vollstaendige Inventur aller Pokemon.
 - **Suche ich** enthaelt Zeilen mit einer Anzahl, z.B. "3x Glumanda Shiny
-  [Glueck]". Jede Zeile ist ein eigenstaendiges Ziel. Zusaetzlich gibt es
+  [Gluecks]". Jede Zeile ist ein eigenstaendiges Ziel. Zusaetzlich gibt es
   "1:1 moeglich": Man wuerde dasselbe Pokemon im Tausch zurueckgeben.
 - **Habe ich ueber** enthaelt tauschbare Pokemon (noch nicht getauscht, kein
   Crypto usw.), die man abgeben kann, mit ihren Merkmalen (ohne Glueck und
@@ -242,21 +257,24 @@ Regeln:
 Die Seite "Neuer Sucheintrag" (Button "+ Neu" in "Suche ich") ist in zwei
 Teile gegliedert:
 
-1. **Anforderungen** oben: Geschlecht, Shiny, Dynamax, Kostuem, Hintergrund,
-   Glueck, 100er, 1:1 und die Anzahl (voreingestellt 1).
+1. **Merkmale** oben: Geschlecht und Dynamax, dann die Haken Shiny, Gluecks,
+   100er und "1:1 moeglich" in einem 2x2-Raster, darunter Kostuem und
+   Hintergrund, danach die Anzahl (voreingestellt 1). Fachlich sind das
+   Anforderungen an das gesuchte Exemplar; in der Oberflaeche heissen sie wie
+   ueberall "Merkmale".
 2. **Auswahl des Pokemon** unten: Suchfeld und darunter drei Abschnitte. Jedes
    Ziel ist eine bestimmte Form (z.B. "Vulpix - Alola") oder ein Pokemon mit
    "Form beliebig" (z.B. "Vulpix - Form (beliebig)"):
    - **Verfuegbar**: alle uebrigen Ziele.
    - **Hast du schon**: Ziele, fuer die es in "Habe ich" bereits ein Exemplar
-     gibt, das die Anforderungen erfuellt.
+     gibt, das die Merkmale erfuellt.
    - **Nicht verfuegbar**: Shiny ist gefordert, aber fuer dieses Ziel noch
      nicht im Spiel verfuegbar (z.B. ein Shiny, das erst zum naechsten
      Community Day erscheint). Bei "Form beliebig" gilt das Shiny als
      verfuegbar, sobald es fuer mindestens eine Form verfuegbar ist.
 
 Alle drei Abschnitte sind auswaehlbar. Sie aktualisieren sich, sobald die
-Anforderungen geaendert werden; die gewaehlte Form bleibt dabei gewaehlt.
+Merkmale geaendert werden; die gewaehlte Form bleibt dabei gewaehlt.
 "Form beliebig" wird nur bei Pokemon mit mehreren Formen angeboten;
 archivierte Formen sind nicht waehlbar. Je Abschnitt werden hoechstens 100
 Ziele angezeigt, damit die Seite auch auf dem Handy fluessig bleibt. Gibt es
@@ -275,10 +293,10 @@ und keine Zeilenumbrueche enthalten.
 Antippen einer Zeile oeffnet sie (der Button "erhalten" rechts an der Zeile
 oeffnet dagegen direkt "Erhalten", siehe dort):
 
-- **Anforderungen aendern** gilt fuer die Zeile. Pokemon und Form lassen sich
-  nicht aendern; dafuer wird eine neue Zeile angelegt und die alte auf
-  Anzahl 0 gesetzt.
-- Ergeben die geaenderten Anforderungen eine Zeile, die es bereits gibt,
+- **Merkmale aendern** (Button "Merkmale uebernehmen") gilt fuer die Zeile.
+  Pokemon und Form lassen sich nicht aendern; dafuer wird eine neue Zeile
+  angelegt und die alte auf Anzahl 0 gesetzt.
+- Ergeben die geaenderten Merkmale eine Zeile, die es bereits gibt,
   fragt das Programm mit Aufschluesselung nach, z.B. "Diese Zeile: 2/4,
   gefundene Zeile: 1/3, zusammen: 3/7. Zusammenfuehren?". Bei "Ja" werden
   beide Zeilen zusammengefuehrt (die Anzahlen addiert) und die zusammengefuehrte
@@ -310,11 +328,11 @@ drei Wege dorthin:
   was meine Suche offen laesst, aus der Zeile des Tauschpartners.
 
 Der Button in der Liste erscheint nur, wenn "Habe ich" bearbeitet werden kann,
-denn dorthin wird gespeichert. Die Seite "Erhalten" ist in beiden Faellen
+denn dorthin wird gespeichert. Die Seite "Erhalten" ist in allen Faellen
 dieselbe:
 
-- Die Merkmale sind aus den Anforderungen der Zeile vorbelegt (z.B. Shiny,
-  Glueck, 100er, Kostuem). Was die Zeile offen laesst (z.B. Geschlecht
+- Die Merkmale sind aus der Zeile vorbelegt (z.B. Shiny, Gluecks, 100er,
+  Kostuem). Was die Zeile offen laesst (z.B. Geschlecht
   "egal"), steht auf "unbekannt" und kann ergaenzt werden.
 - Hat die Zeile eine bestimmte Form, ist diese bereits ausgewaehlt; das
   Suchfeld entfaellt.
@@ -323,6 +341,15 @@ dieselbe:
 - Nach dem Speichern steigt in "Habe ich" die passende Zeile um die Anzahl
   oder es entsteht eine neue Zeile. Man landet wieder auf der Zeilenseite und
   sieht den neuen Stand, z.B. "Erhalten. Fortschritt: 2/3".
+- **Rueckfrage beim Speichern:** Erfuellt das Exemplar mit den gewaehlten
+  Merkmalen keine **noch offene** Zeile in "Suche ich", fragt das Programm
+  nach, z.B. "Dieses Exemplar erfuellt keine offene Zeile in "Suche ich"
+  (offen: Glumanda - Shiny [100er]). Trotzdem speichern?", mit "Trotzdem
+  speichern" und "Nicht speichern". Beispiel: Gesucht sind "2x Shiny" (schon
+  erledigt) und "1x Shiny [100er]"; erhalten wird ein Shiny ohne 100er. Ist
+  "2x Shiny" dagegen noch offen, zaehlt das Exemplar dort, und es gibt keine
+  Rueckfrage. Geprueft wird gegen alle Zeilen, nicht nur gegen die, von der
+  man kam. "Neues Exemplar" fragt nie nach.
 
 ## Exemplar zu "Habe ich" hinzufuegen
 
@@ -331,7 +358,7 @@ gedacht, die man schon vor dem Erfassen hatte oder ausserhalb eines
 gesuchten Tauschs bekommt:
 
 1. **Merkmale** oben. Sie beschreiben das Exemplar, deshalb lauten die
-   Auswahlwerte anders als bei Anforderungen: Geschlecht "unbekannt /
+   Auswahlwerte anders als in "Suche ich": Geschlecht "unbekannt /
    maennlich / weiblich", Dynamax "keins / Dynamax / Gigadynamax"; ein
    leerer Kostuem- oder Hintergrundtext bedeutet "nicht beschrieben".
 2. **Anzahl** gleicher Exemplare (voreingestellt 1).
@@ -353,7 +380,7 @@ gab es bereits: 2x, jetzt 3x".
 
 ## Mehrere auf einmal suchen ("+ Mehrere")
 
-Mit "+ Mehrere" werden viele Suchzeilen mit denselben Anforderungen auf
+Mit "+ Mehrere" werden viele Suchzeilen mit denselben Merkmalen auf
 einmal angelegt, z.B. "Von jedem Kanto-Pokemon ein Shiny" oder "Von jedem ein
 100er". Die Seite bietet:
 
@@ -364,7 +391,7 @@ einmal angelegt, z.B. "Von jedem Kanto-Pokemon ein Shiny" oder "Von jedem ein
 - **Zeilen**: "Eine Zeile pro Form" (voreingestellt; Vulpix bekommt zwei
   Zeilen, Kanto und Alola, Flabebe eine pro Farbe) oder "Eine Zeile pro
   Pokemon (Form beliebig)". Archivierte Formen werden nicht beruecksichtigt.
-- **Anforderungen** wie bei "Neuer Sucheintrag".
+- **Merkmale** wie bei "Neuer Sucheintrag".
 - Eine **Vorschau**, die sich bei jeder Aenderung neu berechnet, z.B. "Neue
   Zeilen: 5 . uebersprungen (gibt es schon): 0 . Shiny nicht verfuegbar: 1 .
   davon bereits erledigt: 0".
@@ -373,7 +400,7 @@ einmal angelegt, z.B. "Von jedem Kanto-Pokemon ein Shiny" oder "Von jedem ein
 Regeln:
 
 - Gibt es dieselbe Zeile (gleiches Pokemon, gleiche Form, gleiche
-  Anforderungen) bereits, wird sie uebersprungen. Wer "+ Mehrere" versehentlich
+  Merkmale) bereits, wird sie uebersprungen. Wer "+ Mehrere" versehentlich
   zweimal startet, bekommt keine doppelten Zeilen.
 - Ist Shiny gefordert, werden Formen ohne verfuegbares Shiny uebersprungen
   (bei "Form beliebig": wenn es fuer keine Form verfuegbar ist). So landen
@@ -457,8 +484,8 @@ Ganz neue Pokemon (eine Dex-Nummer, die in den Nutzdaten fehlt) werden unter
 ## Shiny-Freischaltungen
 
 Erscheint das Shiny einer offiziellen Form im Spiel, bevor ein Update der
-Nutzdaten es mitbringt, laesst es sich unter Verwaltung >
-Shiny-Freischaltungen selbst freischalten.
+Nutzdaten es mitbringt, laesst es sich unter Verwaltung > "Eigene
+Shiny-Freischaltungen" selbst freischalten.
 
 - Die Seite listet alle offiziellen Formen, deren Shiny laut Nutzdaten fehlt,
   mit Suchfeld und Regionsfilter. Jede Zeile hat "freischalten"; eine
@@ -560,7 +587,7 @@ Antippen einer Zeile in "Habe ich" oeffnet "Exemplar bearbeiten":
   Anzahl 0 entfernt die Zeile nach Rueckfrage.
 - Die Zaehler in "Suche ich" werden einfach neu berechnet; Vorschlaege sind
   nicht noetig. Beispiel: Wird beim Glumanda der Glueck-Haken entfernt, zaehlt
-  es fuer "Glumanda - Shiny [Glueck]" nicht mehr, fuer "Glumanda - Shiny"
+  es fuer "Glumanda - Shiny [Gluecks]" nicht mehr, fuer "Glumanda - Shiny"
   weiterhin.
 
 - **Entwickeln** siehe "Pokemon entwickeln".
@@ -585,11 +612,13 @@ Kanto 1:1:
 
 Kanto fehlt:
 - #1 Bisasam - Shiny
-- #4 Glumanda - Shiny [100er]
 - #150 Mewtu - Shiny
 
 Johto fehlt:
 - #155 Feurigel - Shiny
+
+Kalos fehlt:
+- #664 Purmel (alle ausser Polar und Tundra) - Shiny (0/2)
 
 --------------------
 
@@ -599,10 +628,40 @@ Abzugeben:
 ```
 
 Die Angabe "(1/3)" bedeutet: 1 passendes Exemplar in "Habe ich", 3 gesucht.
-Bei einer einzelnen, noch offenen Suche entfaellt die Angabe. Angaben in eckigen Klammern
-wie "[Glueck]" oder "[100er]" zeigen, welche Anforderung nur der eigene
-Zaehler beruecksichtigt. Fuer den Tauschpartner sind sie ohne Bedeutung, da
-Glueck und Werte erst durch den Tausch entstehen.
+Bei einer einzelnen, noch offenen Suche entfaellt die Angabe.
+
+**Gluecks und 100er** stehen nicht in der Tauschliste: Ob ein getauschtes
+Pokemon ein 100er wird, wird beim Tausch ausgewuerfelt, und der Gluecks-Status
+entsteht bei einem Glueckstausch ohnehin; der Tauschpartner kann beides nicht
+beeinflussen. Zeilen in "Suche ich", die sich nur in Gluecks, 100er oder
+"1:1 moeglich" unterscheiden, ergeben deshalb **eine** Zeile, im Abschnitt
+"1:1", sobald eine davon 1:1 ist. Weil sich Zeilen in "Suche ich" ueberlappen
+(siehe "Persoenliche Listen"), werden die Zaehler nicht addiert: Es gilt der
+Zaehler der noch offenen Zeile mit der groessten Anzahl. Beispiel: "5x Shiny
+(1/5)" und "1x Shiny [100er] (0/1)" ergeben "Glumanda - Shiny (1/5)". In der
+Liste "Suche ich" stehen beide Zeilen weiterhin einzeln mit ihren
+Bedingungen.
+
+**Formgruppen:** Ab 3 Formen desselben Pokemon mit gleichen Merkmalen und
+gleichem Zaehler im selben Abschnitt entsteht eine Zeile (bis 2 Formen bleiben
+einzelne Zeilen mit vollem Formnamen), auch in "Abzugeben":
+
+- `#664 Purmel (Frost, Kontinental, Savannen) - Shiny`: Aufzaehlung
+- `#664 Purmel (alle ausser Polar und Tundra) - Shiny`: wenn weniger Formen
+  fehlen, als enthalten sind
+- `#201 Icognito (alle) - Shiny`: alle Formen
+
+"Alle" sind die nicht archivierten Formen ohne Region, bei Shiny-Zeilen nur
+die mit verfuegbarem Shiny (einschliesslich eigener Freischaltungen). Die
+Grundform heisst in Gruppen "Normalform", z.B. `#479 Rotom (alle ausser
+Normalform und Wirbel)`. Regionalformen und "Form beliebig" werden nicht
+gruppiert. In Gruppen werden Formnamen gekuerzt: Gemeinsamer Anfang und
+gemeinsames Ende entfallen ("Frostmuster" wird "Frost", "Rotbluetler" wird
+"Rot", "Groesse S" wird "S"), aber nur bei Pokemon mit mindestens 4 benannten
+Formen; bei weniger entstuenden unverstaendliche Reste (aus "Westliches Meer"
+und "Oestliches Meer" wuerde "We" und "Oe"). Waere ein gekuerzter Name leer
+oder doppelt, bleiben die vollen Namen. In der Liste "Suche ich" der App
+werden Formen derzeit nicht gruppiert; das waere eine moegliche Erweiterung.
 
 Vollstaendig erledigte Suchen erscheinen nicht in der Tauschliste.
 
@@ -680,7 +739,7 @@ Ueberschrift. Jeder Treffer besteht aus bis zu drei Zeilen:
 
 ```
 Er:  - #4 Glumanda - Shiny
-Ich: #4 Glumanda - Shiny [Glueck] (1/3)
+Ich: #4 Glumanda - Shiny [Gluecks] (1/3)
      pruefen: Geschlecht beim Angebot nicht angegeben . 1:1 gewuenscht
 ```
 
@@ -932,6 +991,28 @@ Abschnitt nicht. Ausserdem ist "1:1" kein Anhang an der Zeile, sondern eine
 eigene Ueberschrift, z.B. "Kanto 1:1:" (siehe "Tauschliste erstellen").
 Abhilfe: die Zeile in "Suche ich" oeffnen und "1:1 moeglich" anhaken.
 
+
+**Warum zeigt die Tauschliste "(1/5)", obwohl ich in "Suche ich" eine Zeile
+"(1/5)" und eine Zeile "[100er] (1/1)" habe? Muessten das nicht 6 sein?**
+
+Zeilen in "Suche ich" ueberlappen sich: Ein erhaltenes Exemplar zaehlt fuer
+jede Zeile, deren Bedingungen es erfuellt. Nur so laesst sich "Ich suche 5
+Shiny-Glumanda, davon soll eines ein 100er sein" eintragen: als "5x Shiny" und
+zusaetzlich "1x Shiny [100er]", nicht als "4x" und "1x". Ein erhaltener
+Shiny-100er zaehlt dann fuer beide Zeilen. Ob ein getauschtes Pokemon ein
+100er wird, wird beim Tausch ausgewuerfelt; der Tauschpartner kann es nicht
+beeinflussen. Der Gluecks-Status entsteht bei einem Glueckstausch ohnehin.
+Deshalb fasst die Tauschliste solche Zeilen zu einer zusammen und zeigt den
+Zaehler der offenen Zeile mit der groessten Anzahl. Die Zaehler zu addieren,
+wuerde dasselbe Exemplar doppelt zaehlen. Die einzelnen Zeilen mit ihren
+Bedingungen siehst du weiterhin in "Suche ich".
+
+**Ich suche ein Pokemon 1x mit "1:1 moeglich" und 2x ohne. Warum steht es in
+der Tauschliste nur einmal unter "1:1" mit "(.../2)"?**
+
+Auch hier ueberlappen sich die Zeilen. Wer insgesamt 3 sucht, davon eines auch
+1:1, traegt "3x" und "1x 1:1" ein. Die Tauschliste zeigt dann eine Zeile unter
+"1:1" mit dem Zaehler der groesseren Zeile, also "(.../3)".
 ---
 
 # 2. Datenstrukturen
@@ -1064,7 +1145,11 @@ Daraus folgt fuer die Pflege von `pokemon.csv` und `formen.csv`: Neue Namen
 sind ein Wort; Formtexte enthalten keine Klammern (das verhindert ohnehin
 `FormVerwaltung.FormTextFehler`), kein Merkmalswort wie "Shiny" oder
 "weibliches" und kein "1:1" (Kennzeichen fuer 1:1-Eintraege). Wird eine dieser
-Regeln verletzt, schlaegt der jeweilige Test an.
+Regeln verletzt, schlaegt der jeweilige Test an. Zwei weitere Tests betreffen
+die Formgruppen: Kein Formtext heisst wie ein Wort fuer die Grundform
+(`Formtexte_SindKeineGrundformWoerter`), und bei jedem Pokemon mit mindestens
+4 benannten Formen gelingt das Kuerzen der Namen
+(`Formgruppen_KuerzungAbVierFormenGelingt`).
 
 ### nutzdaten_info.csv
 
@@ -1534,6 +1619,10 @@ Windows-Zeilenenden sind erlaubt.
    Merkmalswort (z.B. `[m]`), bleibt er stehen; enthaelt sie "1:1" (z.B.
    `[Glueck, 1:1]`), bleibt das Kennzeichen "1:1" stehen.
 3. Den Rest an ` - ` ausserhalb von Anfuehrungszeichen zerlegen.
+3a. Eine **Formgruppe** herausnehmen (siehe unten): eine runde Klammer im
+   ersten Teil, die kein Merkmalswort ist ("Purmel (Frost, Polar)", nicht
+   "Quabbel (w)"), oder ein eigener Teil, der mit "alle" beginnt oder "/"
+   bzw. "," enthaelt (nicht in Anfuehrungszeichen).
 4. Im ersten Teil:
    - Pokemon, deren Geschlecht Teil der Art ist, aufloesen: "Nidoran" mit
      einem Geschlechtswort direkt dahinter (dort auch `w` oder `m`) oder
@@ -1551,6 +1640,22 @@ Windows-Zeilenenden sind erlaubt.
    oder Region dabei, ist das ein Fehler.
 7. Sonst die Form ueber Pokemon, Form und Region suchen; der Form-Text darf
    abweichend geschrieben sein ("Groesse M").
+8. Bei einer Formgruppe entsteht je Form ein Eintrag mit denselben
+   Merkmalen. Formgruppe zusammen mit Form, Region oder "Form (beliebig)" ist
+   ein Fehler.
+
+**Formgruppen** (wie sie der Export schreibt, siehe "Tauschliste erstellen"):
+"alle", "alle ausser ...", "alle ohne ...", "alle bis auf ..." oder eine
+Aufzaehlung mit Komma, "/", "&", "+" oder "und". "Alle" bedeutet dasselbe wie
+beim Export (bei Shiny nur Formen mit verfuegbarem Shiny). Ein Formname in
+der Gruppe wird in dieser Reihenfolge gesucht: Wort fuer die Grundform
+("Normalform", "Normal", "Grundform", "Basis", "Basisform", "Base",
+"Default", "Standard", "Standart"), voller Formtext, gekuerzter Name wie im
+Export, eindeutiger Anfang ab 2 Zeichen ("Kont", "Savanne"). Unbekannte oder
+mehrdeutige Namen ergeben einen Fehler, z.B. "Form in Gruppe nicht erkannt:
+Xyz". Beispiele: "Purmel (alle ausser Polar und Tundra) - Shiny", "Purmel -
+Frost/Kont/Savanne - Shiny", "Flabebe (Rot, gelb, blau)", "Rotom (Standard,
+Frost)".
 
 **Namen und Schreibweisen:** Namen und Formtexte werden ueber
 Vergleichsschluessel verglichen. Gleich gelten Schreibweisen, die sich nur
@@ -1910,6 +2015,20 @@ zugeordnet werden koennen.
   sie fuer die Seite "Shiny-Freischaltungen"). Eigene Pokemon verwaltet
   `PokemonVerwaltung` (Pruefungen, Anlegen mit Grundform, Loeschen), den
   Abgleich beim Update `PokemonAbgleich` (vor `FormAbgleich`).
+- Seitenrahmen (Ueberschrift oben, "Zurueck" unten, Ausblenden der
+  Fusszeile bei offener Tastatur) liegt nur in `Views/MainView.axaml(.cs)`.
+  Seiten mit fester Speichern-Zeile bauen sich als `DockPanel` mit
+  `DockPanel.Dock="Bottom"` fuer den Speichern-Bereich und einem
+  `ScrollViewer` fuer den Rest.
+- Tauschtext: `Tauschliste.SuchZeilenFuerExport` fasst Zeilen ohne Gluecks
+  und 100er zusammen (offene Zeile mit der groessten Anzahl),
+  `FormenGruppieren` bildet Formgruppen mit `Services/FormGruppen.cs`
+  (`Alle`, `Namen`, `Kuerzen`, `Klammertext`). Das Einlesen nutzt dieselbe
+  Klasse (`Aufloesen`, `FormZuName`, `GrundformWoerter`) und erzeugt je Form
+  einen Eintrag (`ImportEintrag.MitForm`).
+- Die Rueckfrage beim Erhalten prueft `HabeNeuViewModel` ueber
+  `SuchBearbeitung.OffeneZeilenFuer`; aktiv nur, wenn die Seite ueber
+  `FuerErhalten` entsteht.
 - Einstellungen: `Datenbestand.Einstellung(schluessel)` und
   `EinstellungenSpeichern(...)`, Schluessel in `EinstellungsSchluessel`,
   Datei `Dateinamen.Einstellungen` (gehoert zu `Sicherungen.Dateien` und

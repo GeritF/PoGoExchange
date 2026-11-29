@@ -388,7 +388,7 @@ public sealed class Datenbestand
     {
       Hinweis(
         Dateinamen.EigenePokemon,
-        "Eigene Pokemon, die es jetzt offiziell gibt, werden erst \u00fcbernommen, " +
+        "Eigene Pok\u00e9mon, die es jetzt offiziell gibt, werden erst \u00fcbernommen, " +
         "wenn alle Listen fehlerfrei geladen werden.");
       return;
     }
@@ -401,7 +401,7 @@ public sealed class Datenbestand
     {
       Hinweis(
         Dateinamen.EigenePokemon,
-        "Eigene Pokemon, die es jetzt offiziell gibt, wurden nicht \u00fcbernommen, " +
+        "Eigene Pok\u00e9mon, die es jetzt offiziell gibt, wurden nicht \u00fcbernommen, " +
         "weil die Sicherung vorher fehlgeschlagen ist: " + ex.Message);
       return;
     }
@@ -421,9 +421,9 @@ public sealed class Datenbestand
     {
       Hinweis(
         Dateinamen.EigenePokemon,
-        $"Das eigene Pokemon #{u.Eigenes.DexNr} \"{u.Eigenes.Name}\" gibt es jetzt " +
+        $"Das eigene Pok\u00e9mon #{u.Eigenes.DexNr} \"{u.Eigenes.Name}\" gibt es jetzt " +
         $"offiziell als \"{u.Offiziell.Name}\". Alle Eintr\u00e4ge wurden umgestellt " +
-        "und das eigene Pokemon entfernt; der Stand vorher ist gesichert.");
+        "und das eigene Pok\u00e9mon entfernt; der Stand vorher ist gesichert.");
     }
   }
 
@@ -489,6 +489,9 @@ public sealed class Datenbestand
         "wurden umgestellt und die eigene Form entfernt; der Stand vorher ist gesichert.");
     }
   }
+
+  // Version der Nutzdaten (nutzdaten_info.csv), z.B. fuer die Systeminformationen
+  public string NutzdatenVersion => (_nutzdaten ??= EingebetteteNutzdaten.Alle()).Version;
 
   // Offizielle Formen aus den Nutzdaten, ohne eigene Formen und ohne
   // Shiny-Freischaltungen (fuer die Seite "Shiny-Freischaltungen")
@@ -603,7 +606,7 @@ public sealed class Datenbestand
       {
         Hinweis(
           Dateinamen.EigenePokemon,
-          $"Eigenes Pokemon #{eigenes.DexNr} {eigenes.Name} ist bereits in den Nutzdaten " +
+          $"Eigenes Pok\u00e9mon #{eigenes.DexNr} {eigenes.Name} ist bereits in den Nutzdaten " +
           "enthalten und wird ignoriert.");
         continue;
       }

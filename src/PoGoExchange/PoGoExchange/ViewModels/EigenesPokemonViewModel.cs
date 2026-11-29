@@ -35,14 +35,15 @@ public sealed partial class EigenesPokemonViewModel : SeiteViewModel
     }
   }
 
-  public override string Titel => IstNeu ? "Neues eigenes Pokemon" : "Eigenes Pokemon bearbeiten";
+  public override string Titel =>
+    IstNeu ? "Neues eigenes Pok\u00e9mon" : "Eigenes Pok\u00e9mon bearbeiten";
 
   public bool IstNeu => _pokemon == null;
 
   public string Erklaerung =>
-    "F\u00fcr Pokemon, die in den mitgelieferten Daten noch fehlen. Nur freie " +
+    "F\u00fcr Pok\u00e9mon, die in den mitgelieferten Daten noch fehlen. Nur freie " +
     "Dex-Nummern. Bringt ein Update die Dex-Nummer offiziell mit, ersetzt der " +
-    "offizielle Eintrag das eigene Pokemon.";
+    "offizielle Eintrag das eigene Pok\u00e9mon.";
 
   // Anzeige der Kategorien; Werte wie in pokemon.csv (PokemonVerwaltung)
   public IReadOnlyList<string> KategorieAuswahl { get; } =
@@ -102,7 +103,7 @@ public sealed partial class EigenesPokemonViewModel : SeiteViewModel
       return;
     }
 
-    Abschliessen(IstNeu ? "Pokemon angelegt" : "Gespeichert");
+    Abschliessen(IstNeu ? "Pok\u00e9mon angelegt" : "Gespeichert");
   }
 
   [RelayCommand]
@@ -117,7 +118,7 @@ public sealed partial class EigenesPokemonViewModel : SeiteViewModel
       _pokemon, _bestand.Habe, _bestand.Suche, _bestand.Ueber);
     if (verwendung.Count > 0)
     {
-      Meldung = "Das Pokemon wird noch verwendet in: " + string.Join(", ", verwendung) +
+      Meldung = "Das Pok\u00e9mon wird noch verwendet in: " + string.Join(", ", verwendung) +
         ". Erst dort entfernen oder \u00e4ndern.";
       return;
     }
@@ -143,7 +144,7 @@ public sealed partial class EigenesPokemonViewModel : SeiteViewModel
       return;
     }
 
-    Abschliessen("Pokemon gel\u00f6scht");
+    Abschliessen("Pok\u00e9mon gel\u00f6scht");
   }
 
   [RelayCommand]

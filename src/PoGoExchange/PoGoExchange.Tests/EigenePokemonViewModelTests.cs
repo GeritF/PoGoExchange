@@ -37,7 +37,7 @@ public class EigenePokemonViewModelTests : IDisposable
 
     Assert.Same(liste, navigation.AktuelleSeite);
     Assert.Equal("#1026 Neumon", Assert.Single(liste.Liste).Text);
-    Assert.Equal("Pokemon angelegt", liste.Rueckmeldung);
+    Assert.Equal("Pok\u00e9mon angelegt", liste.Rueckmeldung);
     var form = Assert.Single(bestand.EigeneFormen);
     Assert.True(bestand.Katalog.FormZuGuid(form.Guid)?.ShinyVerfuegbar);
   }

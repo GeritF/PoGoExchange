@@ -6,7 +6,7 @@
   <ScrollViewer>
     <StackPanel Margin="16" Spacing="8">
       <TextBlock TextWrapping="Wrap">
-        Pokemon, die in den mitgelieferten Daten noch fehlen,
+        Pok&#xE9;mon, die in den mitgelieferten Daten noch fehlen,
         k&#xF6;nnen hier selbst angelegt werden.
       </TextBlock>
       <Button Content="+ Neu" Command="{Binding NeuCommand}" />
@@ -14,7 +14,7 @@
                  IsVisible="{Binding HatRueckmeldung}"
                  Foreground="Green"
                  TextWrapping="Wrap" />
-      <TextBlock Text="Noch keine eigenen Pokemon vorhanden."
+      <TextBlock Text="Noch keine eigenen Pok&#xE9;mon vorhanden."
                  IsVisible="{Binding KeineVorhanden}" />
       <ItemsControl ItemsSource="{Binding Liste}">
         <ItemsControl.ItemTemplate>

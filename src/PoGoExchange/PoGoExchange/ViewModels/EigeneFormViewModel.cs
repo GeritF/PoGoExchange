@@ -101,7 +101,7 @@ public sealed partial class EigeneFormViewModel : SeiteViewModel
   private PokemonZiel? _ziel;
 
   public string AuswahlText => Ziel == null
-    ? "Noch kein Pokemon ausgew\u00e4hlt"
+    ? "Noch kein Pok\u00e9mon ausgew\u00e4hlt"
     : "Ausgew\u00e4hlt: " + Ziel.Anzeige;
 
   [ObservableProperty] [NotifyPropertyChangedFor(nameof(HatMeldung))]
@@ -114,7 +114,7 @@ public sealed partial class EigeneFormViewModel : SeiteViewModel
   // Text einer Form fuer Listen, z.B. "#201 Icognito ? - Alola (archiviert)"
   internal static string Text(Pokemon? pokemon, PokemonForm form)
   {
-    var name = pokemon == null ? "Unbekanntes Pokemon" : $"#{pokemon.DexNr} {pokemon.Name}";
+    var name = pokemon == null ? "Unbekanntes Pok\u00e9mon" : $"#{pokemon.DexNr} {pokemon.Name}";
     var text = form.Form == "" ? name + " (Grundform)" : name + " " + form.Form;
     if (form.Region != "")
     {
@@ -146,7 +146,7 @@ public sealed partial class EigeneFormViewModel : SeiteViewModel
     {
       if (Ziel == null)
       {
-        Meldung = "Bitte ein Pokemon ausw\u00e4hlen.";
+        Meldung = "Bitte ein Pok\u00e9mon ausw\u00e4hlen.";
         return;
       }
 

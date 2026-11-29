@@ -64,7 +64,7 @@ public sealed partial class ShinyFreischaltungenViewModel : SeiteViewModel
     Aktualisieren();
   }
 
-  public override string Titel => "Shiny-Freischaltungen";
+  public override string Titel => "Eigene Shiny-Freischaltungen";
 
   public string Erklaerung =>
     "Hier stehen Formen, deren Shiny es laut mitgelieferten Daten noch nicht " +

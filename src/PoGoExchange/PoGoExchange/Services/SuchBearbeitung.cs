@@ -298,4 +298,32 @@ public static class SuchBearbeitung
     ziel.Hundert = quelle.Hundert;
     ziel.EinsZuEins = quelle.EinsZuEins;
   }
+
+  // Zeilen in "Suche ich", die noch offen sind und die das Exemplar erfuellen
+  // wuerde (vor dem Speichern gepruefte Lage). Leer: Das Exemplar zaehlt fuer
+  // keine offene Suche (Rueckfrage beim Erhalten).
+  public static List<SuchZeile> OffeneZeilenFuer(
+    IEnumerable<SucheEintrag> suche,
+    IEnumerable<HabeEintrag> habe,
+    HabeEintrag exemplar)
+  {
+    return
+    [
+      .. SuchZeilen.Bilden(suche, habe)
+        .Where(z => z.Offen > 0 && Anforderung.Erfuellt(exemplar, z.Muster))
+    ];
+  }
+
+  // Noch offene Zeilen eines Pokemon, z.B. fuer den Hinweis "offen: ..."
+  public static List<SuchZeile> OffeneZeilenZuPokemon(
+    IEnumerable<SucheEintrag> suche,
+    IEnumerable<HabeEintrag> habe,
+    Guid pokemonGuid)
+  {
+    return
+    [
+      .. SuchZeilen.Bilden(suche, habe)
+        .Where(z => z.Offen > 0 && z.Muster.PokemonGuid == pokemonGuid)
+    ];
+  }
 }

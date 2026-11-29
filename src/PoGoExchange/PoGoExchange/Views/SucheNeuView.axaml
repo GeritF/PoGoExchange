@@ -5,68 +5,79 @@
              xmlns:views="using:PoGoExchange.Views"
              x:Class="PoGoExchange.Views.SucheNeuView"
              x:DataType="vm:SucheNeuViewModel">
-  <ScrollViewer>
-    <StackPanel Margin="16" Spacing="8">
-      <TextBlock Text="Anforderungen" FontWeight="Bold" />
-      <views:AnforderungenView DataContext="{Binding Anforderungen}" />
-
-      <StackPanel Orientation="Horizontal" Spacing="8">
-        <TextBlock Text="Anzahl:" VerticalAlignment="Center" Width="100" />
-        <NumericUpDown Value="{Binding Anzahl}"
-                       Minimum="1" Increment="1" FormatString="0"
-                       MinWidth="150" />
+  <!-- Speichern-Bereich fest unten (immer sichtbar), der Rest scrollt -->
+  <DockPanel>
+    <Border DockPanel.Dock="Bottom"
+            Padding="16,8"
+            BorderThickness="0,1,0,0"
+            BorderBrush="Gray">
+      <StackPanel Spacing="6">
+        <TextBlock Text="{Binding AuswahlText}" FontWeight="Bold" TextWrapping="Wrap" />
+        <Button Content="Speichern"
+                Command="{Binding SpeichernCommand}"
+                HorizontalAlignment="Stretch"
+                HorizontalContentAlignment="Center" />
+        <TextBlock Text="{Binding Meldung}"
+                   IsVisible="{Binding HatMeldung}"
+                   Foreground="Red"
+                   TextWrapping="Wrap" />
       </StackPanel>
+    </Border>
 
-      <TextBlock Text="Pokemon w&#xE4;hlen" FontWeight="Bold" Margin="0,12,0,0" />
-      <TextBlock Text="Suche (Name oder Dex-Nummer):" />
-      <TextBox Text="{Binding Suchtext}" />
-      <views:RegionFilterView DataContext="{Binding RegionFilter}" />
-      <TextBlock Text="{Binding MehrHinweis}"
-                 IsVisible="{Binding HatMehrHinweis}"
-                 Foreground="DarkOrange"
-                 TextWrapping="Wrap" />
+    <ScrollViewer>
+      <StackPanel Margin="16" Spacing="8">
+        <TextBlock Text="Merkmale" FontWeight="Bold" />
+        <views:AnforderungenView DataContext="{Binding Anforderungen}" />
 
-      <TextBlock Text="Verf&#xFC;gbar" FontWeight="Bold" Margin="0,8,0,0" />
-      <ListBox ItemsSource="{Binding Verfuegbar}"
-               SelectedItem="{Binding AuswahlVerfuegbar}">
-        <ListBox.ItemTemplate>
-          <DataTemplate x:DataType="svc:SuchZiel">
-            <TextBlock Text="{Binding Anzeige}" />
-          </DataTemplate>
-        </ListBox.ItemTemplate>
-      </ListBox>
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <TextBlock Text="Anzahl:" VerticalAlignment="Center" Width="100" />
+          <NumericUpDown Value="{Binding Anzahl}"
+                         Minimum="1" Increment="1" FormatString="0"
+                         MinWidth="150" />
+        </StackPanel>
 
-      <TextBlock Text="Hast du schon" FontWeight="Bold" Margin="0,8,0,0" />
-      <ListBox ItemsSource="{Binding HastDuSchon}"
-               SelectedItem="{Binding AuswahlHastDuSchon}">
-        <ListBox.ItemTemplate>
-          <DataTemplate x:DataType="svc:SuchZiel">
-            <TextBlock Text="{Binding Anzeige}" />
-          </DataTemplate>
-        </ListBox.ItemTemplate>
-      </ListBox>
+        <TextBlock Text="Pok&#xE9;mon w&#xE4;hlen" FontWeight="Bold" Margin="0,12,0,0" />
+        <TextBlock Text="Suche (Name oder Dex-Nummer):" />
+        <TextBox Text="{Binding Suchtext}" />
+        <TextBlock Text="{Binding MehrHinweis}"
+                   IsVisible="{Binding HatMehrHinweis}"
+                   Foreground="DarkOrange"
+                   TextWrapping="Wrap" />
 
-      <TextBlock Text="Nicht verf&#xFC;gbar" FontWeight="Bold" Margin="0,8,0,0" />
-      <ListBox ItemsSource="{Binding NichtVerfuegbar}"
-               SelectedItem="{Binding AuswahlNichtVerfuegbar}">
-        <ListBox.ItemTemplate>
-          <DataTemplate x:DataType="svc:SuchZiel">
-            <TextBlock Text="{Binding Anzeige}" />
-          </DataTemplate>
-        </ListBox.ItemTemplate>
-      </ListBox>
+        <TextBlock Text="Verf&#xFC;gbar" FontWeight="Bold" Margin="0,8,0,0" />
+        <ListBox ItemsSource="{Binding Verfuegbar}"
+                 SelectedItem="{Binding AuswahlVerfuegbar}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="svc:SuchZiel">
+              <TextBlock Text="{Binding Anzeige}" />
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
 
-      <Button Content="Form fehlt? Eigene Form anlegen"
-              Command="{Binding FormAnlegenCommand}"
-              IsVisible="{Binding FormAnlegenSichtbar}" />
+        <TextBlock Text="Hast du schon" FontWeight="Bold" Margin="0,8,0,0" />
+        <ListBox ItemsSource="{Binding HastDuSchon}"
+                 SelectedItem="{Binding AuswahlHastDuSchon}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="svc:SuchZiel">
+              <TextBlock Text="{Binding Anzeige}" />
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
 
-      <TextBlock Text="{Binding AuswahlText}" FontWeight="Bold" Margin="0,12,0,0"
-                 TextWrapping="Wrap" />
-      <Button Content="Speichern" Command="{Binding SpeichernCommand}" />
-      <TextBlock Text="{Binding Meldung}"
-                 IsVisible="{Binding HatMeldung}"
-                 Foreground="Red"
-                 TextWrapping="Wrap" />
-    </StackPanel>
-  </ScrollViewer>
+        <TextBlock Text="Nicht verf&#xFC;gbar" FontWeight="Bold" Margin="0,8,0,0" />
+        <ListBox ItemsSource="{Binding NichtVerfuegbar}"
+                 SelectedItem="{Binding AuswahlNichtVerfuegbar}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="svc:SuchZiel">
+              <TextBlock Text="{Binding Anzeige}" />
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+
+        <Button Content="Form fehlt? Eigene Form anlegen"
+                Command="{Binding FormAnlegenCommand}"
+                IsVisible="{Binding FormAnlegenSichtbar}" />
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
 </UserControl>

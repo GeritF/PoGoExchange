@@ -24,6 +24,10 @@ public sealed partial class HabeNeuViewModel : SeiteViewModel
   private readonly Navigation? _navigation;
   private bool _aktualisiertGerade;
 
+  // Nur beim Erhalten: vor dem Speichern pruefen, ob das Exemplar eine offene
+  // Zeile in "Suche ich" erfuellt; sonst Rueckfrage (siehe Speichern)
+  private bool _gegenSucheIchPruefen;
+
   public HabeNeuViewModel(
     Datenbestand bestand,
     Action<HabeAnlegeErgebnis> gespeichert,
@@ -74,7 +78,10 @@ public sealed partial class HabeNeuViewModel : SeiteViewModel
       : HabeBearbeitung.VorlageAusSucheUndAngebot(suche, angebot);
     Guid? form = suche.FormBeliebig ? null : suche.FormGuid;
     var seite = new HabeNeuViewModel(
-      bestand, gespeichert, vorlage, suche.PokemonGuid, form, "Erhalten", navigation);
+      bestand, gespeichert, vorlage, suche.PokemonGuid, form, "Erhalten", navigation)
+    {
+      _gegenSucheIchPruefen = true
+    };
 
     if (suche.FormBeliebig && angebot is { FormBeliebig: false })
     {
@@ -115,13 +122,18 @@ public sealed partial class HabeNeuViewModel : SeiteViewModel
   private FormZiel? _ziel;
 
   public string AuswahlText => Ziel == null
-    ? "Noch kein Pokemon ausgew\u00e4hlt"
+    ? "Noch kein Pok\u00e9mon ausgew\u00e4hlt"
     : "Ausgew\u00e4hlt: " + Ziel.Anzeige;
 
   [ObservableProperty] [NotifyPropertyChangedFor(nameof(HatMeldung))]
   private string _meldung = "";
 
   public bool HatMeldung => Meldung != "";
+
+  // Rueckfrage beim Erhalten, wenn das Exemplar keine offene Suche erfuellt
+  [ObservableProperty] private bool _rueckfrageSichtbar;
+
+  [ObservableProperty] private string _rueckfrageText = "";
 
   partial void OnSuchtextChanged(string value)
   {
@@ -141,7 +153,7 @@ public sealed partial class HabeNeuViewModel : SeiteViewModel
   {
     if (Ziel == null)
     {
-      Meldung = "Bitte ein Pokemon ausw\u00e4hlen.";
+      Meldung = "Bitte ein Pok\u00e9mon ausw\u00e4hlen.";
       return;
     }
 
@@ -158,7 +170,68 @@ public sealed partial class HabeNeuViewModel : SeiteViewModel
       return;
     }
 
-    var ergebnis = HabeBearbeitung.Anlegen(_bestand.Habe, Merkmale.Vorlage(), Ziel, anzahl);
+    if (_gegenSucheIchPruefen && !ErfuelltOffeneSuche(Ziel))
+    {
+      RueckfrageSichtbar = true;
+      return;
+    }
+
+    SpeichernOhnePruefung(Ziel, anzahl);
+  }
+
+  // Rueckfrage: trotzdem speichern
+  [RelayCommand]
+  private void TrotzdemSpeichern()
+  {
+    if (Ziel != null)
+    {
+      SpeichernOhnePruefung(Ziel, Math.Max(1, (int)(Anzahl ?? 1)));
+    }
+  }
+
+  // Rueckfrage: nicht speichern, Angaben aendern
+  [RelayCommand]
+  private void NichtSpeichern()
+  {
+    RueckfrageSichtbar = false;
+  }
+
+  partial void OnZielChanged(FormZiel? value)
+  {
+    RueckfrageSichtbar = false;
+  }
+
+  // Erfuellt das Exemplar (Merkmale + Ziel) eine noch offene Zeile in "Suche
+  // ich"? Sonst den Text der Rueckfrage setzen und false liefern.
+  private bool ErfuelltOffeneSuche(FormZiel ziel)
+  {
+    var exemplar = Merkmale.Vorlage();
+    exemplar.PokemonGuid = ziel.PokemonGuid;
+    exemplar.FormGuid = ziel.FormGuid;
+    if (SuchBearbeitung.OffeneZeilenFuer(_bestand.Suche, _bestand.Habe, exemplar).Count > 0)
+    {
+      return true;
+    }
+
+    var offen = SuchBearbeitung
+      .OffeneZeilenZuPokemon(_bestand.Suche, _bestand.Habe, ziel.PokemonGuid)
+      .Select(z =>
+      {
+        var (pokemon, form) = Tauschliste.Aufloesen(_bestand.Katalog, z.Muster);
+        return EintragText.Erzeugen(pokemon, form, z.Muster) + ListenAnzeige.SuchZusatz(z);
+      })
+      .ToList();
+    RueckfrageText =
+      "Dieses Exemplar erf\u00fcllt keine offene Zeile in \"Suche ich\"" +
+      (offen.Count > 0 ? " (offen: " + string.Join("; ", offen) + ")" : "") +
+      ". Trotzdem speichern?";
+    return false;
+  }
+
+  private void SpeichernOhnePruefung(FormZiel ziel, int anzahl)
+  {
+    RueckfrageSichtbar = false;
+    var ergebnis = HabeBearbeitung.Anlegen(_bestand.Habe, Merkmale.Vorlage(), ziel, anzahl);
     var fehler = _bestand.HabeSpeichern();
     if (fehler != null)
     {

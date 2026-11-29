@@ -49,7 +49,7 @@ public sealed partial class UeberNeuViewModel : SeiteViewModel
   private FormZiel? _ziel;
 
   public string AuswahlText => Ziel == null
-    ? "Noch kein Pokemon ausgew\u00e4hlt"
+    ? "Noch kein Pok\u00e9mon ausgew\u00e4hlt"
     : "Ausgew\u00e4hlt: " + Ziel.Anzeige;
 
   [ObservableProperty] [NotifyPropertyChangedFor(nameof(HatMeldung))]
@@ -75,7 +75,7 @@ public sealed partial class UeberNeuViewModel : SeiteViewModel
   {
     if (Ziel == null)
     {
-      Meldung = "Bitte ein Pokemon ausw\u00e4hlen.";
+      Meldung = "Bitte ein Pok\u00e9mon ausw\u00e4hlen.";
       return;
     }
 

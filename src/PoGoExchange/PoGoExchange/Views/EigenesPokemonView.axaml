@@ -25,7 +25,7 @@
                   SelectedIndex="{Binding KategorieIndex}"
                   MinWidth="150" />
       </StackPanel>
-      <CheckBox Content="In Pokemon GO verf&#xFC;gbar"
+      <CheckBox Content="In Pok&#xE9;mon GO verf&#xFC;gbar"
                 IsChecked="{Binding InGoVerfuegbar}" />
       <CheckBox Content="Shiny verf&#xFC;gbar (Grundform)"
                 IsChecked="{Binding ShinyVerfuegbar}"
@@ -46,7 +46,7 @@
                 Command="{Binding LoeschenCommand}" />
         <StackPanel IsVisible="{Binding LoeschRueckfrageSichtbar}"
                     Spacing="4">
-          <TextBlock Text="Dieses Pokemon samt seinen eigenen Formen wirklich l&#xF6;schen?"
+          <TextBlock Text="Dieses Pok&#xE9;mon samt seinen eigenen Formen wirklich l&#xF6;schen?"
                      Foreground="Red"
                      TextWrapping="Wrap" />
           <StackPanel Orientation="Horizontal" Spacing="8">

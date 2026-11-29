@@ -59,4 +59,24 @@ public class VerwaltungViewModelTests
 
     Assert.False(vm.HatTauschlistenTexte);
   }
+
+  [Fact]
+  public void Status_EnthaeltNutzdatenVersionUndEigeneDaten()
+  {
+    var ordner = Path.Combine(Path.GetTempPath(), $"pogo_verwaltung_{Guid.NewGuid():N}");
+    try
+    {
+      var bestand = TestNutzdaten.Laden(ordner, DateTime.UtcNow);
+
+      var vm = new VerwaltungViewModel(bestand, ordner, "");
+
+      Assert.Contains("Nutzdaten-Version: ", vm.Status);
+      Assert.Contains("Eigene Pok\u00e9mon: 0", vm.Status);
+      Assert.Contains("Shiny-Freischaltungen: 0", vm.Status);
+    }
+    finally
+    {
+      Directory.Delete(ordner, recursive: true);
+    }
+  }
 }

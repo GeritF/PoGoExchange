@@ -3,24 +3,35 @@
              xmlns:vm="using:PoGoExchange.ViewModels"
              x:Class="PoGoExchange.Views.HauptseiteView"
              x:DataType="vm:HauptseiteViewModel">
-  <ScrollViewer>
-    <StackPanel Margin="16" Spacing="12">
-      <TextBlock Text="{Binding Meldungshinweis}"
-                 IsVisible="{Binding HatMeldungen}"
-                 Foreground="DarkOrange"
-                 TextWrapping="Wrap" />
-      <Button Content="Tauschlisten"
-              Command="{Binding TauschlistenOeffnenCommand}"
-              HorizontalAlignment="Stretch" MinHeight="60" />
-      <Button Content="Import/Export"
-              Command="{Binding ImportExportOeffnenCommand}"
-              HorizontalAlignment="Stretch" MinHeight="60" />
-      <Button Content="Verwaltung"
-              Command="{Binding VerwaltungOeffnenCommand}"
-              HorizontalAlignment="Stretch" MinHeight="60" />
-      <Button Content="Beenden"
-              Command="{Binding BeendenCommand}"
-              HorizontalAlignment="Stretch" Margin="0,24,0,0" />
-    </StackPanel>
-  </ScrollViewer>
+  <!-- "Beenden" unten, abgesetzt von den uebrigen Buttons -->
+  <DockPanel>
+    <Button DockPanel.Dock="Bottom"
+            Content="Beenden"
+            Command="{Binding BeendenCommand}"
+            HorizontalAlignment="Stretch"
+            HorizontalContentAlignment="Center"
+            VerticalContentAlignment="Center"
+            MinHeight="60"
+            Margin="16,24,16,16" />
+    <ScrollViewer>
+      <StackPanel Margin="16" Spacing="12">
+        <TextBlock Text="{Binding Meldungshinweis}"
+                   IsVisible="{Binding HatMeldungen}"
+                   Foreground="DarkOrange"
+                   TextWrapping="Wrap" />
+        <Button Content="Tauschlisten"
+                Command="{Binding TauschlistenOeffnenCommand}"
+                HorizontalAlignment="Stretch" MinHeight="60"
+                HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+        <Button Content="Import/Export"
+                Command="{Binding ImportExportOeffnenCommand}"
+                HorizontalAlignment="Stretch" MinHeight="60"
+                HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+        <Button Content="Verwaltung"
+                Command="{Binding VerwaltungOeffnenCommand}"
+                HorizontalAlignment="Stretch" MinHeight="60"
+                HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
 </UserControl>

@@ -22,7 +22,7 @@ public static class Konsistenz
   {
     if (katalog.PokemonZuGuid(eintrag.PokemonGuid) == null)
     {
-      return $"Pokemon {eintrag.PokemonGuid} nicht gefunden";
+      return $"Pok\u00e9mon {eintrag.PokemonGuid} nicht gefunden";
     }
 
     if (eintrag.FormBeliebig)
@@ -38,7 +38,7 @@ public static class Konsistenz
 
     if (form.PokemonGuid != eintrag.PokemonGuid)
     {
-      return $"Form {eintrag.FormGuid} geh\u00f6rt nicht zu Pokemon {eintrag.PokemonGuid}";
+      return $"Form {eintrag.FormGuid} geh\u00f6rt nicht zu Pok\u00e9mon {eintrag.PokemonGuid}";
     }
 
     return null;

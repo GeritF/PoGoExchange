@@ -7,8 +7,8 @@
   <ScrollViewer>
     <StackPanel Margin="16" Spacing="8">
       <TextBlock TextWrapping="Wrap">
-        F&#xFC;r alle Pokemon einer Region (oder aller Regionen) eine Suchzeile
-        mit denselben Anforderungen anlegen.
+        F&#xFC;r alle Pok&#xE9;mon einer Region (oder aller Regionen) eine Suchzeile
+        mit denselben Merkmalen anlegen.
         Zeilen, die es schon gibt, werden &#xFC;bersprungen.
       </TextBlock>
 
@@ -20,7 +20,7 @@
                   MinWidth="150" />
       </StackPanel>
 
-      <TextBlock Text="Anforderungen" FontWeight="Bold" Margin="0,12,0,0" />
+      <TextBlock Text="Merkmale" FontWeight="Bold" Margin="0,12,0,0" />
       <views:AnforderungenView DataContext="{Binding Anforderungen}" />
 
       <TextBlock Text="Vorschau" FontWeight="Bold" Margin="0,12,0,0" />

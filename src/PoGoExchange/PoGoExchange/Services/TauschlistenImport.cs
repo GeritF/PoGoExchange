@@ -16,6 +16,14 @@ public sealed class ImportEintrag : ListenEintrag
   public int DexNr { get; set; }
   public int ZeilenNummer { get; set; }
   public string Zeile { get; set; } = "";
+
+  // Kopie mit anderer Form (Formgruppen ergeben mehrere Eintraege je Zeile)
+  internal ImportEintrag MitForm(Guid formGuid)
+  {
+    var kopie = (ImportEintrag)MemberwiseClone();
+    kopie.FormGuid = formGuid;
+    return kopie;
+  }
 }
 
 // Eine Zeile, die nicht zugeordnet werden konnte
@@ -73,6 +81,16 @@ public static class TauschlistenImport
   {
     return EinsZuEinsKennzeichen.IsMatch(text);
   }
+
+  // Runde Klammer mit Inhalt im ersten Teil (Kandidat fuer eine Formgruppe)
+  private static readonly Regex GruppenKlammer = new(
+    @"\(([^()]*)\)",
+    RegexOptions.CultureInvariant);
+
+  // Teil, der mit "alle" beginnt ("alle", "alle ausser Rot")
+  private static readonly Regex GruppenAnfang = new(
+    @"^\s*alle\b",
+    RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
 
   // Trennt eine Ueberschrift in Woerter (Satzzeichen und Sternchen entfallen)
   private static readonly Regex WortTrenner = new(
@@ -145,7 +163,7 @@ public static class TauschlistenImport
         Zeile = zeile
       };
 
-      var grund = Auswerten(katalog, eintrag, rest, out var hinweis);
+      var grund = Auswerten(katalog, eintrag, rest, out var hinweis, out var weitere);
       if (grund != null)
       {
         fehler.Add(new ImportFehler(nummer, zeile, grund));
@@ -158,6 +176,7 @@ public static class TauschlistenImport
       }
 
       eintraege.Add(eintrag);
+      eintraege.AddRange(weitere);
     }
 
     return new ImportErgebnis { Eintraege = eintraege, Fehler = fehler, Hinweise = hinweise };
@@ -225,9 +244,11 @@ public static class TauschlistenImport
     Katalog katalog,
     ImportEintrag eintrag,
     string rest,
-    out string? hinweis)
+    out string? hinweis,
+    out List<ImportEintrag> weitere)
   {
     hinweis = null;
+    weitere = [];
     rest = ZaehlerMuster.Replace(rest, "");
     // Zaehlbedingungen wie "[Glueck]" entfallen; eine eckige Klammer, die ein
     // Merkmalswort ist (z.B. "[m]"), bleibt stehen; enthaelt sie "1:1"
@@ -252,6 +273,9 @@ public static class TauschlistenImport
           .Where((t, index) => index == 0 || t != "")
       ];
     }
+
+    // Formgruppe ("Purmel (Frost, Polar)" oder Teil "alle ausser Rot")
+    var gruppe = GruppeHerausnehmen(katalog, teile);
 
     // Erster Teil: Name, optional gefolgt von der Form; Merkmalswoerter
     // duerfen darin an beliebiger Stelle stehen ("Weibliches Quabbel")
@@ -308,6 +332,25 @@ public static class TauschlistenImport
     }
 
     eintrag.PokemonGuid = pokemon.Guid;
+
+    if (gruppe != null)
+    {
+      if (formBeliebig || formText != "" || region != "")
+      {
+        return "Formgruppe zusammen mit Form, Region oder Form (beliebig) angegeben";
+      }
+
+      var (formen, gruppenFehler) =
+        FormGruppen.Aufloesen(katalog, pokemon.Guid, eintrag.Shiny, gruppe);
+      if (gruppenFehler != null)
+      {
+        return gruppenFehler;
+      }
+
+      eintrag.FormGuid = formen[0].Guid;
+      weitere = [.. formen.Skip(1).Select(f => eintrag.MitForm(f.Guid))];
+      return null;
+    }
 
     if (formBeliebig)
     {
@@ -366,6 +409,41 @@ public static class TauschlistenImport
     return gefunden == null
       ? (null, "")
       : (gefunden, string.Join(" ", woerter.Skip(anzahl)));
+  }
+
+  // Nimmt eine Formgruppe aus den Teilen und liefert ihren Text (ohne
+  // Klammern), sonst null: im ersten Teil eine runde Klammer, die kein
+  // Merkmalswort ist ("Purmel (Frost, Polar)", nicht "Quabbel (w)"), oder ein
+  // eigener Teil, der mit "alle" beginnt oder "," bzw. "/" enthaelt (nicht in
+  // Anfuehrungszeichen, also nicht Kostuem oder Hintergrund)
+  private static string? GruppeHerausnehmen(Katalog katalog, List<string> teile)
+  {
+    foreach (Match klammer in GruppenKlammer.Matches(teile[0]))
+    {
+      var inhalt = klammer.Groups[1].Value.Trim();
+      if (inhalt == "" || katalog.Schreibweisen.Merkmal(klammer.Value) != null)
+      {
+        continue;
+      }
+
+      teile[0] = TextBereinigung.Bereinigen(teile[0].Remove(klammer.Index, klammer.Length));
+      return inhalt;
+    }
+
+    for (var i = 1; i < teile.Count; i++)
+    {
+      var teil = teile[i];
+      if (
+        !teil.Contains('"') &&
+        (GruppenAnfang.IsMatch(teil) || teil.Contains('/') || teil.Contains(','))
+      )
+      {
+        teile.RemoveAt(i);
+        return teil;
+      }
+    }
+
+    return null;
   }
 
   // Bereitet den ersten Teil auf: Pokemon mit Geschlecht in der Art (Nidoran)
