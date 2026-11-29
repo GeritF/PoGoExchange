@@ -20,4 +20,8 @@ public static class AppActions
 
   // Datei ueber die Dateiauswahl oeffnen; liefert null, wenn der Anwender abbricht
   public static Func<Task<byte[]?>>? DateiOeffnen { get; set; }
+
+  // Text ueber das Teilen-Menue des Systems weitergeben (Text, Titel); wird nur
+  // vom Android-Projekt gesetzt (MainActivity), sonst null
+  public static Func<string, string, Task>? Teilen { get; set; }
 }

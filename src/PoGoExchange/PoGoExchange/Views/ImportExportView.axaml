@@ -12,6 +12,10 @@
             <Button Content="Kopieren"
                     Command="{Binding KopierenCommand}"
                     IsEnabled="{Binding !ListeLeer}" />
+            <Button Content="Teilen"
+                    Command="{Binding TeilenCommand}"
+                    IsEnabled="{Binding !ListeLeer}"
+                    IsVisible="{Binding KannTeilen}" />
             <TextBlock Text="{Binding ExportRueckmeldung}"
                        IsVisible="{Binding HatExportRueckmeldung}"
                        Foreground="Green"

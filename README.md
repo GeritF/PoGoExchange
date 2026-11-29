@@ -596,8 +596,11 @@ Antippen einer Zeile in "Habe ich" oeffnet "Exemplar bearbeiten":
 
 Unter "Import/Export", Registerkarte "Meine Tauschliste", erzeugt das
 Programm beim Oeffnen eine Tauschliste als Text. Der Button "Kopieren" legt
-sie in die Zwischenablage, z.B. zum Einfuegen in einen Messenger. Ist die
-Liste leer, ist der Button gesperrt und ein Hinweis erklaert den Grund.
+sie in die Zwischenablage, z.B. zum Einfuegen in einen Messenger. Auf Android
+gibt es daneben **"Teilen"**: Er oeffnet das Teilen-Menue des Systems (z.B.
+WhatsApp, E-Mail) mit demselben Text; der Titel "Meine Tauschliste" erscheint
+in der Vorschau und wird von E-Mail-Apps als Betreff uebernommen. Ist die
+Liste leer, sind beide Buttons gesperrt und ein Hinweis erklaert den Grund.
 
 Gesuchte Pokemon ("1:1" und "fehlt") sind nach Region gegliedert. Was man
 abgeben kann, steht gesammelt am Ende unter einer Trennlinie, ohne
@@ -1935,6 +1938,10 @@ zugeordnet werden koennen.
   Tastatur und lassen sich bis zum Ende scrollen; Status- und
   Navigationsleiste bleiben frei. Erprobt auf Samsung Galaxy S24 (Android 17,
   One UI 9.0).
+- Android, Teilen: Die Tauschliste laesst sich ueber das Teilen-Menue des
+  Systems weitergeben (Intent `ACTION_SEND` mit `text/plain`). Auf dem
+  Desktop gibt es den Button nicht; dort bleibt "Kopieren". Erprobt auf dem
+  Testgeraet mit WhatsApp und E-Mail.
 
 ---
 
@@ -2057,8 +2064,11 @@ zugeordnet werden koennen.
   Reflexion, sicher fuer optimierte Android-Builds). Den `ViewLocator` aus
   der Projektvorlage gibt es nicht mehr: Er suchte die View zur Laufzeit ueber
   den Klassennamen und haette einen fehlenden Eintrag verdeckt.
-- Plattformfunktionen (Beenden, Zwischenablage) stellt die Oberflaeche ueber
-  `AppActions` bereit, damit die ViewModels keine Oberflaechentypen brauchen.
+- Plattformfunktionen (Beenden, Zwischenablage, Dateiauswahl, Teilen) stellt
+  die Oberflaeche ueber `AppActions` bereit, damit die ViewModels keine
+  Oberflaechentypen brauchen. `AppActions.Teilen` setzt nur das
+  Android-Projekt (`MainActivity.TextTeilen`); ist es null, blendet
+  `ImportExportViewModel.KannTeilen` den Button aus.
 - Die Bildschirmtastatur behandelt `MainView.axaml.cs` zentral fuer alle
   Seiten: Bei `InputPane.StateChanged` bekommt der aeussere `DockPanel`
   (`Inhalt`) unten eine `Margin` in Hoehe des verdeckten Teils (gerechnet

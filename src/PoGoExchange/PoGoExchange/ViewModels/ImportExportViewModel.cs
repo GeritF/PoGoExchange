@@ -96,6 +96,32 @@ public sealed partial class ImportExportViewModel : SeiteViewModel
     }
   }
 
+  // Titel beim Teilen (z.B. Betreff einer E-Mail)
+  internal const string TeilenTitel = "Meine Tauschliste";
+
+  // "Teilen" gibt es nur, wenn die Plattform es anbietet (Android)
+  public bool KannTeilen => AppActions.Teilen != null;
+
+  [RelayCommand]
+  private async Task Teilen()
+  {
+    var teilen = AppActions.Teilen;
+    if (teilen == null || ListeLeer)
+    {
+      return;
+    }
+
+    try
+    {
+      ExportRueckmeldung = "";
+      await teilen(EigeneListe, TeilenTitel);
+    }
+    catch (Exception ex)
+    {
+      ExportRueckmeldung = "Teilen fehlgeschlagen: " + ex.Message;
+    }
+  }
+
   // --- Fremde Liste abgleichen ---
 
   [ObservableProperty] private string _fremderText = "";

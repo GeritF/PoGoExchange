@@ -143,4 +143,49 @@ public class ImportExportViewModelTests : IDisposable
     Assert.StartsWith("Trainer: Gerit\n\n", vm.EigeneListe);
     Assert.EndsWith("\n\nDanke!\n", vm.EigeneListe);
   }
+
+  [Fact]
+  public void OhneTeilen_KeinButton()
+  {
+    var vorher = AppActions.Teilen;
+    AppActions.Teilen = null;
+    try
+    {
+      var vm = new ImportExportViewModel(new Navigation(), MitGlumandaSuche());
+
+      Assert.False(vm.KannTeilen);
+    }
+    finally
+    {
+      AppActions.Teilen = vorher;
+    }
+  }
+
+  [Fact]
+  public async Task Teilen_UebergibtEigeneListeUndTitel()
+  {
+    var vorher = AppActions.Teilen;
+    (string Text, string Titel)? geteilt = null;
+    AppActions.Teilen = (text, titel) =>
+    {
+      geteilt = (text, titel);
+      return Task.CompletedTask;
+    };
+
+    try
+    {
+      var vm = new ImportExportViewModel(new Navigation(), MitGlumandaSuche());
+
+      await vm.TeilenCommand.ExecuteAsync(null);
+
+      Assert.True(vm.KannTeilen);
+      Assert.NotNull(geteilt);
+      Assert.Equal(vm.EigeneListe, geteilt.Value.Text);
+      Assert.Equal("Meine Tauschliste", geteilt.Value.Titel);
+    }
+    finally
+    {
+      AppActions.Teilen = vorher;
+    }
+  }
 }

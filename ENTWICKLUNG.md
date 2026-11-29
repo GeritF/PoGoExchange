@@ -6,7 +6,7 @@ Entwicklung in einem neuen Chat fortsetzt. Was das Programm tut und warum,
 steht in der `README.md`; diese Datei wiederholt das nicht, sondern verweist
 darauf.
 
-Stand: 2026-11-29, 529 Tests gruen.
+Stand: 2026-11-29, 531 Tests gruen.
 
 ## Inhalt
 
@@ -271,6 +271,16 @@ Stand: 2026-11-29, 529 Tests gruen.
   speichern"), mit den offenen Zeilen des Pokemon im Text. Geprueft wird
   gegen alle Zeilen (Gerit: "5x Shiny" noch offen genuegt, keine Rueckfrage).
   Nur ueber `FuerErhalten`, nicht bei "Neues Exemplar".
+
+### Teilen auf Android (eingebaut)
+
+- Import/Export > "Meine Tauschliste": Button "Teilen" (ohne Punkte) neben
+  "Kopieren", nur auf Android. Avalonia hat keine eigene Teilen-Funktion
+  (nur `ILauncher` zum Oeffnen von URIs und Dateien); deshalb Android-Intent
+  `ACTION_SEND` mit `text/plain` ueber `Intent.CreateChooser` in
+  `MainActivity`, angebunden ueber `AppActions.Teilen`. Titel und Betreff
+  "Meine Tauschliste". Nur fuer die Tauschliste (Gerit), nicht fuer die
+  Systeminformationen. Auf dem S24 mit WhatsApp und E-Mail geprueft.
 
 ### Bildschirmtastatur (eingebaut)
 
@@ -740,8 +750,6 @@ sollen nicht erneut vorgeschlagen werden, ausser Gerit fragt danach.
   zentriert, "Beenden" unten, Merkmals-Haken im 2x2-Raster, Bildschirmtastatur.
   **Noch offen:** das eigentliche Aussehen (bisher Standard-Fluent-Thema ohne
   eigene Farben und Stile), am besten zentral als Stile statt je Seite.
-- **"Teilen"** der eigenen Tauschliste auf Android (Teilen-Menue, z.B.
-  WhatsApp).
 
 ### Sehr viel spaeter
 
