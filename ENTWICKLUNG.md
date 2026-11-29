@@ -728,11 +728,18 @@ sollen nicht erneut vorgeschlagen werden, ausser Gerit fragt danach.
 
 ### Spaeter
 
-- **Design ueberarbeiten** (bisher sehr schlicht). Groesseres Vorhaben,
-  vermutlich mit einem eigenen Testprojekt, in dem sich verschiedene Stile
-  schnell ausprobieren und wechseln lassen. Wichtig: Die Stile sollen
-  ressourcenschonend bleiben, kein Komponentenpaket, das das Projekt stark
-  vergroessert (z.B. auf 100 MB).
+- **Design ueberarbeiten** (Farben, Schriften, Abstaende, einheitlicher
+  Stil). Groesseres Vorhaben, vermutlich mit einem eigenen Testprojekt, in
+  dem sich verschiedene Stile schnell ausprobieren und wechseln lassen.
+  Wichtig: Die Stile sollen ressourcenschonend bleiben, kein
+  Komponentenpaket, das das Projekt stark vergroessert (z.B. auf 100 MB).
+  **Bereits erledigt** (Aufbau und Bedienung, siehe "Seitenrahmen und Design
+  (eingebaut)"): gemeinsamer Seitenrahmen (Ueberschrift oben fett und
+  zentriert, "Zurueck" unten), fester Speichern-Bereich auf den
+  Auswahlseiten, gruppierte Verwaltung, Buttons ueber die volle Breite und
+  zentriert, "Beenden" unten, Merkmals-Haken im 2x2-Raster, Bildschirmtastatur.
+  **Noch offen:** das eigentliche Aussehen (bisher Standard-Fluent-Thema ohne
+  eigene Farben und Stile), am besten zentral als Stile statt je Seite.
 - **"Teilen"** der eigenen Tauschliste auf Android (Teilen-Menue, z.B.
   WhatsApp).
 
