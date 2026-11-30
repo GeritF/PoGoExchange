@@ -6,7 +6,7 @@ Entwicklung in einem neuen Chat fortsetzt. Was das Programm tut und warum,
 steht in der `README.md`; diese Datei wiederholt das nicht, sondern verweist
 darauf.
 
-Stand: 2026-11-29, 531 Tests gruen.
+Stand: 2026-11-29, 546 Tests gruen.
 
 ## Inhalt
 
@@ -263,6 +263,19 @@ Stand: 2026-11-29, 531 Tests gruen.
   vollen Text, Kurzname oder eindeutigen Anfang. Je Form ein Eintrag.
 - Formgruppen in der Liste "Suche ich" der App: derzeit nicht gewuenscht,
   aber nicht ausgeschlossen.
+
+### Regionen in fremden Listen (eingebaut)
+
+- Anlass: Hinweis aus dem Hauptchat, dass Listen Regionen oft in Klammern
+  schreiben ("Raichu (Alola)", Gerits Excel). Das scheiterte schon vor den
+  Formgruppen ("(Alola)" blieb Formtext).
+- Erkannt: Region in Klammern, als Teil, direkt hinter dem Namen, jeweils
+  auch mit "-Form"; Klammern mit genau einem Regionsnamen sind keine
+  Formgruppe.
+- Region der Dex-Nummer = normale Form ("Mauzi (Kanto)"). Jede andere
+  Region ohne passende Form ist ein Fehler (Gerit: "Laschoking (Kanto)" ist
+  #199 aus Johto und soll auffallen; "Kanto" ist kein "Default").
+- Nutzdaten-Test: Kein Formtext heisst wie eine Region.
 
 ### Rueckfrage beim Erhalten (eingebaut)
 

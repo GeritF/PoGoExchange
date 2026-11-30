@@ -1139,6 +1139,9 @@ Klammern):
   "1 zu 1" (`NamenUndFormtexte_EnthaltenKeineMerkmalswoerter`).
 - Kein Pokemon-Name enthaelt ein Leerzeichen
   (`Namen_EnthaltenKeineLeerzeichen`).
+- Kein Formtext heisst wie eine Region, auch nicht mit "Form" dahinter
+  (`Formtexte_SindKeineRegionsnamen`); sonst waere "Raichu (Alola)"
+  mehrdeutig.
 - Kein Vergleichsschluessel eines Namens fuehrt zu zwei Pokemon, kein
   Schluessel eines Formtexts zu zwei Formen desselben Pokemon in derselben
   Region (`Namen_VergleichsschluesselSindEindeutig`,
@@ -1611,8 +1614,8 @@ Ueberschrift. Formtexte enthalten deshalb kein "1:1".
 Eintraege vor der ersten Ueberschrift oder ganz ohne Ueberschrift gehoeren
 zu `fehlt`. Die Region in der Ueberschrift wird nicht ausgewertet:
 "Zapdos" unter "Galar:" ist das normale Zapdos; eine Regionalform muss in der
-Zeile selbst stehen. Gross- und Kleinschreibung spielt keine Rolle,
-Windows-Zeilenenden sind erlaubt.
+Zeile selbst stehen (siehe "Regionen in der Zeile"). Gross- und
+Kleinschreibung spielt keine Rolle, Windows-Zeilenenden sind erlaubt.
 
 **Ablauf pro Eintrag:**
 
@@ -1621,7 +1624,9 @@ Windows-Zeilenenden sind erlaubt.
    ignorieren. Ausnahmen: Ist der Inhalt der eckigen Klammer ein
    Merkmalswort (z.B. `[m]`), bleibt er stehen; enthaelt sie "1:1" (z.B.
    `[Glueck, 1:1]`), bleibt das Kennzeichen "1:1" stehen.
-3. Den Rest an ` - ` ausserhalb von Anfuehrungszeichen zerlegen.
+3. Den Rest an ` - ` ausserhalb von Anfuehrungszeichen zerlegen. Eine runde
+   Klammer im ersten Teil mit genau einem Regionsnamen ("Raichu (Alola)",
+   auch "(Alola-Form)") wird ein eigener Teil, wie "Raichu - Alola".
 3a. Eine **Formgruppe** herausnehmen (siehe unten): eine runde Klammer im
    ersten Teil, die kein Merkmalswort ist ("Purmel (Frost, Polar)", nicht
    "Quabbel (w)"), oder ein eigener Teil, der mit "alle" beginnt oder "/"
@@ -1635,17 +1640,33 @@ Windows-Zeilenenden sind erlaubt.
      Shiny, Geschlecht, Dynamax ("Weibliches Quabbel", "Shiny Glumanda",
      "Quabbel (w)"). Ein einzelnes `w` oder `m` ohne Klammern zaehlt nur bei
      Nidoran, damit "Icognito W" und "Groesse M" Formen bleiben.
-   - Den Namen suchen (siehe unten). Was danach uebrig bleibt, ist die Form.
+   - Den Namen suchen (siehe unten). Was danach uebrig bleibt, ist die Form;
+     ist es genau ein Regionsname ("Raichu Alola"), gilt es als Region.
 5. Die uebrigen Teile als Merkmale erkennen: `Form (beliebig)`, Geschlecht,
-   Shiny, Regionsname, Dynamax/Gigadynamax, Kostuem, Hintergrund; dazu die
-   Merkmalswoerter aus `schreibweisen.csv` ("- Schillernd").
+   Shiny, Regionsname (auch mit "-Form"), Dynamax/Gigadynamax, Kostuem,
+   Hintergrund; dazu die Merkmalswoerter aus `schreibweisen.csv`
+   ("- Schillernd").
 6. Bei `Form (beliebig)` bleibt die Form leer. Steht zusaetzlich eine Form
    oder Region dabei, ist das ein Fehler.
 7. Sonst die Form ueber Pokemon, Form und Region suchen; der Form-Text darf
-   abweichend geschrieben sein ("Groesse M").
+   abweichend geschrieben sein ("Groesse M"). Zur Region siehe "Regionen in
+   der Zeile".
 8. Bei einer Formgruppe entsteht je Form ein Eintrag mit denselben
    Merkmalen. Formgruppe zusammen mit Form, Region oder "Form (beliebig)" ist
-   ein Fehler.
+   ein Fehler; die Region der Dex-Nummer ("Purmel (Kalos) (alle)") wird dabei
+   ignoriert.
+
+**Regionen in der Zeile:** Eine Region kann als eigener Teil ("Raichu -
+Alola"), in Klammern ("Raichu (Alola)") oder direkt hinter dem Namen ("Raichu
+Alola") stehen, jeweils auch mit "-Form" bzw. " Form" dahinter
+("Alola-Form"). Gesucht wird die Form mit dieser Region, z.B. "Tauros
+(Paldea) Gefechtsvariante". Die **Region der Dex-Nummer** steht fuer die
+normale Form: "Mauzi (Kanto)" ergibt das normale Mauzi, weil dessen Form in
+den Daten keine Region hat. **Jede andere Region ohne passende Form ist ein
+Fehler**, z.B. "Vulpix - Galar" (es gibt kein Galar-Vulpix) oder "Laschoking
+(Kanto)" (Laschoking ist #199 aus Johto). Solche Angaben sollen auffallen,
+statt still umgedeutet zu werden. "Tauros (Paldea)" ohne Formtext ist ein
+Fehler, weil es mehrere Paldea-Formen gibt.
 
 **Formgruppen** (wie sie der Export schreibt, siehe "Tauschliste erstellen"):
 "alle", "alle ausser ...", "alle ohne ...", "alle bis auf ..." oder eine

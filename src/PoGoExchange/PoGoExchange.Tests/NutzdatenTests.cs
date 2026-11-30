@@ -359,4 +359,26 @@ public class NutzdatenTests
     Assert.True(formen.Count > 0, "Keine Formen gelesen");
     Assert.Empty(treffer);
   }
+
+  // Ein Formtext darf nicht wie eine Region heissen (auch nicht mit "Form"
+  // dahinter), sonst waere "Raichu (Alola)" beim Einlesen mehrdeutig
+  [Fact]
+  public void Formtexte_SindKeineRegionsnamen()
+  {
+    var formen = EingebetteteNutzdaten.Lesen<PokemonForm, PokemonFormMap>("formen.csv");
+    var regionen = EingebetteteNutzdaten.Lesen<RegionBereich, RegionBereichMap>("regionen.csv")
+      .Select(r => r.Region)
+      .ToList();
+    var formZusatz = new System.Text.RegularExpressions.Regex(
+      @"[\s-]*form$",
+      System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+    var treffer = formen
+      .Where(f => regionen.Any(r => string.Equals(
+        r, formZusatz.Replace(f.Form.Trim(), ""), StringComparison.OrdinalIgnoreCase)))
+      .Select(f => f.Form)
+      .ToList();
+    Assert.True(regionen.Count > 0, "Keine Regionen gelesen");
+    Assert.Empty(treffer);
+  }
 }

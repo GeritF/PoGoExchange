@@ -87,6 +87,11 @@ public static class TauschlistenImport
     @"\(([^()]*)\)",
     RegexOptions.CultureInvariant);
 
+  // Angehaengtes "Form" hinter einem Regionsnamen ("Alola-Form", "Galar Form")
+  private static readonly Regex FormZusatz = new(
+    @"[\s-]*form$",
+    RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+
   // Teil, der mit "alle" beginnt ("alle", "alle ausser Rot")
   private static readonly Regex GruppenAnfang = new(
     @"^\s*alle\b",
@@ -321,6 +326,14 @@ public static class TauschlistenImport
       }
     }
 
+    // Ist der Formtext ein Regionsname ("Raichu Alola"), gilt er als Region
+    var regionImText = formText == "" ? null : Regionsname(katalog, formText);
+    if (regionImText != null && (region == "" || region == regionImText))
+    {
+      region = regionImText;
+      formText = "";
+    }
+
     var artGeschlecht = katalog.Schreibweisen.ArtGeschlecht(pokemon);
     if (
       artGeschlecht != Geschlecht.Unbestimmt &&
@@ -335,6 +348,12 @@ public static class TauschlistenImport
 
     if (gruppe != null)
     {
+      // Die Region der Dex-Nummer meint die normalen Formen ("Purmel (Kalos)")
+      if (region == katalog.RegionZuDex(pokemon.DexNr))
+      {
+        region = "";
+      }
+
       if (formBeliebig || formText != "" || region != "")
       {
         return "Formgruppe zusammen mit Form, Region oder Form (beliebig) angegeben";
@@ -364,6 +383,19 @@ public static class TauschlistenImport
     }
 
     var form = katalog.FormZuSchreibweise(pokemon.Guid, formText, region);
+    if (
+      form == null &&
+      region == katalog.RegionZuDex(pokemon.DexNr) &&
+      !HatFormMitRegion(katalog, pokemon, region)
+    )
+    {
+      // Die Region der Dex-Nummer ("Mauzi (Kanto)") meint die normale Form.
+      // Jede andere Region ohne passende Form bleibt ein Fehler, auch "Kanto"
+      // bei einem Pokemon aus einer anderen Region ("Laschoking (Kanto)"),
+      // damit solche Angaben in fremden Listen auffallen.
+      form = katalog.FormZuSchreibweise(pokemon.Guid, formText, "");
+    }
+
     if (form == null)
     {
       return $"Form nicht gefunden: {pokemon.Name}, Form '{formText}', Region '{region}'";
@@ -418,6 +450,18 @@ public static class TauschlistenImport
   // Anfuehrungszeichen, also nicht Kostuem oder Hintergrund)
   private static string? GruppeHerausnehmen(Katalog katalog, List<string> teile)
   {
+    // Region in Klammern ("Raichu (Alola)", "(Galar-Form)") wird ein eigener
+    // Teil, wie "Raichu - Alola"; von hinten, damit die Positionen stimmen
+    foreach (var klammer in GruppenKlammer.Matches(teile[0]).Reverse())
+    {
+      var regionsname = Regionsname(katalog, klammer.Groups[1].Value);
+      if (regionsname != null)
+      {
+        teile[0] = TextBereinigung.Bereinigen(teile[0].Remove(klammer.Index, klammer.Length));
+        teile.Add(regionsname);
+      }
+    }
+
     foreach (Match klammer in GruppenKlammer.Matches(teile[0]))
     {
       var inhalt = klammer.Groups[1].Value.Trim();
@@ -444,6 +488,19 @@ public static class TauschlistenImport
     }
 
     return null;
+  }
+
+  private static bool HatFormMitRegion(Katalog katalog, Pokemon pokemon, string region)
+  {
+    return katalog.FormenZuPokemon(pokemon.Guid)
+      .Any(f => string.Equals(f.Region, region, StringComparison.OrdinalIgnoreCase));
+  }
+
+  // Regionsname zu "Alola", "Alola-Form", "Alola Form"; sonst null
+  private static string? Regionsname(Katalog katalog, string text)
+  {
+    var ohneForm = FormZusatz.Replace(text.Trim(), "");
+    return ohneForm == "" ? null : katalog.RegionsnameFinden(ohneForm);
   }
 
   // Bereitet den ersten Teil auf: Pokemon mit Geschlecht in der Art (Nidoran)
@@ -602,7 +659,7 @@ public static class TauschlistenImport
       return null;
     }
 
-    var regionsname = katalog.RegionsnameFinden(teil);
+    var regionsname = Regionsname(katalog, teil);
     if (regionsname != null)
     {
       region = regionsname;
