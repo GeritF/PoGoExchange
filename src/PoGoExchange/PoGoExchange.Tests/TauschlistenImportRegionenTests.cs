@@ -68,6 +68,10 @@ public class TauschlistenImportRegionenTests
   [InlineData("- Mauzi (Kanto)", "mauzi")]
   [InlineData("- #52 Mauzi - Kanto", "mauzi")]
   [InlineData("- Tauros (Paldea) Gefechtsvariante", "taurosGefecht")]
+  [InlineData("- Galar-Mauzi", "mauziGalar")]
+  [InlineData("- Alola Raichu - Shiny", "raichuAlola")]
+  [InlineData("- Kanto-Mauzi", "mauzi")]
+  [InlineData("- Paldea-Tauros Gefechtsvariante", "taurosGefecht")]
   public void Region_WirdErkannt_OhneHinweis(string zeile, string erwartet)
   {
     var import = Einlesen(zeile);
@@ -82,6 +86,7 @@ public class TauschlistenImportRegionenTests
   [Theory]
   [InlineData("- Raichu (Galar)")]
   [InlineData("- Laschoking (Kanto)")]
+  [InlineData("- Galar-Raichu")]
   public void FremdeRegionOhneForm_Fehler(string zeile)
   {
     var import = Einlesen(zeile);
@@ -98,5 +103,14 @@ public class TauschlistenImportRegionenTests
 
     Assert.Empty(import.Eintraege);
     Assert.Contains("Form nicht gefunden", Assert.Single(import.Fehler).Grund);
+  }
+
+  [Fact]
+  public void VorsilbeUndAndereRegion_Fehler()
+  {
+    var import = Einlesen("- Galar-Mauzi - Alola");
+
+    Assert.Empty(import.Eintraege);
+    Assert.Contains("Widerspr\u00fcchliche Regionen", Assert.Single(import.Fehler).Grund);
   }
 }

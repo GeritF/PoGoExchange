@@ -6,7 +6,7 @@ Entwicklung in einem neuen Chat fortsetzt. Was das Programm tut und warum,
 steht in der `README.md`; diese Datei wiederholt das nicht, sondern verweist
 darauf.
 
-Stand: 2026-11-29, 546 Tests gruen.
+Stand: 2026-11-29, 552 Tests gruen.
 
 ## Inhalt
 
@@ -271,7 +271,12 @@ Stand: 2026-11-29, 546 Tests gruen.
   Formgruppen ("(Alola)" blieb Formtext).
 - Erkannt: Region in Klammern, als Teil, direkt hinter dem Namen, jeweils
   auch mit "-Form"; Klammern mit genau einem Regionsnamen sind keine
-  Formgruppe.
+  Formgruppe. Ausserdem als Vorsilbe ("Galar-Smogmog", "Hisui Fukano",
+  "Kanto-Voltoball"; in Gerits Excel ueblich), nur wenn der ganze Text kein
+  Name ist. Vorsilbe und andere Region in derselben Zeile: Fehler.
+- Bewusst nicht erkannt (Gerit): Adjektive ("alolanisches", "galarisches")
+  und englische Formen ("Alolan"). Allgemein gilt: ausser "Shiny" keine
+  englischen Begriffe aufnehmen, ohne vorher zu fragen.
 - Region der Dex-Nummer = normale Form ("Mauzi (Kanto)"). Jede andere
   Region ohne passende Form ist ein Fehler (Gerit: "Laschoking (Kanto)" ist
   #199 aus Johto und soll auffallen; "Kanto" ist kein "Default").

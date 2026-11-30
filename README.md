@@ -1641,7 +1641,9 @@ Kleinschreibung spielt keine Rolle, Windows-Zeilenenden sind erlaubt.
      "Quabbel (w)"). Ein einzelnes `w` oder `m` ohne Klammern zaehlt nur bei
      Nidoran, damit "Icognito W" und "Groesse M" Formen bleiben.
    - Den Namen suchen (siehe unten). Was danach uebrig bleibt, ist die Form;
-     ist es genau ein Regionsname ("Raichu Alola"), gilt es als Region.
+     ist es genau ein Regionsname ("Raichu Alola"), gilt es als Region. Wird
+     kein Name erkannt und ist das erste Wort eine Region ("Galar-Smogmog"),
+     wird der Rest als Name gesucht und die Vorsilbe als Region genommen.
 5. Die uebrigen Teile als Merkmale erkennen: `Form (beliebig)`, Geschlecht,
    Shiny, Regionsname (auch mit "-Form"), Dynamax/Gigadynamax, Kostuem,
    Hintergrund; dazu die Merkmalswoerter aus `schreibweisen.csv`
@@ -1657,9 +1659,13 @@ Kleinschreibung spielt keine Rolle, Windows-Zeilenenden sind erlaubt.
    ignoriert.
 
 **Regionen in der Zeile:** Eine Region kann als eigener Teil ("Raichu -
-Alola"), in Klammern ("Raichu (Alola)") oder direkt hinter dem Namen ("Raichu
-Alola") stehen, jeweils auch mit "-Form" bzw. " Form" dahinter
-("Alola-Form"). Gesucht wird die Form mit dieser Region, z.B. "Tauros
+Alola"), in Klammern ("Raichu (Alola)"), direkt hinter dem Namen ("Raichu
+Alola") oder als Vorsilbe vor dem Namen ("Galar-Smogmog", "Hisui Fukano")
+stehen, hinter dem Namen jeweils auch mit "-Form" bzw. " Form" ("Alola-Form").
+Die Vorsilbe wird nur geprueft, wenn der ganze Text kein Name ist; nennt die
+Zeile zusaetzlich eine andere Region ("Galar-Mauzi - Alola"), ist das ein
+Fehler. Adjektive ("alolanisches") und englische Formen werden bewusst nicht
+erkannt. Gesucht wird die Form mit dieser Region, z.B. "Tauros
 (Paldea) Gefechtsvariante". Die **Region der Dex-Nummer** steht fuer die
 normale Form: "Mauzi (Kanto)" ergibt das normale Mauzi, weil dessen Form in
 den Daten keine Region hat. **Jede andere Region ohne passende Form ist ein

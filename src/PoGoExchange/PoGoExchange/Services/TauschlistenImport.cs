@@ -87,6 +87,12 @@ public static class TauschlistenImport
     @"\(([^()]*)\)",
     RegexOptions.CultureInvariant);
 
+  // Erstes Wort und Rest, getrennt durch Bindestrich oder Leerzeichen
+  // ("Galar-Smogmog", "Hisui Fukano"); das Wort wird auf eine Region geprueft
+  private static readonly Regex RegionsVorsilbe = new(
+    @"^\s*(\p{L}+)[\s-]+(.+)$",
+    RegexOptions.CultureInvariant);
+
   // Angehaengtes "Form" hinter einem Regionsnamen ("Alola-Form", "Galar Form")
   private static readonly Regex FormZusatz = new(
     @"[\s-]*form$",
@@ -291,6 +297,19 @@ public static class TauschlistenImport
     }
 
     var (pokemon, formText) = NameUndForm(katalog, kopf, eintrag.DexNr);
+
+    // Region als Vorsilbe ("Galar-Smogmog", "Hisui Fukano", "Kanto-Voltoball"),
+    // nur wenn der Name ohne sie nicht erkannt wird
+    string? regionVorsilbe = null;
+    if (pokemon == null)
+    {
+      var vorsilbe = RegionsVorsilbe.Match(kopf);
+      if (vorsilbe.Success && Regionsname(katalog, vorsilbe.Groups[1].Value) is { } vorRegion)
+      {
+        (pokemon, formText) = NameUndForm(katalog, vorsilbe.Groups[2].Value, eintrag.DexNr);
+        regionVorsilbe = pokemon == null ? null : vorRegion;
+      }
+    }
     if (pokemon == null)
     {
       if (eintrag.DexNr == 0)
@@ -324,6 +343,16 @@ public static class TauschlistenImport
       {
         return teilFehler;
       }
+    }
+
+    if (regionVorsilbe != null)
+    {
+      if (region != "" && region != regionVorsilbe)
+      {
+        return $"Widerspr\u00fcchliche Regionen: {regionVorsilbe} und {region}";
+      }
+
+      region = regionVorsilbe;
     }
 
     // Ist der Formtext ein Regionsname ("Raichu Alola"), gilt er als Region
