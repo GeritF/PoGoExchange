@@ -1,10 +1,12 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using PoGoExchange.Diagnose;
 using PoGoExchange.Models;
 using PoGoExchange.Services;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Linq;
 
 namespace PoGoExchange.ViewModels;
@@ -186,8 +188,10 @@ public sealed partial class SucheNeuViewModel : SeiteViewModel
     _aktualisiertGerade = true;
     try
     {
+      var beginn = Stopwatch.GetTimestamp();
       var ziele = SuchBearbeitung.Ziele(
         _bestand.Katalog, _bestand.Habe, Anforderungen.Vorlage(), Suchtext, RegionFilter.Region);
+      var berechnet = Stopwatch.GetTimestamp();
 
       Fuellen(Verfuegbar, ziele, ZielKategorie.Verfuegbar);
       Fuellen(HastDuSchon, ziele, ZielKategorie.HastDuSchon);
@@ -210,6 +214,11 @@ public sealed partial class SucheNeuViewModel : SeiteViewModel
       }
 
       AuswahlSetzen(Ziel);
+      DiagnoseProtokoll.Notiz(
+        $"Pokemon-Auswahl aufgebaut: Suche \"{Suchtext}\", " +
+        $"Region {RegionFilter.Region ?? "alle"}, {ziele.Count} Ziele, " +
+        $"Berechnen {Stopwatch.GetElapsedTime(beginn, berechnet).TotalMilliseconds:F0} ms, " +
+        $"Fuellen {Stopwatch.GetElapsedTime(berechnet).TotalMilliseconds:F0} ms");
     }
     finally
     {

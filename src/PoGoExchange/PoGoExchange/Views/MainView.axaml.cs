@@ -17,11 +17,18 @@ public partial class MainView : UserControl
   public MainView()
   {
     InitializeComponent();
+#if DEBUG
+    Diagnose.RuckelWaechter.Beobachten(this);
+#endif
   }
 
   protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
   {
     base.OnAttachedToVisualTree(e);
+#if DEBUG
+    Diagnose.RuckelWaechter.Seite =
+      () => (DataContext as MainViewModel)?.Navigation.AktuelleSeite?.Titel;
+#endif
     _topLevel = TopLevel.GetTopLevel(this);
     if (_topLevel == null)
     {

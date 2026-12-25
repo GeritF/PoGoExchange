@@ -108,7 +108,9 @@ Dokumentation und der Code bleiben bei ASCII ("Pokemon").
 In allen Listen gilt:
 
 - Oben steht ein Suchfeld. Eine Zahl (auch mit `#`, z.B. `#37`) filtert nach
-  Dex-Nummer, sonst wird im Namen gesucht.
+  Dex-Nummer, sonst wird im Namen gesucht. Die Liste folgt der Eingabe nach
+  einer kurzen Pause (0,2 Sekunden), damit schnelles Tippen und eine
+  gedrueckte Loeschtaste fluessig bleiben.
 - Darunter steht die Auswahl **Region** ("Alle Regionen" oder eine Region aus
   `regionen.csv`). Sie gilt zusaetzlich zum Suchfeld, jede Registerkarte hat
   ihre eigene. Ein Eintrag passt, wenn die Region zu seiner Dex-Nummer passt
@@ -893,6 +895,10 @@ Beim ersten Start legt das Programm dort leere Dateien mit Kopfzeile an
 (`habe_ich.csv`, `suche_ich.csv`, `habe_ich_ueber.csv`, `eigene_formen.csv`).
 Jede Aenderung wird sofort gespeichert.
 
+Auf dem Desktop (Linux, Windows) merkt sich das Programm ausserdem Position
+und Groesse des Fensters in `fenster.csv`. Wird die Datei geloescht, startet
+das Fenster wieder in der Standardgroesse.
+
 Unter Android erfolgt der Zugriff von aussen ueber Export und Import (siehe
 "Abgleich zwischen Geraeten").
 
@@ -1301,6 +1307,24 @@ als neue Schluessel hinzu, nicht als neue Dateien.
 Mehrzeilige Werte stehen in Anfuehrungszeichen, wie in CSV ueblich. Fehlt
 die Datei, wird sie beim Start leer mit Kopfzeile angelegt; fehlende
 Schluessel gelten als leer.
+
+### fenster.csv
+
+Letzte Lage des Fensters als Schluessel-Wert-Paare, nur auf dem Desktop.
+Geschrieben beim Schliessen des Fensters.
+
+| Schluessel | Inhalt                                                    |
+|------------|-----------------------------------------------------------|
+| X, Y       | Position in Bildschirmpixeln                              |
+| Breite     | Breite in Avalonia-Einheiten                              |
+| Hoehe      | Hoehe in Avalonia-Einheiten                               |
+| Maximiert  | `0` / `1`; bei `1` gelten die uebrigen Werte fuer die Lage im Normalzustand |
+
+Die Datei gehoert zum Geraet, nicht zu den Daten des Spielers: Sie ist weder
+in Sicherungen noch im Exportpaket enthalten, und das Speichern zaehlt nicht
+als `LetzteAenderung`. Fehlt sie oder ist sie unlesbar, gilt die Standardlage,
+ohne Meldung. Liegt die Position ausserhalb aller Bildschirme (z.B. zweiter
+Bildschirm abgesteckt), wird nur die Groesse uebernommen.
 
 ## Exportpaket (ZIP)
 
@@ -1949,7 +1973,8 @@ zugeordnet werden koennen.
 
 ## Plattformen
 
-- Desktop (Linux, Windows): Das Programm wird regulaer beendet.
+- Desktop (Linux, Windows): Das Programm wird regulaer beendet. Position und
+  Groesse des Fensters bleiben erhalten (`fenster.csv`).
 - Android: "Beenden" schliesst die App und entfernt sie aus der Liste der
   zuletzt genutzten Apps. Den Prozess selbst darf Android noch eine Weile im
   Speicher halten. Da Android eine App jederzeit beenden kann, werden alle
@@ -1964,7 +1989,7 @@ zugeordnet werden koennen.
   Bereich um den verdeckten Teil kleiner. Alle Seiten bleiben oberhalb der
   Tastatur und lassen sich bis zum Ende scrollen; Status- und
   Navigationsleiste bleiben frei. Erprobt auf Samsung Galaxy S24 (Android 17,
-  One UI 9.0).
+  One UI 9.0) und Galaxy S10 (Android 12).
 - Android, Teilen: Die Tauschliste laesst sich ueber das Teilen-Menue des
   Systems weitergeben (Intent `ACTION_SEND` mit `text/plain`). Auf dem
   Desktop gibt es den Button nicht; dort bleibt "Kopieren". Erprobt auf dem
@@ -2095,7 +2120,20 @@ zugeordnet werden koennen.
   die Oberflaeche ueber `AppActions` bereit, damit die ViewModels keine
   Oberflaechentypen brauchen. `AppActions.Teilen` setzt nur das
   Android-Projekt (`MainActivity.TextTeilen`); ist es null, blendet
-  `ImportExportViewModel.KannTeilen` den Button aus.
+  `ImportExportViewModel.KannTeilen` den Button aus. Dateien teilt
+  `AppActions.TextdateiTeilen` (`MainActivity.TextdateiTeilen`): Die Datei
+  wird in den Cache-Ordner `teilen` kopiert und von dort ueber `DateiProvider`
+  (ein Android-`FileProvider`) nur lesend freigegeben; der Datenordner bleibt
+  fuer andere Apps unerreichbar.
+- Nur im Debug-Build misst `Diagnose/RuckelWaechter.cs`, wann die Oberflaeche
+  mindestens 100 ms nicht reagiert, und schreibt das mit Klicks, Eingaben und
+  Startzeiten nach `ruckler.log` im Datenordner (bei jedem Start neu). Das
+  Protokoll enthaelt Eingaben im Klartext. Auf Android laesst es sich im
+  Debug-Build unter Verwaltung > "Diagnoseprotokoll teilen (nur Debug)" als
+  Datei weitergeben. Einzelheiten und Messwerte stehen in `ENTWICKLUNG.md`.
+- Die Suchfelder geben ihren Text mit `Delay=200` an das ViewModel weiter.
+  Neue Seiten mit Suchfeld sollten das ebenso machen, sonst wird die Liste
+  bei jedem Zeichen neu aufgebaut.
 - Die Bildschirmtastatur behandelt `MainView.axaml.cs` zentral fuer alle
   Seiten: Bei `InputPane.StateChanged` bekommt der aeussere `DockPanel`
   (`Inhalt`) unten eine `Margin` in Hoehe des verdeckten Teils (gerechnet

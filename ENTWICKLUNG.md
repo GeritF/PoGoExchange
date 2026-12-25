@@ -6,7 +6,7 @@ Entwicklung in einem neuen Chat fortsetzt. Was das Programm tut und warum,
 steht in der `README.md`; diese Datei wiederholt das nicht, sondern verweist
 darauf.
 
-Stand: 2026-11-29, 552 Tests gruen.
+Stand: 2026-12-25, 562 Tests gruen (Debug).
 
 ## Inhalt
 
@@ -60,7 +60,7 @@ Stand: 2026-11-29, 552 Tests gruen.
 | 3     | Oberflaeche                              | fertig (siehe Bauschritte)     |
 | 4     | Daten und Plattformen                    | weitgehend (Nutzdaten, Export) |
 | 5     | Abgleich zwischen Geraeten (WLAN)        | zurueckgestellt                |
-| 6     | Windows-Build, Verteilung                | zurueckgestellt                |
+| 6     | Windows-Build, Verteilung                | Build geht, Verteilung offen   |
 
 ### Bauschritte der Oberflaeche (Phase 3)
 
@@ -299,6 +299,52 @@ Stand: 2026-11-29, 552 Tests gruen.
   `MainActivity`, angebunden ueber `AppActions.Teilen`. Titel und Betreff
   "Meine Tauschliste". Nur fuer die Tauschliste (Gerit), nicht fuer die
   Systeminformationen. Auf dem S24 mit WhatsApp und E-Mail geprueft.
+- Als Datei: `AppActions.TextdateiTeilen` ueber `DateiProvider`, bisher nur
+  fuer das Diagnoseprotokoll im Debug-Build (fuer eine Nachricht zu lang).
+  Auf dem S24 geprueft.
+
+### Performance (Analyse abgeschlossen 2026-12-25)
+
+- **Regel (Gerit): Performance vor Schoen.** Sie gilt fuer den ganzen Umbau
+  der Oberflaeche; der Waechter bleibt so lange im Debug-Build.
+- **Waechter** (`Diagnose/RuckelWaechter.cs`, `DiagnoseProtokoll.cs`): Ein
+  Thread stellt laufend einen leeren Auftrag mit niedriger Prioritaet in die
+  Warteschlange der Oberflaeche und misst die Wartezeit. Ab 100 ms steht eine
+  Zeile in `ruckler.log`, dazu Klicks, Eingaben, Seitenwechsel, Dauer der
+  Listenaufbauten und der Startabschnitte. Kleineres Ruckeln (z.B. beim
+  Scrollen) sieht er nicht; dort zaehlt der Eindruck. Im Release fehlt er.
+- **Umgesetzt:** `Delay=200` an allen Suchfeldern (gedrueckte Loeschtaste
+  loest nur noch einen Neuaufbau aus) und ein Register nach Pokemon in
+  `SuchZeilen` (Laptop: Berechnen von "Suche ich" 66 auf 15 ms bei 1115
+  Zeilen "Habe ich" und 2310 Zeilen "Suche ich").
+- **Messwerte** (Debug, Gerits echte Listen: 978 Zeilen "Habe ich", 1117
+  Zeilen "Suche ich"; Blockade der Oberflaeche):
+
+  | Aktion                          | Galaxy S24    | Galaxy S10           |
+  |---------------------------------|---------------|----------------------|
+  | App-Start gesamt                | ca. 1,8 s     | ca. 2,7 s (leere Listen) |
+  | Tauschlisten, erstes Oeffnen    | 286 ms        | 468 ms               |
+  | Tauschlisten, danach            | ca. 150 ms    | 240-275 ms           |
+  | "+ Neu" in "Suche ich"          | 214 ms        | 383-506 ms           |
+  | Tippen in "Suche ich"           | unter 100 ms  | meist 100-180 ms     |
+  | Shiny anhaken ("+ Neu")         | unter 100 ms  | 123-150 ms           |
+
+  Gefuehlt laeuft die App auf beiden Geraeten fluessig, auch beim Scrollen.
+- **Massstab fuer den Umbau:** das S10. Vorschlag (noch nicht von Gerit
+  bestaetigt): Tauschlisten dort nach dem ersten Oeffnen unter 300 ms; nach
+  jedem groesseren Umbauschritt messen.
+- **Messen:** Debug-App per USB installieren, Ablauf durchspielen, dann
+  `adb shell "run-as com.GeritF.PoGoExchange cat files/PoGoExchange/ruckler.log"`.
+  "Beenden" beendet den Prozess auf Android nicht sicher; fuer einen echten
+  Kaltstart die App vorher in den Android-Einstellungen beenden
+  ("Stopp erzwingen").
+
+### Fensterposition auf dem Desktop (eingebaut)
+
+- Position, Groesse und "maximiert" stehen in `fenster.csv`
+  (`Services/Fensterlage.cs`), bewusst nicht in `einstellungen.csv`: Sie
+  gehoeren zum Geraet und nicht in Sicherung und Exportpaket. Entwickelt
+  unter Windows; unter Linux noch nicht erprobt.
 
 ### Bildschirmtastatur (eingebaut)
 
@@ -377,6 +423,13 @@ sollen nicht erneut vorgeschlagen werden, ausser Gerit fragt danach.
 - **`ViewLocator` per Reflexion.** Seiten werden in `MainView.axaml`
   ausdruecklich zugeordnet; der `ViewLocator` der Projektvorlage ist
   entfernt.
+- **Performance, gemessen und verworfen:** Listen in einem Rutsch ersetzen
+  statt einzeln fuellen (am Laptop nur 1-2 ms) und eigene Daten im Hintergrund
+  laden (nur etwa 110 von 1100 ms Startzeit am Laptop). Ein eigener
+  Release-Test mit Waechter lohnt den Aufwand nicht (Gerit). Kuenstliche
+  Bremsen (`Sleep`) sind durch das echte aeltere Handy (S10) ersetzt.
+- **Getrennte Test-App** mit eigener `ApplicationId`. Getestet wird mit der
+  normalen App und den echten Listen (Gerit); vorher exportieren.
 - **Andere Frameworks:** Delphi FMX, Lazarus, Qt, PWA, MAUI, Flutter,
   Kotlin (siehe README, falls dort begruendet).
 
@@ -675,6 +728,18 @@ sollen nicht erneut vorgeschlagen werden, ausser Gerit fragt danach.
   329,5; endet bei 843,4 = Fenster minus Navigationsleiste 48). Die
   SafeArea betraegt oben 39,24 und unten 48. Antippen einer CheckBox
   schliesst die Tastatur.
+- **NuGet-Restore haengt (Windows-Laptop):** In der NuGet-Konfiguration des
+  Rechners steht ein nicht immer erreichbarer Firmenserver. Je Projekt
+  einmal `dotnet restore <csproj> --source https://api.nuget.org/v3/index.json`,
+  danach mit `--no-restore` bauen und testen.
+- **Android-Signatur:** Updates ohne Deinstallation (und damit ohne Verlust
+  der Listen) gehen nur mit demselben Schluessel. Debug-Builds nutzen
+  `debug.keystore`; dieselbe Datei liegt auf dem Linux-Rechner und unter
+  Windows in `%LOCALAPPDATA%\Xamarin\Mono for Android\`. Eine Kopie sicher
+  ausserhalb der Rechner ablegen, nie ins Repository. Fuer eine Verteilung
+  der App ist ein eigener Release-Schluessel mit Passwort noetig.
+- **`adb install` auf dem S10** meldet "Incremental installation not
+  allowed"; das ist harmlos, adb wechselt selbst auf den normalen Weg.
 - **`Padding` der `MainView` nicht setzen:** Dort legt Avalonia auf Android
   den Abstand fuer Status- und Navigationsleiste ab (geschlossen aus der
   Beobachtung, nicht im Avalonia-Quelltext geprueft). Der erste Versuch setzte
@@ -684,7 +749,15 @@ sollen nicht erneut vorgeschlagen werden, ausser Gerit fragt danach.
 
 ## 7. Umgebung und Werkzeuge
 
-- Testgeraet Android: Samsung Galaxy S24, Android 17, One UI 9.0.
+- Testgeraete Android: Samsung Galaxy S24 (Android 17, One UI 9.0) und als
+  aelteres Geraet Galaxy S10 (Android 12).
+- Zweitrechner: Windows-11-Laptop. Desktop (Debug, Release), Tests und
+  Android (Debug) bauen dort fehlerfrei. Eingerichtet sind .NET SDK 11 mit
+  Workload `android`, OpenJDK 21 (`winget install Microsoft.OpenJDK.21`) und
+  das Android-SDK in `%LOCALAPPDATA%\Android\Sdk` (Target
+  `InstallAndroidDependencies` wie unter Linux). Der Android-Build braucht
+  dort `-p:AndroidSdkDirectory=...` und `-p:JavaSdkDirectory=...`; der erste
+  dauerte rund 4 Minuten. Die Skripte in `test/` sind fuer Linux geschrieben.
 - Entwicklungsrechner: Linux Mint 22.3, .NET SDK 10 in `~/.dotnet`, JDK 21,
   Android-SDK in `~/Android/Sdk`, Rider mit "Rider Android Support" und
   "AvaloniaRider". Einrichtung: `install/Entwicklungsumgebung_Linux.md`
@@ -751,14 +824,12 @@ sollen nicht erneut vorgeschlagen werden, ausser Gerit fragt danach.
 
 ### Als Naechstes
 
-- Derzeit keine Punkte. Naechste Schritte mit Gerit abstimmen (Kandidaten
-  unter "Spaeter").
-
-### Spaeter
-
 - **Design ueberarbeiten** (Farben, Schriften, Abstaende, einheitlicher
-  Stil). Groesseres Vorhaben, vermutlich mit einem eigenen Testprojekt, in
-  dem sich verschiedene Stile schnell ausprobieren und wechseln lassen.
+  Stil). Es gilt "Performance vor Schoen" (siehe "Performance"). Vorschlag
+  fuer die Reihenfolge: zentrale Farben und Stile, dann die Hauptseite mit
+  Kacheln, zuletzt die Listenzeilen. Von Gerit noch zu entscheiden:
+  Stilrichtung (ruhig und modern oder verspielt) und hell, dunkel oder nach
+  Systemeinstellung.
   Wichtig: Die Stile sollen ressourcenschonend bleiben, kein
   Komponentenpaket, das das Projekt stark vergroessert (z.B. auf 100 MB).
   **Bereits erledigt** (Aufbau und Bedienung, siehe "Seitenrahmen und Design
@@ -769,15 +840,19 @@ sollen nicht erneut vorgeschlagen werden, ausser Gerit fragt danach.
   **Noch offen:** das eigentliche Aussehen (bisher Standard-Fluent-Thema ohne
   eigene Farben und Stile), am besten zentral als Stile statt je Seite.
 
+### Spaeter
+
+- Derzeit keine Punkte.
+
 ### Sehr viel spaeter
 
-- **WLAN-Abgleich und Windows-Build** (Phasen 5 und 6) sind zurueckgestellt;
+- **WLAN-Abgleich und Verteilung** (Phasen 5 und 6) sind zurueckgestellt;
   der Austausch per Datei (Eigene Listen exportieren/importieren) reicht
   vorerst. Fuer spaeter:
   - WLAN-Abgleich: ersetzt auf dem Zielgeraet alles (wie der Import), mit
     Rueckfrage "Wirklich ersetzen?"; gleiche Paket- und Versionsregeln.
   - Vorher Testprogramm fuer Ports, Berechtigungen und Broadcast.
-  - Windows-Build und Verteilung.
+  - Verteilung (Windows und Android); der Windows-Build selbst funktioniert.
 - **Update der Nutzdaten fuer offiziell entfernte Formen** (archivieren und
   nach `eigene_formen.csv` uebernehmen). Bisher wurde nie eine offizielle
   Form entfernt; erst bauen, wenn der Fall eintritt.

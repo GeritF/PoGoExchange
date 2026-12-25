@@ -448,5 +448,6 @@ Massgeblich ist diese Anleitung.
 
 ### Noch nicht beschrieben
 
-- Einrichtung und Build unter Windows
+- Einrichtung und Build unter Windows (Kurzfassung in `ENTWICKLUNG.md`,
+  Abschnitt 7)
 - Erstellen einer Release-Version (APK bzw. ausfuehrbare Datei zur Weitergabe)

@@ -30,7 +30,8 @@
                  Foreground="Green"
                  TextWrapping="Wrap" />
       <TextBlock Text="Suche (Name oder Dex-Nummer):" />
-      <TextBox Text="{Binding Suchtext}" />
+      <!-- Delay (ms): Liste erst neu aufbauen, wenn das Tippen kurz pausiert -->
+      <TextBox Text="{Binding Suchtext, Delay=200}" />
       <views:RegionFilterView DataContext="{Binding RegionFilter}" />
     </StackPanel>
 

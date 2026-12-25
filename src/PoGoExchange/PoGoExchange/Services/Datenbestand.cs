@@ -1,5 +1,6 @@
 using CsvHelper;
 using CsvHelper.Configuration;
+using PoGoExchange.Diagnose;
 using PoGoExchange.Models;
 using System;
 using System.Collections.Generic;
@@ -124,7 +125,8 @@ public sealed class Datenbestand
       Dateinamen.EigenePokemon, _ => false);
     bestand.EigeneFormen = bestand.DateiLaden<PokemonForm, PokemonFormMap>(
       Dateinamen.EigeneFormen, _ => false);
-    bestand.Habe = bestand.ListeLaden<HabeEintrag, HabeEintragMap>(Dateinamen.Habe);
+    DiagnoseProtokoll.Abschnitt("Eigene Pokemon und Formen lesen (erste CSV-Dateien)");
+    bestand.Habe =bestand.ListeLaden<HabeEintrag, HabeEintragMap>(Dateinamen.Habe);
     bestand.Zusammenfuehren<HabeEintrag, HabeEintragMap>(
       Dateinamen.Habe, bestand.Habe, e => HabeZeilen.Schluessel(e));
     bestand.Suche = bestand.ListeLaden<SucheEintrag, SucheEintragMap>(Dateinamen.Suche);
@@ -138,6 +140,9 @@ public sealed class Datenbestand
     bestand.ShinyFreischaltungen =
       bestand.DateiLaden<ShinyFreischaltung, ShinyFreischaltungMap>(
         Dateinamen.ShinyFreischaltungen, _ => false);
+    DiagnoseProtokoll.Abschnitt(
+      $"Listen lesen (Habe {bestand.Habe.Count}, Suche {bestand.Suche.Count}, " +
+      $"Ueber {bestand.Ueber.Count})");
 
     // Reihenfolge: erst eigene Pokemon (ihre Formen haengen danach am
     // offiziellen Pokemon), dann eigene Formen. Die Sicherung vor dem ersten
@@ -145,8 +150,11 @@ public sealed class Datenbestand
     bestand.EigenePokemonAbgleichen(jetzt);
     bestand.EigeneFormenAbgleichen(jetzt);
     bestand.ShinyFreischaltungenBereinigen();
+    DiagnoseProtokoll.Abschnitt("Eigene Daten mit Nutzdaten abgleichen");
     bestand.KatalogAufbauen();
+    DiagnoseProtokoll.Abschnitt("Katalog aufbauen");
     bestand.KonsistenzMelden();
+    DiagnoseProtokoll.Abschnitt("Konsistenz pruefen");
     return bestand;
   }
 
@@ -372,7 +380,9 @@ public sealed class Datenbestand
   // nichts, damit keine Verweise ins Leere zeigen.
   private void EigenePokemonAbgleichen(DateTime jetzt)
   {
+    // Beim Programmstart werden die Nutzdaten hier zum ersten Mal gebraucht
     var daten = _nutzdaten ??= EingebetteteNutzdaten.Alle();
+    DiagnoseProtokoll.Abschnitt("Nutzdaten lesen");
     var uebernahmen = PokemonAbgleich.Finden(EigenePokemon, daten.Pokemon);
     if (uebernahmen.Count == 0)
     {

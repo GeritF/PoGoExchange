@@ -36,7 +36,7 @@
         <StackPanel IsVisible="{Binding PokemonWaehlbar}" Spacing="8">
           <TextBlock Text="Pok&#xE9;mon w&#xE4;hlen" FontWeight="Bold" />
           <TextBlock Text="Suche (Name oder Dex-Nummer):" />
-          <TextBox Text="{Binding Suchtext}" />
+          <TextBox Text="{Binding Suchtext, Delay=200}" />
           <views:RegionFilterView DataContext="{Binding RegionFilter}" />
           <TextBlock Text="{Binding MehrHinweis}"
                      IsVisible="{Binding HatMehrHinweis}"

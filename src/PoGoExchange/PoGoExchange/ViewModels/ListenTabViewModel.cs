@@ -1,9 +1,11 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using PoGoExchange.Diagnose;
 using PoGoExchange.Services;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 
 namespace PoGoExchange.ViewModels;
 
@@ -16,6 +18,7 @@ public sealed record RegionKopf(string Region);
 // neu: optional, oeffnet "Neuer Eintrag"; oeffnen: optional, oeffnet eine angetippte Zeile.
 // erhalten: optional, Button "erhalten" an jeder Zeile (nur "Suche ich"; nicht
 // bei fehlerhaften Zeilen).
+// name: Bezeichnung der Liste im Diagnoseprotokoll (nur Debug).
 public sealed partial class ListenTabViewModel : ViewModelBase
 {
   private readonly Func<string, string?, bool, List<AnzeigeGruppe>> _aufbauen;
@@ -23,6 +26,7 @@ public sealed partial class ListenTabViewModel : ViewModelBase
   private readonly Action<AnzeigeZeile>? _oeffnen;
   private readonly Action? _mehrere;
   private readonly Action<AnzeigeZeile>? _erhalten;
+  private readonly string _name;
 
   public ListenTabViewModel(
     bool hatErledigtUmschalter,
@@ -31,8 +35,10 @@ public sealed partial class ListenTabViewModel : ViewModelBase
     Action<AnzeigeZeile>? oeffnen = null,
     Action? mehrere = null,
     IReadOnlyList<string>? regionen = null,
-    Action<AnzeigeZeile>? erhalten = null)
+    Action<AnzeigeZeile>? erhalten = null,
+    string name = "")
   {
+    _name = name;
     HatErledigtUmschalter = hatErledigtUmschalter;
     _aufbauen = aufbauen;
     _neu = neu;
@@ -145,8 +151,12 @@ public sealed partial class ListenTabViewModel : ViewModelBase
 
   public void Aktualisieren()
   {
+    var beginn = Stopwatch.GetTimestamp();
+    var gruppen = _aufbauen(Suchtext, RegionFilter.Region, ErledigteAnzeigen);
+    var berechnet = Stopwatch.GetTimestamp();
+
     Zeilen.Clear();
-    foreach (var gruppe in _aufbauen(Suchtext, RegionFilter.Region, ErledigteAnzeigen))
+    foreach (var gruppe in gruppen)
     {
       Zeilen.Add(new RegionKopf(gruppe.Region));
       foreach (var zeile in gruppe.Zeilen)
@@ -156,6 +166,12 @@ public sealed partial class ListenTabViewModel : ViewModelBase
     }
 
     OnPropertyChanged(nameof(IstLeer));
+    DiagnoseProtokoll.Notiz(
+      $"Liste \"{_name}\" aufgebaut: Suche \"{Suchtext}\", " +
+      $"Region {RegionFilter.Region ?? "alle"}, " +
+      $"Erledigte {(ErledigteAnzeigen ? "an" : "aus")}, {Zeilen.Count} Zeilen, " +
+      $"Berechnen {Stopwatch.GetElapsedTime(beginn, berechnet).TotalMilliseconds:F0} ms, " +
+      $"Fuellen {Stopwatch.GetElapsedTime(berechnet).TotalMilliseconds:F0} ms");
   }
 
   // Button "erhalten" an einer Zeile; fehlerhafte Zeilen zeigen ihn nicht

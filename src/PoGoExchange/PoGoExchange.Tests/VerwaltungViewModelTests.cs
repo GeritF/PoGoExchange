@@ -1,3 +1,4 @@
+using PoGoExchange.Diagnose;
 using PoGoExchange.ViewModels;
 
 namespace PoGoExchange.Tests;
@@ -49,6 +50,61 @@ public class VerwaltungViewModelTests
     finally
     {
       AppActions.InZwischenablageKopieren = vorher;
+    }
+  }
+
+#if DEBUG
+  // Der Button gehoert nur zum Debug-Build
+  [Fact]
+  public async Task ProtokollTeilen_UebergibtInhaltAuchBeiOffenerDatei()
+  {
+    var vorher = AppActions.TextdateiTeilen;
+    var ordner = Path.Combine(Path.GetTempPath(), $"pogo_verwaltung_{Guid.NewGuid():N}");
+    Directory.CreateDirectory(ordner);
+    string? name = null;
+    byte[]? inhalt = null;
+    AppActions.TextdateiTeilen = (n, i, _) =>
+    {
+      name = n;
+      inhalt = i;
+      return Task.CompletedTask;
+    };
+
+    try
+    {
+      // Wie im RuckelWaechter: Datei bleibt waehrend des Teilens offen
+      using var datei =
+        new StreamWriter(Path.Combine(ordner, DiagnoseProtokoll.Datei)) { AutoFlush = true };
+      datei.Write("Testzeile");
+      var vm = new VerwaltungViewModel(null, ordner, "");
+
+      await vm.ProtokollTeilenCommand.ExecuteAsync(null);
+
+      Assert.True(vm.KannProtokollTeilen);
+      Assert.Equal("", vm.Rueckmeldung);
+      Assert.EndsWith(".txt", name);
+      Assert.Equal("Testzeile"u8.ToArray(), inhalt);
+    }
+    finally
+    {
+      AppActions.TextdateiTeilen = vorher;
+      Directory.Delete(ordner, recursive: true);
+    }
+  }
+#endif
+
+  [Fact]
+  public void ProtokollTeilen_OhneTeilenMenue_KeinButton()
+  {
+    var vorher = AppActions.TextdateiTeilen;
+    AppActions.TextdateiTeilen = null;
+    try
+    {
+      Assert.False(new VerwaltungViewModel(null, "/test/ordner", "").KannProtokollTeilen);
+    }
+    finally
+    {
+      AppActions.TextdateiTeilen = vorher;
     }
   }
 

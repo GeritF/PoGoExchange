@@ -24,4 +24,8 @@ public static class AppActions
   // Text ueber das Teilen-Menue des Systems weitergeben (Text, Titel); wird nur
   // vom Android-Projekt gesetzt (MainActivity), sonst null
   public static Func<string, string, Task>? Teilen { get; set; }
+
+  // Textdatei ueber das Teilen-Menue weitergeben (Dateiname, Inhalt, Titel),
+  // z.B. wenn der Text fuer eine Nachricht zu lang ist; wie Teilen nur auf Android
+  public static Func<string, byte[], string, Task>? TextdateiTeilen { get; set; }
 }

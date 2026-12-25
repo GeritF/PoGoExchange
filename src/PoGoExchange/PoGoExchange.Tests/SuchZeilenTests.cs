@@ -128,6 +128,26 @@ public class SuchZeilenTests
   }
 
   [Fact]
+  public void MehrerePokemon_JedeZeileZaehltNurIhreExemplare()
+  {
+    // Exemplare gemischt; das dritte Pokemon kommt in "Habe ich" nicht vor
+    var andere = Suche(5);
+    andere.PokemonGuid = Guid.NewGuid();
+    andere.FormGuid = Guid.NewGuid();
+    var fehlt = Suche(5);
+    fehlt.PokemonGuid = Guid.NewGuid();
+    fehlt.FormGuid = Guid.NewGuid();
+    var andereHabe = Habe();
+    andereHabe.PokemonGuid = andere.PokemonGuid;
+    andereHabe.FormGuid = andere.FormGuid;
+
+    var zeilen = SuchZeilen.Bilden(
+      [Suche(5), andere, fehlt], [Habe(), andereHabe, Habe(anzahl: 2)]);
+
+    Assert.Equal([3, 1, 0], zeilen.Select(z => z.Erledigt));
+  }
+
+  [Fact]
   public void HabeZeileMitAnzahl_ZaehltAlleExemplare()
   {
     var zeile = SuchZeilen.Bilden([Suche(5)], [Habe(anzahl: 3)]).Single();

@@ -27,7 +27,10 @@ public static class SuchZeilen
     IEnumerable<SucheEintrag> suche,
     IEnumerable<HabeEintrag> habe)
   {
-    var exemplare = habe.ToList();
+    // Register nach Pokemon: Jede Zeile prueft nur die Exemplare ihres Pokemon
+    // statt der ganzen Liste (andere erfuellen die Anforderung nie). Die Form
+    // darf nicht in den Schluessel, wegen "Form beliebig".
+    var exemplare = habe.ToLookup(h => h.PokemonGuid);
     return
     [
       .. suche
@@ -37,7 +40,7 @@ public static class SuchZeilen
         {
           var muster = g.First();
           var ziel = g.Sum(e => e.Anzahl);
-          var passend = exemplare
+          var passend = exemplare[muster.PokemonGuid]
             .Where(h => Anforderung.Erfuellt(h, muster))
             .Sum(h => h.Anzahl);
           return new SuchZeile

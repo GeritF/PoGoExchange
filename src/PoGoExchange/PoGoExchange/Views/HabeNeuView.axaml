@@ -58,7 +58,7 @@
         <TextBlock Text="Pok&#xE9;mon und Form w&#xE4;hlen" FontWeight="Bold" Margin="0,12,0,0" />
         <TextBlock Text="Suche (Name oder Dex-Nummer):"
                    IsVisible="{Binding SuchfeldSichtbar}" />
-        <TextBox Text="{Binding Suchtext}"
+        <TextBox Text="{Binding Suchtext, Delay=200}"
                  IsVisible="{Binding SuchfeldSichtbar}" />
         <Panel IsVisible="{Binding SuchfeldSichtbar}">
           <views:RegionFilterView DataContext="{Binding RegionFilter}" />

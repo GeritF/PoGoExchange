@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using PoGoExchange.Diagnose;
 using PoGoExchange.Services;
 using System;
 using System.Linq;
@@ -11,6 +12,7 @@ namespace PoGoExchange.ViewModels;
 public sealed partial class VerwaltungViewModel : SeiteViewModel
 {
   private readonly Datenbestand? _bestand;
+  private readonly string _ordner;
   private readonly Navigation? _navigation;
   private readonly Func<Datenbestand?>? _neuLaden;
 
@@ -22,6 +24,7 @@ public sealed partial class VerwaltungViewModel : SeiteViewModel
     Func<Datenbestand?>? neuLaden = null)
   {
     _bestand = bestand;
+    _ordner = ordner;
     _navigation = navigation;
     _neuLaden = neuLaden;
     Status = StatusText(bestand, ordner, ladefehler);
@@ -110,6 +113,37 @@ public sealed partial class VerwaltungViewModel : SeiteViewModel
     catch (Exception ex)
     {
       Rueckmeldung = "Kopieren fehlgeschlagen: " + ex.Message;
+    }
+  }
+
+  // Nur im Debug-Build und nur, wo es ein Teilen-Menue gibt (Android)
+  public bool KannProtokollTeilen =>
+#if DEBUG
+    AppActions.TextdateiTeilen != null;
+#else
+    false;
+#endif
+
+  // Als Datei, weil das Protokoll fuer eine Nachricht schnell zu lang wird.
+  // Endung .txt, damit es sich ueberall oeffnen laesst.
+  [RelayCommand]
+  private async Task ProtokollTeilen()
+  {
+    var teilen = AppActions.TextdateiTeilen;
+    if (!KannProtokollTeilen || teilen == null)
+    {
+      return;
+    }
+
+    try
+    {
+      var name = $"ruckler_{DateTime.Now:yyyy-MM-dd_HH-mm-ss}.txt";
+      await teilen(name, DiagnoseProtokoll.Lesen(_ordner), "Diagnoseprotokoll");
+      Rueckmeldung = "";
+    }
+    catch (Exception ex)
+    {
+      Rueckmeldung = "Teilen fehlgeschlagen: " + ex.Message;
     }
   }
 

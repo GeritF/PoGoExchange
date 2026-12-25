@@ -38,7 +38,7 @@
 
         <TextBlock Text="Pok&#xE9;mon w&#xE4;hlen" FontWeight="Bold" Margin="0,12,0,0" />
         <TextBlock Text="Suche (Name oder Dex-Nummer):" />
-        <TextBox Text="{Binding Suchtext}" />
+        <TextBox Text="{Binding Suchtext, Delay=200}" />
         <TextBlock Text="{Binding MehrHinweis}"
                    IsVisible="{Binding HatMehrHinweis}"
                    Foreground="DarkOrange"

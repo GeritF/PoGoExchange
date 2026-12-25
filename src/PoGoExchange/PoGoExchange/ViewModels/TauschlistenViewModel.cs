@@ -58,7 +58,8 @@ public sealed class TauschlistenViewModel : SeiteViewModel
       sucheBearbeitbar ? SucheZeileOeffnen : null,
       sucheBearbeitbar ? MehrereOeffnen : null,
       regionen,
-      habeBearbeitbar ? SucheErhalten : null);
+      habeBearbeitbar ? SucheErhalten : null,
+      name: "Suche ich");
 
     Habe = new ListenTabViewModel(
       false,
@@ -68,7 +69,8 @@ public sealed class TauschlistenViewModel : SeiteViewModel
           : ListenAnzeige.Habe(bestand.Katalog, bestand.Habe, filter, region),
       habeBearbeitbar ? HabeNeuOeffnen : null,
       habeBearbeitbar ? HabeZeileOeffnen : null,
-      regionen: regionen);
+      regionen: regionen,
+      name: "Habe ich");
 
     Ueber = new ListenTabViewModel(
       false,
@@ -78,7 +80,8 @@ public sealed class TauschlistenViewModel : SeiteViewModel
           : ListenAnzeige.Ueber(bestand.Katalog, bestand.Ueber, filter, region),
       ueberBearbeitbar ? UeberNeuOeffnen : null,
       ueberBearbeitbar ? UeberZeileOeffnen : null,
-      regionen: regionen);
+      regionen: regionen,
+      name: "Habe ich ueber");
   }
 
   public override string Titel => "Tauschlisten";

@@ -58,6 +58,10 @@
       <Button Classes="voll"
               Content="Kopieren"
               Command="{Binding KopierenCommand}" />
+      <Button Classes="voll"
+              Content="Diagnoseprotokoll teilen (nur Debug)"
+              Command="{Binding ProtokollTeilenCommand}"
+              IsVisible="{Binding KannProtokollTeilen}" />
       <TextBlock Text="{Binding Rueckmeldung}"
                  IsVisible="{Binding HatRueckmeldung}"
                  TextWrapping="Wrap" />
