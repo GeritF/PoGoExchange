@@ -10,7 +10,7 @@ namespace PoGoExchange.Android;
 [Activity(
   Label = "PoGoExchange.Android",
   Theme = "@style/MyTheme.NoActionBar",
-  Icon = "@drawable/icon",
+  Icon = "@drawable/app_symbol",
   MainLauncher = true,
   ConfigurationChanges =
     ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.UiMode)]

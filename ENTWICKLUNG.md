@@ -322,8 +322,8 @@ Stand: 2026-12-25, 562 Tests gruen (Debug).
 
   | Aktion                          | Galaxy S24    | Galaxy S10           |
   |---------------------------------|---------------|----------------------|
-  | App-Start gesamt                | ca. 1,8 s     | ca. 2,7 s (leere Listen) |
-  | Tauschlisten, erstes Oeffnen    | 286 ms        | 468 ms               |
+  | App-Start gesamt                | ca. 1,8 s     | ca. 2,8 s            |
+  | Tauschlisten, erstes Oeffnen    | 286 ms        | 468-605 ms           |
   | Tauschlisten, danach            | ca. 150 ms    | 240-275 ms           |
   | "+ Neu" in "Suche ich"          | 214 ms        | 383-506 ms           |
   | Tippen in "Suche ich"           | unter 100 ms  | meist 100-180 ms     |
@@ -354,6 +354,15 @@ Stand: 2026-12-25, 562 Tests gruen (Debug).
   Oberflaechencode), erprobt auf dem Testgeraet mit Gerits Ablauf ("py"
   eingeben, Shiny anhaken, Pygraulon waehlen).
 - Messwerte und der Fehler beim ersten Versuch: siehe Stolpersteine.
+
+### App-Symbol (eingebaut)
+
+- Zwei Trainer tauschen; ersetzt das Avalonia-Logo auf Android (App-Symbol,
+  Startbildschirm) und auf dem Desktop (Fenster, Taskleiste, Exe). Aufbau,
+  rechtliche Regeln und das Programm zum Erzeugen der `.ico`: `APP_SYMBOL.md`.
+- Ein vereinfachter Pokeball ist bewusst verworfen (moeglicher Konflikt mit
+  Marken- und Urheberrecht bei einer Veroeffentlichung).
+- Vor einer Veroeffentlichung auch den Namen pruefen ("PoGo").
 
 ### Was die Fachlogik bereits kann
 

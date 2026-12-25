@@ -2001,6 +2001,7 @@ zugeordnet werden koennen.
 
 - Die Einrichtung der Entwicklungsumgebung steht in
   `install/Entwicklungsumgebung_Linux.md`.
+- Aufbau und Erzeugung des App-Symbols beschreibt `APP_SYMBOL.md`.
 - Die Fachlogik (Ordner `Models` und `Services`) ist unabhaengig von der
   Oberflaeche und wird im Projekt `PoGoExchange.Tests` mit xUnit getestet.
 - `test/Test_XUnit.sh` fuehrt alle Tests aus und zeigt eine Auswertung pro

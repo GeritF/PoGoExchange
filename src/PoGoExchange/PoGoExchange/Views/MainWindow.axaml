@@ -6,7 +6,7 @@
         xmlns:views="using:PoGoExchange.Views"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="PoGoExchange.Views.MainWindow"
-        Icon="/Assets/avalonia-logo.ico"
+        Icon="/Assets/app_symbol.ico"
         Title="PoGoExchange">
   <views:MainView />
 </Window>

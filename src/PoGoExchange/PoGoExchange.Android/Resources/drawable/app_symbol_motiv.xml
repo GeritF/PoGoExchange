@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Motiv des App-Symbols: zwei Trainer tauschen. Sichtbar sind im App-Symbol und
+  auf dem Startbildschirm nur die mittleren 72 von 108 Einheiten.
+  Dasselbe Motiv steht fuer den Desktop in Assets/app_symbol.ico. Aufbau, Regeln
+  und Erzeugung beider Fassungen: APP_SYMBOL.md im Projektordner.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+        android:width="108dp"
+        android:height="108dp"
+        android:viewportWidth="108"
+        android:viewportHeight="108">
+  <!-- Grund und Rand -->
+  <path android:pathData="M19.25,54a34.75,34.75 0 1,0 69.5,0a34.75,34.75 0 1,0 -69.5,0z"
+        android:fillColor="@color/symbol_grund"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2.5"/>
+  <!-- Trainer links -->
+  <path android:pathData="M35,47.75a6,6 0 1,0 12,0a6,6 0 1,0 -12,0z"
+        android:fillColor="#4FC3B0"/>
+  <path android:pathData="M31,66.25V64.25A10,9 0 0,1 51,64.25V66.25Z"
+        android:fillColor="#4FC3B0"/>
+  <!-- Trainer rechts -->
+  <path android:pathData="M61,47.75a6,6 0 1,0 12,0a6,6 0 1,0 -12,0z"
+        android:fillColor="#FFB84D"/>
+  <path android:pathData="M57,66.25V64.25A10,9 0 0,1 77,64.25V66.25Z"
+        android:fillColor="#FFB84D"/>
+  <!-- Pfeil hin: Linie, Spitze, Ball -->
+  <path android:pathData="M37,36Q54,25 69,34"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"/>
+  <path android:pathData="M76.2,38.32L62.83,37.29L69,27Z"
+        android:fillColor="#FFFFFF"/>
+  <path android:pathData="M48.1,30a5.4,5.4 0 1,0 10.8,0a5.4,5.4 0 1,0 -10.8,0z"
+        android:fillColor="#FFFFFF"/>
+  <!-- Pfeil zurueck: Linie, Spitze, Ball -->
+  <path android:pathData="M71,72Q54,83 39,74"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"/>
+  <path android:pathData="M31.8,69.68L45.17,70.71L39,81Z"
+        android:fillColor="#FFFFFF"/>
+  <path android:pathData="M49.1,78a5.4,5.4 0 1,0 10.8,0a5.4,5.4 0 1,0 -10.8,0z"
+        android:fillColor="#FFFFFF"/>
+</vector>

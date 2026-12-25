@@ -12,6 +12,7 @@
 
   <PropertyGroup>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\PoGoExchange\Assets\app_symbol.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>

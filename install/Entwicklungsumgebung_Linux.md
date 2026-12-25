@@ -380,6 +380,7 @@ Hinweise:
 3_PoGoExchange/
   README.md                   Funktionen, Datenstrukturen, Begruendungen
   ENTWICKLUNG.md              Stand, Konventionen, Arbeitsweise, ToDo
+  APP_SYMBOL.md               Aufbau und Erzeugung des App-Symbols
   install/                    diese Anleitung (Archive werden ignoriert)
     Zusatz_fuer_Gerit/        tatsaechlich ausgefuehrte Schritte (siehe unten)
   test/                       Skripte fuer Tests, Builds, Pruefungen

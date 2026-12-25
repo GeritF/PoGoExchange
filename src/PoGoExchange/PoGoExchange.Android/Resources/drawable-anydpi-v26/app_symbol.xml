@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- App-Symbol ab Android 8: Das Geraet gibt die Form vor, die Ecken fuellt der Grund -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+  <background android:drawable="@color/symbol_grund"/>
+  <foreground android:drawable="@drawable/app_symbol_motiv"/>
+</adaptive-icon>
