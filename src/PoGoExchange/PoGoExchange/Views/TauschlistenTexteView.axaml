@@ -6,23 +6,27 @@
   <ScrollViewer>
     <StackPanel Margin="16" Spacing="8">
       <TextBlock Text="{Binding Erklaerung}" TextWrapping="Wrap" />
-      <TextBlock Text="{Binding Hinweis}" TextWrapping="Wrap" Foreground="DarkOrange" />
+      <TextBlock Text="{Binding Hinweis}"
+                 Foreground="{DynamicResource WarnungBrush}"
+                 TextWrapping="Wrap" />
 
-      <TextBlock Text="Kopfzeilen:" FontWeight="Bold" Margin="0,8,0,0" />
+      <TextBlock Classes="gruppe" Text="Kopfzeilen" Margin="0,8,0,0" />
       <TextBox Text="{Binding Kopftext}"
                AcceptsReturn="True"
                TextWrapping="Wrap"
                MinHeight="80" />
 
-      <TextBlock Text="Fu&#xDF;zeilen:" FontWeight="Bold" Margin="0,8,0,0" />
+      <TextBlock Classes="gruppe" Text="Fu&#xDF;zeilen" Margin="0,8,0,0" />
       <TextBox Text="{Binding Fusstext}"
                AcceptsReturn="True"
                TextWrapping="Wrap"
                MinHeight="80" />
 
-      <Button Content="Speichern"
+      <Button Classes="accent"
+              Content="Speichern"
               Command="{Binding SpeichernCommand}"
               IsEnabled="{Binding !Gesperrt}"
+              HorizontalAlignment="Stretch"
               Margin="0,8,0,0" />
       <TextBlock Text="{Binding Meldung}"
                  IsVisible="{Binding HatMeldung}"

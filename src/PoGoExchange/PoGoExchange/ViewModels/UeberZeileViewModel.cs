@@ -27,14 +27,15 @@ public sealed partial class UeberZeileViewModel : SeiteViewModel
     _eintrag = eintrag;
     _geaendert = geaendert;
     Merkmale.Uebernehmen(eintrag);
-    Auffrischen();
+    Karte = ListenAnzeige.Zeile(bestand.Katalog, eintrag);
   }
 
   public override string Titel => "Eintrag bearbeiten";
 
   public ExemplarViewModel Merkmale { get; } = new(mitGlueckUndHundert: false);
 
-  [ObservableProperty] private string _kopf = "";
+  // Karte oben auf der Seite, wie in der Liste
+  [ObservableProperty] private AnzeigeZeile _karte;
 
   [ObservableProperty] [NotifyPropertyChangedFor(nameof(HatMeldung))]
   private string _meldung = "";
@@ -109,7 +110,7 @@ public sealed partial class UeberZeileViewModel : SeiteViewModel
     }
 
     Merkmale.Uebernehmen(_eintrag);
-    Auffrischen();
+    Karte = ListenAnzeige.Zeile(_bestand.Katalog, _eintrag);
     Meldung = "Gespeichert";
   }
 
@@ -125,11 +126,5 @@ public sealed partial class UeberZeileViewModel : SeiteViewModel
     }
 
     return true;
-  }
-
-  private void Auffrischen()
-  {
-    var (pokemon, form) = Tauschliste.Aufloesen(_bestand.Katalog, _eintrag);
-    Kopf = $"#{pokemon.DexNr} {EintragText.Erzeugen(pokemon, form, _eintrag)}";
   }
 }

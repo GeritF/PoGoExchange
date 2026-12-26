@@ -9,10 +9,9 @@
       <TextBlock Text="{Binding Erklaerung}" TextWrapping="Wrap" />
       <TextBlock Text="{Binding GesperrtHinweis}"
                  IsVisible="{Binding Gesperrt}"
-                 Foreground="DarkOrange"
+                 Foreground="{DynamicResource WarnungBrush}"
                  TextWrapping="Wrap" />
-      <TextBlock Text="Suche (Name oder Dex-Nummer):" />
-      <TextBox Text="{Binding Suchtext, Delay=200}" />
+      <TextBox Text="{Binding Suchtext, Delay=200}" PlaceholderText="Name oder Dex-Nummer" />
       <views:RegionFilterView DataContext="{Binding RegionFilter}" />
       <TextBlock Text="{Binding Meldung}"
                  IsVisible="{Binding HatMeldung}"
@@ -29,9 +28,10 @@
               <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
               <TextBlock Text="{Binding Status}"
                          IsVisible="{Binding HatStatus}"
-                         Foreground="Green" />
+                         Foreground="{DynamicResource ErfolgBrush}" />
             </StackPanel>
             <Button Grid.Column="1"
+                    Classes="klein"
                     Content="{Binding ButtonText}"
                     Margin="8,0,0,0"
                     VerticalAlignment="Center"

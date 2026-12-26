@@ -32,7 +32,7 @@ public sealed partial class ImportExportViewModel : SeiteViewModel
     {
       EigeneListe = "";
       ExportFehler = new List<string>();
-      ListeLeerText = "Die Daten konnten nicht geladen werden. Details unter Verwaltung.";
+      ListeLeerText = "Die Daten konnten nicht geladen werden. Details unter Systemdaten.";
       return;
     }
 
@@ -57,7 +57,7 @@ public sealed partial class ImportExportViewModel : SeiteViewModel
 
   public bool HatEigeneListen => EigeneListen != null;
 
-  // --- Meine Tauschliste ---
+  // --- Meine Liste ---
 
   public string EigeneListe { get; }
 
@@ -122,7 +122,7 @@ public sealed partial class ImportExportViewModel : SeiteViewModel
     }
   }
 
-  // --- Fremde Liste abgleichen ---
+  // --- Abgleichen ---
 
   [ObservableProperty] private string _fremderText = "";
 
@@ -164,7 +164,7 @@ public sealed partial class ImportExportViewModel : SeiteViewModel
   {
     if (_bestand == null)
     {
-      AbgleichMeldung = "Die Daten konnten nicht geladen werden. Details unter Verwaltung.";
+      AbgleichMeldung = "Die Daten konnten nicht geladen werden. Details unter Systemdaten.";
       return;
     }
 

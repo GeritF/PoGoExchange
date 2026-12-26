@@ -74,6 +74,58 @@ public static class EintragText
     return string.Join(Trenner, teile);
   }
 
+  // Ueberschrift einer Karte: Name, Form und Region der Form, z.B. "Vulpix (Alola)"
+  public static string Titel(Pokemon pokemon, PokemonForm? form)
+  {
+    var name = form == null || form.Form == "" ? pokemon.Name : pokemon.Name + " " + form.Form;
+    return form == null || form.Region == "" ? name : $"{name} ({form.Region})";
+  }
+
+  // Alles aus Erzeugen, was nicht im Titel steht, als einzelne Marken
+  public static List<string> Marken(PokemonForm? form, ListenEintrag eintrag)
+  {
+    var marken = new List<string>();
+    if (form == null)
+    {
+      marken.Add(TextForm + " " + TextBeliebig);
+    }
+
+    if (eintrag.Geschlecht == Geschlecht.Maennlich)
+    {
+      marken.Add(TextMaennlich);
+    }
+    else if (eintrag.Geschlecht == Geschlecht.Weiblich)
+    {
+      marken.Add(TextWeiblich);
+    }
+
+    if (eintrag.Shiny)
+    {
+      marken.Add(TextShiny);
+    }
+
+    if (eintrag.Dynamax == DynamaxStufe.Dynamax)
+    {
+      marken.Add(TextDynamax);
+    }
+    else if (eintrag.Dynamax == DynamaxStufe.Gigadynamax)
+    {
+      marken.Add(TextGigadynamax);
+    }
+
+    if (eintrag.KostuemAktiv)
+    {
+      marken.Add(Merkmal(TextKostuem, eintrag.KostuemText));
+    }
+
+    if (eintrag.HintergrundAktiv)
+    {
+      marken.Add(Merkmal(TextHintergrund, eintrag.HintergrundText));
+    }
+
+    return marken;
+  }
+
   // Mit Beschreibung: Kostuem: "Partyhut", ohne: Kostuem (beliebig)
   private static string Merkmal(string bezeichnung, string beschreibung) =>
     beschreibung == ""

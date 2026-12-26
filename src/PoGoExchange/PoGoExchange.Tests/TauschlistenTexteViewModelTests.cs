@@ -39,7 +39,7 @@ public class TauschlistenTexteViewModelTests : IDisposable
   {
     var bestand = TestNutzdaten.Laden(_ordner, DateTime.UtcNow);
     var navigation = new Navigation();
-    var vm = new VerwaltungViewModel(bestand, _ordner, "", navigation);
+    var vm = new VerwaltungViewModel(bestand, _ordner, navigation);
 
     vm.TauschlistenTexteOeffnenCommand.Execute(null);
 

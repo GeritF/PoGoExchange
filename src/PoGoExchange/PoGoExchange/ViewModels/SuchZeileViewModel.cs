@@ -30,16 +30,15 @@ public sealed partial class SuchZeileViewModel : SeiteViewModel
     Meldung = meldung;
     Anforderungen.Uebernehmen(eintrag);
     Anzahl = eintrag.Anzahl;
-    Auffrischen();
+    Karte = KarteBilden();
   }
 
   public override string Titel => "Zeile bearbeiten";
 
   public AnforderungenViewModel Anforderungen { get; } = new();
 
-  [ObservableProperty] private string _kopf = "";
-
-  [ObservableProperty] private string _fortschritt = "";
+  // Karte oben auf der Seite, wie in der Liste
+  [ObservableProperty] private AnzeigeZeile _karte;
 
   [ObservableProperty] private decimal? _anzahl;
 
@@ -135,7 +134,7 @@ public sealed partial class SuchZeileViewModel : SeiteViewModel
     SuchBearbeitung.AnzahlSetzen(_bestand.Suche, zeile, anzahl);
     if (Speichern("Gespeichert"))
     {
-      Auffrischen();
+      Karte = KarteBilden();
       Meldung = "Gespeichert";
     }
   }
@@ -189,8 +188,8 @@ public sealed partial class SuchZeileViewModel : SeiteViewModel
   {
     _navigation.Zurueck();
     _geaendert("Erhalten");
-    Auffrischen();
-    Meldung = "Erhalten. " + Fortschritt;
+    Karte = KarteBilden();
+    Meldung = Karte.HatZiel ? $"Erhalten. Fortschritt: {Karte.Fortschritt}" : "Erhalten.";
   }
 
   private void Aendern(SuchZeile zeile)
@@ -204,7 +203,7 @@ public sealed partial class SuchZeileViewModel : SeiteViewModel
 
     Anforderungen.Uebernehmen(_eintrag);
     Anzahl = _eintrag.Anzahl;
-    Auffrischen();
+    Karte = KarteBilden();
     Meldung = "Gespeichert";
   }
 
@@ -229,11 +228,10 @@ public sealed partial class SuchZeileViewModel : SeiteViewModel
       .FirstOrDefault(z => SuchZeilen.Schluessel(z.Muster) == schluessel);
   }
 
-  private void Auffrischen()
+  // Ist die Zeile nicht mehr vorhanden, bleibt die Karte ohne Fortschritt
+  private AnzeigeZeile KarteBilden()
   {
-    var (pokemon, form) = Tauschliste.Aufloesen(_bestand.Katalog, _eintrag);
-    Kopf = $"#{pokemon.DexNr} {EintragText.Erzeugen(pokemon, form, _eintrag)}";
-    var zeile = AktuelleZeile();
-    Fortschritt = zeile == null ? "" : $"Fortschritt: {zeile.Erledigt}/{zeile.Ziel}";
+    var zeile = AktuelleZeile() ?? new SuchZeile { Muster = _eintrag, Erledigt = 0, Ziel = 0 };
+    return ListenAnzeige.Zeile(_bestand.Katalog, zeile);
   }
 }

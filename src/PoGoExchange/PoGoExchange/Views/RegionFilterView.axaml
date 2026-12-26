@@ -3,10 +3,8 @@
              xmlns:vm="using:PoGoExchange.ViewModels"
              x:Class="PoGoExchange.Views.RegionFilterView"
              x:DataType="vm:RegionFilterViewModel">
-  <StackPanel Orientation="Horizontal" Spacing="8">
-    <TextBlock x:Name="Beschriftung" Text="Region:" VerticalAlignment="Center" />
-    <ComboBox ItemsSource="{Binding Regionen}"
-              SelectedIndex="{Binding RegionIndex}"
-              MinWidth="150" />
-  </StackPanel>
+  <!-- Ohne Beschriftung: "Alle Regionen" erklaert sich selbst -->
+  <ComboBox ItemsSource="{Binding Regionen}"
+            SelectedIndex="{Binding RegionIndex}"
+            HorizontalAlignment="Stretch" />
 </UserControl>

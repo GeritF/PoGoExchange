@@ -7,6 +7,7 @@ namespace PoGoExchange.Services;
 
 // Ein waehlbares Ziel fuer ein Exemplar: immer eine bestimmte Form
 public sealed record FormZiel(Guid PokemonGuid, Guid FormGuid, int DexNr, string Text)
+  : IAuswahlZiel
 {
   public string Anzeige => $"#{DexNr} {Text}";
 }

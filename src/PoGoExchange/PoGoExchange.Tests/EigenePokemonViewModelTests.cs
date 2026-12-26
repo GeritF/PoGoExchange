@@ -21,7 +21,7 @@ public class EigenePokemonViewModelTests : IDisposable
   {
     var bestand = TestNutzdaten.Laden(_ordner, DateTime.UtcNow);
     var navigation = new Navigation();
-    var verwaltung = new VerwaltungViewModel(bestand, _ordner, "", navigation);
+    var verwaltung = new VerwaltungViewModel(bestand, _ordner, navigation);
     navigation.Oeffnen(verwaltung);
     verwaltung.EigenePokemonOeffnenCommand.Execute(null);
     var liste = Assert.IsType<EigenePokemonViewModel>(navigation.AktuelleSeite);

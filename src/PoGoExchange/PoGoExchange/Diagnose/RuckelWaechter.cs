@@ -7,6 +7,7 @@ using PoGoExchange.Services;
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Threading;
 
 namespace PoGoExchange.Diagnose;
@@ -116,6 +117,8 @@ public static class RuckelWaechter
       HeaderedContentControl karte => karte.Header?.ToString(),
       ContentControl element => element.Content?.ToString(),
       TextBlock block => block.Text,
+      // Kacheln der Hauptseite: Symbol und Beschriftung
+      Panel flaeche => flaeche.Children.OfType<TextBlock>().FirstOrDefault()?.Text,
       AnzeigeZeile zeile => zeile.Anzeige,
       SuchZiel ziel => ziel.Anzeige,
       _ => inhalt?.ToString()

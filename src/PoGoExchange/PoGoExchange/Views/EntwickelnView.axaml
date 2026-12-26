@@ -1,7 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:PoGoExchange.ViewModels"
-             xmlns:svc="using:PoGoExchange.Services"
              xmlns:views="using:PoGoExchange.Views"
              x:Class="PoGoExchange.Views.EntwickelnView"
              x:DataType="vm:EntwickelnViewModel">
@@ -10,48 +9,42 @@
     <Border DockPanel.Dock="Bottom"
             Padding="16,8"
             BorderThickness="0,1,0,0"
-            BorderBrush="Gray">
+            BorderBrush="{DynamicResource RandBrush}">
       <StackPanel Spacing="6">
         <TextBlock Text="{Binding AuswahlText}" FontWeight="Bold" TextWrapping="Wrap" />
-        <Button Content="Entwickeln"
+        <Button Classes="accent"
+                Content="Entwickeln"
                 Command="{Binding EntwickelnCommand}"
                 HorizontalAlignment="Stretch"
                 HorizontalContentAlignment="Center" />
         <TextBlock Text="{Binding Meldung}"
                    IsVisible="{Binding HatMeldung}"
-                   Foreground="Red"
+                   Foreground="{DynamicResource FehlerBrush}"
                    TextWrapping="Wrap" />
       </StackPanel>
     </Border>
 
     <ScrollViewer>
       <StackPanel Margin="16" Spacing="8">
-        <TextBlock Text="{Binding Kopf}" FontSize="18" TextWrapping="Wrap" />
+        <views:EintragKarte DataContext="{Binding Karte}" />
         <TextBlock Text="{Binding AnzahlHinweis}"
                    IsVisible="{Binding HatAnzahlHinweis}"
                    TextWrapping="Wrap" />
 
-        <TextBlock Text="Zielform w&#xE4;hlen" FontWeight="Bold" Margin="0,12,0,0" />
-        <TextBlock Text="Suche (Name oder Dex-Nummer):" />
-        <TextBox Text="{Binding Suchtext, Delay=200}" />
+        <TextBlock Classes="gruppe" Text="Zielform w&#xE4;hlen" Margin="0,12,0,0" />
+        <TextBox Text="{Binding Suchtext, Delay=200}" PlaceholderText="Name oder Dex-Nummer" />
         <views:RegionFilterView DataContext="{Binding RegionFilter}" />
         <TextBlock Text="{Binding MehrHinweis}"
                    IsVisible="{Binding HatMehrHinweis}"
-                   Foreground="DarkOrange"
+                   Foreground="{DynamicResource WarnungBrush}"
                    TextWrapping="Wrap" />
-        <ListBox ItemsSource="{Binding Ziele}"
-                 SelectedItem="{Binding Auswahl}">
-          <ListBox.ItemTemplate>
-            <DataTemplate x:DataType="svc:FormZiel">
-              <TextBlock Text="{Binding Anzeige}" />
-            </DataTemplate>
-          </ListBox.ItemTemplate>
-        </ListBox>
+        <ListBox Classes="auswahl"
+                 ItemsSource="{Binding Ziele}"
+                 SelectedItem="{Binding Auswahl}" />
 
         <StackPanel IsVisible="{Binding HatBetroffene}" Spacing="4" Margin="0,12,0,0">
-          <TextBlock Text="Diese Zeilen in &quot;Suche ich&quot; mit hochziehen:"
-                     FontWeight="Bold"
-                     TextWrapping="Wrap" />
+          <TextBlock Classes="gruppe"
+                     Text="Diese Zeilen in &quot;Suche ich&quot; mit hochziehen" />
           <ItemsControl ItemsSource="{Binding Betroffene}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:BetroffeneZeile">

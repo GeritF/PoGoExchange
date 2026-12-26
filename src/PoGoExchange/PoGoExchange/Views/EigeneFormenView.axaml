@@ -9,10 +9,13 @@
         Formen, die in den mitgelieferten Daten noch fehlen,
         k&#xF6;nnen hier selbst angelegt werden.
       </TextBlock>
-      <Button Content="+ Neu" Command="{Binding NeuCommand}" />
+      <Button Classes="accent"
+              Content="+ Neu"
+              Command="{Binding NeuCommand}"
+              HorizontalAlignment="Stretch" />
       <TextBlock Text="{Binding Rueckmeldung}"
                  IsVisible="{Binding HatRueckmeldung}"
-                 Foreground="Green"
+                 Foreground="{DynamicResource ErfolgBrush}"
                  TextWrapping="Wrap" />
       <TextBlock Text="Noch keine eigenen Formen vorhanden."
                  IsVisible="{Binding KeineVorhanden}" />

@@ -57,6 +57,11 @@ public class SuchZeileViewModelTests : IDisposable
     Assert.False(vm.KonfliktSichtbar);
     var neu = TestNutzdaten.Laden(_ordner, DateTime.UtcNow);
     Assert.True(Assert.Single(neu.Suche).Hundert);
+
+    // Die Karte oben zeigt die geaenderten Merkmale
+    Assert.Equal("Glumanda", vm.Karte.Titel);
+    Assert.Equal(["Shiny", "100er"], vm.Karte.Marken);
+    Assert.Equal("0 von 2 erhalten", vm.Karte.FortschrittText);
   }
 
   [Fact]
@@ -164,7 +169,7 @@ public class SuchZeileViewModelTests : IDisposable
     seite.SpeichernCommand.Execute(null);
 
     Assert.Same(vm, navigation.AktuelleSeite);
-    Assert.Equal("Fortschritt: 1/2", vm.Fortschritt);
-    Assert.Contains("Erhalten", vm.Meldung);
+    Assert.Equal("1 von 2 erhalten", vm.Karte.FortschrittText);
+    Assert.Equal("Erhalten. Fortschritt: 1/2", vm.Meldung);
   }
 }

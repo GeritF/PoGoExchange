@@ -49,8 +49,13 @@ public sealed partial class HauptseiteViewModel : SeiteViewModel
   [RelayCommand]
   private void VerwaltungOeffnen()
   {
-    _navigation.Oeffnen(
-      new VerwaltungViewModel(_bestand, _ordner, _ladefehler, _navigation, _neuLaden));
+    _navigation.Oeffnen(new VerwaltungViewModel(_bestand, _ordner, _navigation, _neuLaden));
+  }
+
+  [RelayCommand]
+  private void SystemdatenOeffnen()
+  {
+    _navigation.Oeffnen(new SystemdatenViewModel(_bestand, _ordner, _ladefehler));
   }
 
   [RelayCommand]
@@ -64,7 +69,7 @@ public sealed partial class HauptseiteViewModel : SeiteViewModel
   {
     if (ladefehler != "")
     {
-      return "Die Daten konnten nicht geladen werden. Details unter Verwaltung.";
+      return "Die Daten konnten nicht geladen werden. Details unter Systemdaten.";
     }
 
     if (bestand == null || bestand.Meldungen.Count == 0)
@@ -75,7 +80,7 @@ public sealed partial class HauptseiteViewModel : SeiteViewModel
     var anzahl = bestand.Meldungen.Count;
     var fehler = bestand.Meldungen.Count(m => m.IstFehler);
     return fehler > 0
-      ? $"{anzahl} Meldungen beim Laden, davon {fehler} Fehler. Details unter Verwaltung."
-      : $"{anzahl} Hinweise beim Laden. Details unter Verwaltung.";
+      ? $"{anzahl} Meldungen beim Laden, davon {fehler} Fehler. Details unter Systemdaten."
+      : $"{anzahl} Hinweise beim Laden. Details unter Systemdaten.";
   }
 }

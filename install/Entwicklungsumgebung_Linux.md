@@ -381,6 +381,8 @@ Hinweise:
   README.md                   Funktionen, Datenstrukturen, Begruendungen
   ENTWICKLUNG.md              Stand, Konventionen, Arbeitsweise, ToDo
   APP_SYMBOL.md               Aufbau und Erzeugung des App-Symbols
+  DESIGN.md                   Entscheidungen, Farben und Masse der Oberflaeche
+  design/                     Design-Entwuerfe zum Anschauen im Browser
   install/                    diese Anleitung (Archive werden ignoriert)
     Zusatz_fuer_Gerit/        tatsaechlich ausgefuehrte Schritte (siehe unten)
   test/                       Skripte fuer Tests, Builds, Pruefungen

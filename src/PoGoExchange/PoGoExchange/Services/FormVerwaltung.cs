@@ -6,8 +6,9 @@ using System.Linq;
 namespace PoGoExchange.Services;
 
 // Ein waehlbares Pokemon (z.B. beim Anlegen einer eigenen Form)
-public sealed record PokemonZiel(Guid PokemonGuid, int DexNr, string Name)
+public sealed record PokemonZiel(Guid PokemonGuid, int DexNr, string Name) : IAuswahlZiel
 {
+  public string Text => Name;
   public string Anzeige => $"#{DexNr} {Name}";
 }
 

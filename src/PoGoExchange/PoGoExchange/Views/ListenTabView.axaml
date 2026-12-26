@@ -11,38 +11,69 @@
       <Setter Property="TextDecorations" Value="Strikethrough" />
     </Style>
     <Style Selector="TextBlock.fehlerhaft">
-      <Setter Property="Foreground" Value="Red" />
+      <Setter Property="Foreground" Value="{DynamicResource FehlerBrush}" />
+    </Style>
+
+    <!-- Die Karten stehen frei auf der Seite: Liste und Zeilen ohne eigene
+         Flaeche, "gedrueckt" zeigt die Karte selbst -->
+    <Style Selector="ListBox.karten">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="0" />
+    </Style>
+    <Style Selector="ListBox.karten ListBoxItem">
+      <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style Selector="ListBox.karten ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Border.karte">
+      <Setter Property="Margin" Value="0,0,0,8" />
+    </Style>
+    <Style Selector="ListBoxItem:pressed Border.karte">
+      <Setter Property="Background" Value="{DynamicResource RandBrush}" />
     </Style>
   </UserControl.Styles>
 
-  <DockPanel Margin="8">
-    <StackPanel DockPanel.Dock="Top" Spacing="4">
-      <StackPanel Orientation="Horizontal" Spacing="8">
-        <Button Content="+ Neu"
+  <DockPanel Margin="2,8">
+    <StackPanel DockPanel.Dock="Top" Spacing="8">
+      <!-- Ein Button allein bekommt die ganze Breite -->
+      <UniformGrid Rows="1" ColumnSpacing="8">
+        <Button Classes="accent"
+                Content="+ Neu"
                 Command="{Binding NeuCommand}"
+                HorizontalAlignment="Stretch"
                 IsVisible="{Binding HatNeu}" />
         <Button Content="+ Mehrere"
                 Command="{Binding MehrereCommand}"
+                HorizontalAlignment="Stretch"
                 IsVisible="{Binding HatMehrere}" />
-      </StackPanel>
+      </UniformGrid>
       <TextBlock Text="{Binding Rueckmeldung}"
                  IsVisible="{Binding HatRueckmeldung}"
-                 Foreground="Green"
+                 Foreground="{DynamicResource ErfolgBrush}"
                  TextWrapping="Wrap" />
-      <TextBlock Text="Suche (Name oder Dex-Nummer):" />
       <!-- Delay (ms): Liste erst neu aufbauen, wenn das Tippen kurz pausiert -->
-      <TextBox Text="{Binding Suchtext, Delay=200}" />
-      <views:RegionFilterView DataContext="{Binding RegionFilter}" />
+      <TextBox Text="{Binding Suchtext, Delay=200}"
+               PlaceholderText="Name oder Dex-Nummer" />
+      <ComboBox ItemsSource="{Binding RegionFilter.Regionen}"
+                SelectedIndex="{Binding RegionFilter.RegionIndex}"
+                HorizontalAlignment="Stretch" />
     </StackPanel>
 
     <StackPanel DockPanel.Dock="Top"
                 IsVisible="{Binding HatErledigtUmschalter}"
                 Spacing="4" Margin="0,8,0,0">
-      <StackPanel Orientation="Horizontal" Spacing="8">
-        <Button Content="{Binding ErledigtButtonText}"
+      <Grid ColumnDefinitions="Auto,8,*">
+        <Button Grid.Column="0"
+                Classes="klein"
+                Content="{Binding ErledigtButtonText}"
                 Command="{Binding ErledigtUmschaltenCommand}" />
-        <TextBlock Text="{Binding ErledigtStatus}" VerticalAlignment="Center" />
-      </StackPanel>
+        <TextBlock Grid.Column="2"
+                   Classes="leise"
+                   Text="{Binding ErledigtStatus}"
+                   VerticalAlignment="Center" />
+      </Grid>
       <StackPanel IsVisible="{Binding RueckfrageSichtbar}" Spacing="4">
         <TextBlock Text="Sollen jetzt auch die erledigten Eintr&#xE4;ge angezeigt werden?"
                    TextWrapping="Wrap" />
@@ -58,38 +89,66 @@
                IsVisible="{Binding IstLeer}"
                Margin="0,8,0,0" />
 
-    <ListBox ItemsSource="{Binding Zeilen}"
+    <ListBox Classes="karten"
+             ItemsSource="{Binding Zeilen}"
              SelectedItem="{Binding Ausgewaehlt}"
              Margin="0,8,0,0">
       <ListBox.DataTemplates>
         <DataTemplate DataType="vm:RegionKopf">
-          <TextBlock Text="{Binding Region}" FontWeight="Bold" Margin="0,8,0,0" />
+          <TextBlock Classes="gruppe" Text="{Binding Region}" Margin="0,4,0,8" />
         </DataTemplate>
-        <DataTemplate DataType="svc:AnzeigeZeile">
-          <!-- Button "erhalten" nur in "Suche ich" (HatErhalten), nicht bei
-               fehlerhaften Zeilen. Der innere Bereich bekommt die Liste
-               (ListenTabViewModel) als DataContext; CommandParameter ist die
-               Zeile (DataContext des ListBoxItem). -->
-          <Grid ColumnDefinitions="*,Auto">
-            <TextBlock Grid.Column="0"
-                       Text="{Binding Anzeige}"
-                       Classes.erledigt="{Binding Erledigt}"
-                       Classes.fehlerhaft="{Binding Fehlerhaft}"
-                       VerticalAlignment="Center"
-                       TextWrapping="Wrap" />
-            <Panel Grid.Column="1" IsVisible="{Binding !Fehlerhaft}">
-              <Panel x:DataType="vm:ListenTabViewModel"
-                     DataContext="{Binding $parent[ListBox].DataContext}"
-                     IsVisible="{Binding HatErhalten}">
-                <Button Content="erhalten"
-                        Margin="8,0,0,0"
-                        VerticalAlignment="Center"
-                        Command="{Binding ErhaltenCommand}"
-                        CommandParameter="{Binding $parent[ListBoxItem].DataContext}" />
+        <!-- Steht in langen Listen: moeglichst wenige Elemente je Karte, Marken
+             und Balken zeichnen sich selbst, KartenVorrat verwendet Karten wieder.
+             Nach Aenderungen auf dem S10 messen. -->
+        <views:KartenVorrat><DataTemplate DataType="svc:AnzeigeZeile">
+          <Border Classes="karte">
+            <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto,Auto">
+              <!-- Die beiden Run ohne Zwischenraum, sonst entsteht ein Leerzeichen -->
+              <TextBlock Grid.Row="0" Grid.Column="0"
+                         Classes.erledigt="{Binding Erledigt}"
+                         Classes.fehlerhaft="{Binding Fehlerhaft}"
+                         TextWrapping="Wrap"><Run Text="{Binding Nummer}"
+                   Foreground="{DynamicResource LeiseBrush}" /><Run Text="{Binding Titel}"
+                   FontWeight="Bold" /></TextBlock>
+              <TextBlock Grid.Row="0" Grid.Column="1"
+                         Classes="leise"
+                         Text="{Binding Fortschritt}"
+                         IsVisible="{Binding HatZiel}"
+                         Margin="8,1,0,0" />
+              <views:MarkenZeile Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
+                                 Marken="{Binding Marken}"
+                                 IsVisible="{Binding HatMarken}"
+                                 Flaeche="{DynamicResource MarkeBrush}"
+                                 Schrift="{DynamicResource MarkeTextBrush}"
+                                 Margin="0,3,0,0" />
+              <views:Fortschrittsbalken Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"
+                                        Stand="{Binding Stand}"
+                                        Ziel="{Binding Ziel}"
+                                        IsVisible="{Binding HatZiel}"
+                                        Leer="{DynamicResource RandBrush}"
+                                        Voll="{DynamicResource HauptBrush}"
+                                        Margin="0,7,0,0" />
+
+              <!-- Button "erhalten" nur in "Suche ich" (HatErhalten), nicht bei
+                   fehlerhaften Zeilen. Der innere Bereich bekommt die Liste
+                   (ListenTabViewModel) als DataContext; CommandParameter ist die
+                   Zeile (DataContext des ListBoxItem). -->
+              <Panel Grid.Row="0" Grid.Column="2" Grid.RowSpan="3"
+                     IsVisible="{Binding !Fehlerhaft}">
+                <Panel x:DataType="vm:ListenTabViewModel"
+                       DataContext="{Binding $parent[ListBox].DataContext}"
+                       IsVisible="{Binding HatErhalten}">
+                  <Button Classes="klein"
+                          Content="erhalten"
+                          Margin="12,0,0,0"
+                          VerticalAlignment="Center"
+                          Command="{Binding ErhaltenCommand}"
+                          CommandParameter="{Binding $parent[ListBoxItem].DataContext}" />
+                </Panel>
               </Panel>
-            </Panel>
-          </Grid>
-        </DataTemplate>
+            </Grid>
+          </Border>
+        </DataTemplate></views:KartenVorrat>
       </ListBox.DataTemplates>
     </ListBox>
   </DockPanel>

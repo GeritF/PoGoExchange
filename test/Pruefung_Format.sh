@@ -57,6 +57,14 @@ t=$(for f in $dateien; do
 done)
 melde "Nicht-ASCII" "$t"
 
+echo "=== Feste Schriftgroessen (nur .axaml, siehe Views/Schriftgroessen.cs) ==="
+t=$(for f in $dateien; do
+  case "$f" in *.axaml) ;; *) continue ;; esac
+  awk -v f="$f" '/FontSize="[0-9]/ || /Property="[A-Za-z.]*FontSize" +Value="[0-9]/ {
+    print "Feste Schriftgroesse: " f ":" FNR }' "$f"
+done)
+melde "Feste Schriftgroessen" "$t"
+
 echo "=== Ausgerichtete Folgezeilen nach Operator (nur .cs) ==="
 t=$(for f in $dateien; do
   case "$f" in *.cs) ;; *) continue ;; esac

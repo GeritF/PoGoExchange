@@ -1,5 +1,4 @@
 using PoGoExchange.Services;
-using System.IO.Compression;
 
 namespace PoGoExchange.Tests;
 
@@ -34,30 +33,18 @@ public class FensterlageTests : IDisposable
   }
 
   [Theory]
-  [InlineData("")]
-  [InlineData("Schluessel;Wert\r\nX;abc\r\nY;1\r\nBreite;400\r\nHoehe;800\r\n")]
-  [InlineData("Schluessel;Wert\r\nX;1\r\nY;1\r\nBreite;0\r\nHoehe;800\r\n")]
-  [InlineData("Schluessel;Wert\r\nX;1\r\nY;1\r\nBreite;NaN\r\nHoehe;800\r\n")]
-  public void Laden_UnbrauchbareDatei_LiefertNull(string inhalt)
+  [InlineData("", "1", "400", "800")]
+  [InlineData("abc", "1", "400", "800")]
+  [InlineData("1", "1", "0", "800")]
+  [InlineData("1", "1", "NaN", "800")]
+  public void Laden_UnbrauchbareWerte_LiefertNull(string x, string y, string breite, string hoehe)
   {
-    Directory.CreateDirectory(_ordner);
-    File.WriteAllText(Path.Combine(_ordner, Fensterlage.Datei), inhalt);
+    GeraeteEinstellungen.Setzen(
+      _ordner,
+      new Dictionary<string, string> {
+        ["FensterX"] = x, ["FensterY"] = y, ["FensterBreite"] = breite, ["FensterHoehe"] = hoehe
+      });
 
     Assert.Null(Fensterlage.Laden(_ordner));
-  }
-
-  [Fact]
-  public void Sicherung_EnthaeltFensterlageNicht()
-  {
-    new Fensterlage(1, 2, 400, 800, false).Speichern(_ordner);
-    File.WriteAllText(Path.Combine(_ordner, Dateinamen.Habe), "Guid\r\n");
-
-    Sicherungen.Anlegen(_ordner, Sicherungen.Zeitpunkt(DateTime.UtcNow));
-
-    var datei = Directory.GetFiles(_ordner, "*.zip", SearchOption.AllDirectories).Single();
-    using var zip = ZipFile.OpenRead(datei);
-    var namen = zip.Entries.Select(e => e.Name).ToList();
-    Assert.Contains(Dateinamen.Habe, namen);
-    Assert.DoesNotContain(Fensterlage.Datei, namen);
   }
 }

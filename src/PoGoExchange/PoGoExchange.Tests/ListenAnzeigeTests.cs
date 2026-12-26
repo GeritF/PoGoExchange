@@ -168,6 +168,47 @@ public class ListenAnzeigeTests
   }
 
   [Fact]
+  public void Karte_SucheTeiltTitelMarkenUndFortschritt()
+  {
+    var suche = Suche(_vulpixAlola, anzahl: 3, glueck: true, einsZuEins: true);
+    suche.KostuemAktiv = true;
+    suche.KostuemText = "Partyhut";
+
+    var zeile = ListenAnzeige.Suche(_katalog, [suche], [], false, "").Single().Zeilen.Single();
+
+    Assert.Equal("#37 ", zeile.Nummer);
+    Assert.Equal("Vulpix (Alola)", zeile.Titel);
+    Assert.Equal(["Shiny", "Kost\u00fcm: \"Partyhut\"", "Gl\u00fccks", "1:1"], zeile.Marken);
+    Assert.True(zeile.HatZiel);
+    Assert.Equal("0/3", zeile.Fortschritt);
+  }
+
+  [Fact]
+  public void Karte_FormBeliebigIstMarke()
+  {
+    var suche = Suche(_flabebeRot);
+    suche.FormGuid = Guid.Empty;
+
+    var zeile = ListenAnzeige.Suche(_katalog, [suche], [], false, "").Single().Zeilen.Single();
+
+    Assert.Equal("Flab\u00e9b\u00e9", zeile.Titel);
+    Assert.Equal(["Form (beliebig)", "Shiny"], zeile.Marken);
+  }
+
+  [Fact]
+  public void Karte_HabeMitAnzahl_OhneFortschritt()
+  {
+    var exemplar = Habe(_flabebeRot);
+    exemplar.Anzahl = 3;
+
+    var zeile = ListenAnzeige.Habe(_katalog, [exemplar], "").Single().Zeilen.Single();
+
+    Assert.Equal("3x #669 ", zeile.Nummer);
+    Assert.Equal("Flab\u00e9b\u00e9 Rot", zeile.Titel);
+    Assert.False(zeile.HatZiel);
+  }
+
+  [Fact]
   public void Habe_ZeigtAnzahlAbZwei()
   {
     var exemplar = new HabeEintrag

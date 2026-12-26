@@ -1,0 +1,37 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="using:PoGoExchange.Views"
+             x:Class="PoGoExchange.Views.MengenFeld">
+  <!-- Focusable="False": Plus und Minus wirken sofort, die Tastatur bleibt zu -->
+  <StackPanel Orientation="Horizontal" Spacing="4">
+    <RepeatButton x:Name="Minus"
+                  Content="&#x2212;"
+                  Click="MinusGeklickt"
+                  Focusable="False"
+                  Width="44"
+                  FontSize="{x:Static views:Schriftgroessen.Menge}"
+                  Padding="0"
+                  VerticalAlignment="Stretch"
+                  HorizontalContentAlignment="Center"
+                  VerticalContentAlignment="Center"
+                  AutomationProperties.Name="Weniger" />
+    <NumericUpDown Value="{Binding $parent[views:MengenFeld].Wert, Mode=TwoWay}"
+                   Minimum="{Binding $parent[views:MengenFeld].Minimum}"
+                   ShowButtonSpinner="False"
+                   Increment="1"
+                   FormatString="0"
+                   TextAlignment="Center"
+                   MinWidth="0"
+                   Width="64" />
+    <RepeatButton Content="+"
+                  Click="PlusGeklickt"
+                  Focusable="False"
+                  Width="44"
+                  FontSize="{x:Static views:Schriftgroessen.Menge}"
+                  Padding="0"
+                  VerticalAlignment="Stretch"
+                  HorizontalContentAlignment="Center"
+                  VerticalContentAlignment="Center"
+                  AutomationProperties.Name="Mehr" />
+  </StackPanel>
+</UserControl>

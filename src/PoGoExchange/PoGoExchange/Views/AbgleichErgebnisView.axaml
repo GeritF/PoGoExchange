@@ -11,7 +11,7 @@
       <Setter Property="Padding" Value="8,4" />
     </Style>
     <Style Selector="Border.treffer.pruefen">
-      <Setter Property="BorderBrush" Value="DarkOrange" />
+      <Setter Property="BorderBrush" Value="{DynamicResource WarnungBrush}" />
     </Style>
   </UserControl.Styles>
 
@@ -28,7 +28,7 @@
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:TrefferAbschnitt">
             <StackPanel Spacing="4" Margin="0,0,0,12">
-              <TextBlock Text="{Binding Titel}" FontWeight="Bold" FontSize="16" />
+              <TextBlock Classes="gruppe" Text="{Binding Titel}" />
               <ItemsControl ItemsSource="{Binding Treffer}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:TrefferAnzeige">
@@ -42,11 +42,12 @@
                                      TextWrapping="Wrap" />
                           <TextBlock Text="{Binding Zusatz}"
                                      IsVisible="{Binding HatZusatz}"
-                                     Foreground="DarkOrange"
+                                     Foreground="{DynamicResource WarnungBrush}"
                                      TextWrapping="Wrap" />
                         </StackPanel>
                         <!-- Nur in "1:1 passt exakt" und "Er hat, was ich suche" -->
                         <Button Grid.Column="1"
+                                Classes="klein"
                                 Content="erhalten"
                                 Margin="8,0,0,0"
                                 VerticalAlignment="Center"

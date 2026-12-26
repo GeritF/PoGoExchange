@@ -1,7 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:PoGoExchange.ViewModels"
-             xmlns:svc="using:PoGoExchange.Services"
              xmlns:views="using:PoGoExchange.Views"
              x:Class="PoGoExchange.Views.UeberNeuView"
              x:DataType="vm:UeberNeuViewModel">
@@ -10,42 +9,37 @@
     <Border DockPanel.Dock="Bottom"
             Padding="16,8"
             BorderThickness="0,1,0,0"
-            BorderBrush="Gray">
+            BorderBrush="{DynamicResource RandBrush}">
       <StackPanel Spacing="6">
         <TextBlock Text="{Binding AuswahlText}" FontWeight="Bold" TextWrapping="Wrap" />
-        <Button Content="Speichern"
+        <Button Classes="accent"
+                Content="Speichern"
                 Command="{Binding SpeichernCommand}"
                 HorizontalAlignment="Stretch"
                 HorizontalContentAlignment="Center" />
         <TextBlock Text="{Binding Meldung}"
                    IsVisible="{Binding HatMeldung}"
-                   Foreground="Red"
+                   Foreground="{DynamicResource FehlerBrush}"
                    TextWrapping="Wrap" />
       </StackPanel>
     </Border>
 
     <ScrollViewer>
       <StackPanel Margin="16" Spacing="8">
-        <TextBlock Text="Merkmale" FontWeight="Bold" />
+        <TextBlock Classes="gruppe" Text="Merkmale" />
         <views:ExemplarView DataContext="{Binding Merkmale}" />
 
-        <TextBlock Text="Pok&#xE9;mon und Form w&#xE4;hlen" FontWeight="Bold" Margin="0,12,0,0" />
-        <TextBlock Text="Suche (Name oder Dex-Nummer):" />
-        <TextBox Text="{Binding Suchtext, Delay=200}" />
+        <TextBlock Classes="gruppe" Text="Pok&#xE9;mon und Form w&#xE4;hlen" Margin="0,12,0,0" />
+        <TextBox Text="{Binding Suchtext, Delay=200}" PlaceholderText="Name oder Dex-Nummer" />
         <views:RegionFilterView DataContext="{Binding RegionFilter}" />
         <TextBlock Text="{Binding MehrHinweis}"
                    IsVisible="{Binding HatMehrHinweis}"
-                   Foreground="DarkOrange"
+                   Foreground="{DynamicResource WarnungBrush}"
                    TextWrapping="Wrap" />
 
-        <ListBox ItemsSource="{Binding Ziele}"
-                 SelectedItem="{Binding Auswahl}">
-          <ListBox.ItemTemplate>
-            <DataTemplate x:DataType="svc:FormZiel">
-              <TextBlock Text="{Binding Anzeige}" />
-            </DataTemplate>
-          </ListBox.ItemTemplate>
-        </ListBox>
+        <ListBox Classes="auswahl"
+                 ItemsSource="{Binding Ziele}"
+                 SelectedItem="{Binding Auswahl}" />
       </StackPanel>
     </ScrollViewer>
   </DockPanel>

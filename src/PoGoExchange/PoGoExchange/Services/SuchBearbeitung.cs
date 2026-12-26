@@ -19,6 +19,7 @@ public sealed record SuchZiel(
   int DexNr,
   string Text,
   ZielKategorie Kategorie)
+  : IAuswahlZiel
 {
   public bool FormBeliebig => FormGuid == Guid.Empty;
   public string Anzeige => $"#{DexNr} {Text}";

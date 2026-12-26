@@ -1,0 +1,33 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PoGoExchange.ViewModels"
+             x:Class="PoGoExchange.Views.SystemdatenView"
+             x:DataType="vm:SystemdatenViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="16" Spacing="12">
+      <!-- "Kopieren" gehoert zum Text darunter -->
+      <TextBlock Classes="gruppe" Text="Systeminformationen" />
+      <Button Content="Kopieren"
+              Command="{Binding KopierenCommand}"
+              HorizontalAlignment="Stretch" />
+      <TextBlock Text="{Binding Rueckmeldung}"
+                 IsVisible="{Binding HatRueckmeldung}"
+                 TextWrapping="Wrap" />
+      <Border Classes="karte">
+        <SelectableTextBlock Text="{Binding Status}" TextWrapping="Wrap" />
+      </Border>
+
+      <!-- Nur im Debug-Build auf Android -->
+      <StackPanel IsVisible="{Binding KannProtokollTeilen}" Spacing="12">
+        <TextBlock Classes="gruppe" Text="Diagnoseprotokoll" />
+        <Button Content="Diagnoseprotokoll teilen (nur Debug)"
+                Command="{Binding ProtokollTeilenCommand}"
+                HorizontalAlignment="Stretch" />
+        <TextBlock Text="{Binding ProtokollFehler}"
+                   IsVisible="{Binding HatProtokollFehler}"
+                   Foreground="{DynamicResource FehlerBrush}"
+                   TextWrapping="Wrap" />
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

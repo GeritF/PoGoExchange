@@ -1,36 +1,145 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:PoGoExchange.ViewModels"
+             xmlns:views="using:PoGoExchange.Views"
              x:Class="PoGoExchange.Views.HauptseiteView"
              x:DataType="vm:HauptseiteViewModel">
-  <!-- "Beenden" unten, abgesetzt von den uebrigen Buttons -->
+  <UserControl.Resources>
+    <!-- Motiv des App-Symbols mit eigenen Farben, siehe APP_SYMBOL.md -->
+    <DrawingImage x:Key="AppSymbol">
+      <DrawingGroup>
+        <GeometryDrawing Brush="#22304A">
+          <GeometryDrawing.Geometry>
+            <EllipseGeometry Center="54,54" RadiusX="34.75" RadiusY="34.75" />
+          </GeometryDrawing.Geometry>
+          <GeometryDrawing.Pen>
+            <Pen Brush="White" Thickness="2.5" />
+          </GeometryDrawing.Pen>
+        </GeometryDrawing>
+        <GeometryDrawing Brush="#4FC3B0"
+                         Geometry="M35 47.75A6 6 0 1 0 47 47.75A6 6 0 1 0 35 47.75Z" />
+        <GeometryDrawing Brush="#4FC3B0" Geometry="M31 66.25V64.25A10 9 0 0 1 51 64.25V66.25Z" />
+        <GeometryDrawing Brush="#FFB84D"
+                         Geometry="M61 47.75A6 6 0 1 0 73 47.75A6 6 0 1 0 61 47.75Z" />
+        <GeometryDrawing Brush="#FFB84D" Geometry="M57 66.25V64.25A10 9 0 0 1 77 64.25V66.25Z" />
+        <GeometryDrawing Geometry="M37 36Q54 25 69 34M71 72Q54 83 39 74">
+          <GeometryDrawing.Pen>
+            <Pen Brush="White" Thickness="4" LineCap="Round" />
+          </GeometryDrawing.Pen>
+        </GeometryDrawing>
+        <GeometryDrawing Brush="White" Geometry="M76.2 38.32L62.83 37.29L69 27Z" />
+        <GeometryDrawing Brush="White"
+                         Geometry="M48.1 30A5.4 5.4 0 1 0 58.9 30A5.4 5.4 0 1 0 48.1 30Z" />
+        <GeometryDrawing Brush="White" Geometry="M31.8 69.68L45.17 70.71L39 81Z" />
+        <GeometryDrawing Brush="White"
+                         Geometry="M49.1 78A5.4 5.4 0 1 0 59.9 78A5.4 5.4 0 1 0 49.1 78Z" />
+      </DrawingGroup>
+    </DrawingImage>
+  </UserControl.Resources>
+
+  <UserControl.Styles>
+    <!-- Kachel: Karte, unten schaut eine dunklere Kante hervor. Der Name
+         PART_ContentPresenter ist noetig, damit das Thema "gedrueckt" zeigt. -->
+    <Style Selector="Button.kachel">
+      <Setter Property="Height" Value="158" />
+      <Setter Property="Padding" Value="4" />
+      <Setter Property="CornerRadius" Value="20" />
+      <Setter Property="FontSize" Value="{x:Static views:Schriftgroessen.Gross}" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Padding="0,0,0,4"
+                  Background="{DynamicResource KanteBrush}"
+                  CornerRadius="{TemplateBinding CornerRadius}">
+            <ContentPresenter x:Name="PART_ContentPresenter"
+                              Padding="{TemplateBinding Padding}"
+                              Background="{TemplateBinding Background}"
+                              BorderBrush="{TemplateBinding BorderBrush}"
+                              BorderThickness="{TemplateBinding BorderThickness}"
+                              Content="{TemplateBinding Content}"
+                              CornerRadius="{TemplateBinding CornerRadius}"
+                              HorizontalContentAlignment="Center"
+                              VerticalContentAlignment="Center" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="Button.kachel StackPanel">
+      <Setter Property="Spacing" Value="12" />
+    </Style>
+    <Style Selector="Button.kachel TextBlock">
+      <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+    <!-- Liniensymbole, gezeichnet auf 24 x 24 Einheiten -->
+    <Style Selector="Button.kachel Viewbox">
+      <Setter Property="Width" Value="56" />
+      <Setter Property="Height" Value="56" />
+      <Setter Property="Margin" Value="8" />
+    </Style>
+    <Style Selector="Button.kachel Path">
+      <Setter Property="Width" Value="24" />
+      <Setter Property="Height" Value="24" />
+      <Setter Property="Stroke" Value="{DynamicResource HauptBrush}" />
+      <Setter Property="StrokeThickness" Value="1.8" />
+      <Setter Property="StrokeLineCap" Value="Round" />
+      <Setter Property="StrokeJoin" Value="Round" />
+    </Style>
+  </UserControl.Styles>
+
+  <!-- "Beenden" unten, abgesetzt von den Kacheln -->
   <DockPanel>
     <Button DockPanel.Dock="Bottom"
             Content="Beenden"
             Command="{Binding BeendenCommand}"
             HorizontalAlignment="Stretch"
-            HorizontalContentAlignment="Center"
-            VerticalContentAlignment="Center"
-            MinHeight="60"
-            Margin="16,24,16,16" />
+            Margin="16,8,16,16" />
     <ScrollViewer>
       <StackPanel Margin="16" Spacing="12">
         <TextBlock Text="{Binding Meldungshinweis}"
                    IsVisible="{Binding HatMeldungen}"
-                   Foreground="DarkOrange"
+                   Foreground="{DynamicResource WarnungBrush}"
                    TextWrapping="Wrap" />
-        <Button Content="Tauschlisten"
-                Command="{Binding TauschlistenOeffnenCommand}"
-                HorizontalAlignment="Stretch" MinHeight="60"
-                HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
-        <Button Content="Import/Export"
-                Command="{Binding ImportExportOeffnenCommand}"
-                HorizontalAlignment="Stretch" MinHeight="60"
-                HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
-        <Button Content="Verwaltung"
-                Command="{Binding VerwaltungOeffnenCommand}"
-                HorizontalAlignment="Stretch" MinHeight="60"
-                HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+        <Grid ColumnDefinitions="*,12,*" RowDefinitions="Auto,12,Auto">
+          <Button Grid.Row="0" Grid.Column="0"
+                  Classes="kachel"
+                  Command="{Binding TauschlistenOeffnenCommand}">
+            <StackPanel>
+              <Viewbox>
+                <Path Data="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" />
+              </Viewbox>
+              <TextBlock Text="Tauschlisten" />
+            </StackPanel>
+          </Button>
+          <Button Grid.Row="0" Grid.Column="2"
+                  Classes="kachel"
+                  Command="{Binding ImportExportOeffnenCommand}">
+            <StackPanel>
+              <Image Source="{StaticResource AppSymbol}" Width="72" Height="72" />
+              <TextBlock Text="Import/Export" />
+            </StackPanel>
+          </Button>
+          <Button Grid.Row="2" Grid.Column="0"
+                  Classes="kachel"
+                  Command="{Binding VerwaltungOeffnenCommand}">
+            <StackPanel>
+              <Viewbox>
+                <Path Data="M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4" />
+              </Viewbox>
+              <TextBlock Text="Verwaltung" />
+            </StackPanel>
+          </Button>
+          <Button Grid.Row="2" Grid.Column="2"
+                  Classes="kachel"
+                  Command="{Binding SystemdatenOeffnenCommand}">
+            <StackPanel>
+              <Viewbox>
+                <Path Data="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 11v5M12 7.5h.01" />
+              </Viewbox>
+              <TextBlock Text="Systemdaten" />
+            </StackPanel>
+          </Button>
+        </Grid>
       </StackPanel>
     </ScrollViewer>
   </DockPanel>

@@ -21,7 +21,34 @@ public sealed record AnzeigeZeile(
   // Anzahl wird ab 2 vorangestellt, z.B. "3x #4 Glumanda"
   public string Anzeige => Fehlerhaft
     ? Text
-    : (Anzahl > 1 ? $"{Anzahl}x " : "") + $"#{DexNr} {Text}{Zusatz}";
+    : Nummer + Text + Zusatz;
+
+  // Ab hier: Teile der Karte. Text und Anzeige bleiben fuer Sortierung und
+  // Diagnoseprotokoll.
+
+  // Vor dem Titel, z.B. "#4 " oder "3x #4 "
+  public string Nummer => Fehlerhaft
+    ? ""
+    : (Anzahl > 1 ? $"{Anzahl}x " : "") + $"#{DexNr} ";
+
+  // Name mit Form, z.B. "Vulpix (Alola)"; bei fehlerhaften Zeilen die Meldung
+  public string Titel { get; init; } = Text;
+
+  public IReadOnlyList<string> Marken { get; init; } = [];
+
+  public bool HatMarken => Marken.Count > 0;
+
+  // Fortschritt, nur in "Suche ich" (sonst Ziel 0)
+  public int Stand { get; init; }
+
+  public int Ziel { get; init; }
+
+  public bool HatZiel => Ziel > 0;
+
+  public string Fortschritt => HatZiel ? $"{Stand}/{Ziel}" : "";
+
+  // Ausgeschrieben fuer die einzelne Karte auf "Zeile bearbeiten"
+  public string FortschrittText => HatZiel ? $"{Stand} von {Ziel} erhalten" : "";
 }
 
 public sealed record AnzeigeGruppe(string Region, IReadOnlyList<AnzeigeZeile> Zeilen);
@@ -60,14 +87,7 @@ public static class ListenAnzeige
         continue;
       }
 
-      zeilen.Add(new AnzeigeZeile(
-        katalog.RegionZuDex(pokemon.DexNr),
-        pokemon.DexNr,
-        EintragText.Erzeugen(pokemon, form, zeile.Muster),
-        SuchZusatz(zeile),
-        erledigt,
-        false,
-        zeile.Muster));
+      zeilen.Add(Zeile(katalog, pokemon, form, zeile));
     }
 
     return Gruppieren(katalog, zeilen);
@@ -88,15 +108,7 @@ public static class ListenAnzeige
         continue;
       }
 
-      zeilen.Add(new AnzeigeZeile(
-        katalog.RegionZuDex(pokemon.DexNr),
-        pokemon.DexNr,
-        EintragText.Erzeugen(pokemon, form, eintrag),
-        Klammer(Bedingungen(eintrag.Glueck, eintrag.Hundert, false)),
-        false,
-        false,
-        Eintrag: eintrag,
-        Anzahl: eintrag.Anzahl));
+      zeilen.Add(Zeile(katalog, pokemon, form, eintrag));
     }
 
     return Gruppieren(katalog, zeilen);
@@ -117,17 +129,99 @@ public static class ListenAnzeige
         continue;
       }
 
-      zeilen.Add(new AnzeigeZeile(
-        katalog.RegionZuDex(pokemon.DexNr),
-        pokemon.DexNr,
-        EintragText.Erzeugen(pokemon, form, eintrag),
-        "",
-        false,
-        false,
-        Eintrag: eintrag));
+      zeilen.Add(Zeile(katalog, pokemon, form, eintrag));
     }
 
     return Gruppieren(katalog, zeilen);
+  }
+
+  // Einzelne Karte fuer die Seiten "Zeile bearbeiten", "Exemplar bearbeiten",
+  // "Eintrag bearbeiten" und "Entwickeln", gleicher Inhalt wie in der Liste
+  public static AnzeigeZeile Zeile(Katalog katalog, SuchZeile zeile)
+  {
+    var (pokemon, form) = Tauschliste.Aufloesen(katalog, zeile.Muster);
+    return Zeile(katalog, pokemon, form, zeile);
+  }
+
+  public static AnzeigeZeile Zeile(Katalog katalog, HabeEintrag eintrag)
+  {
+    var (pokemon, form) = Tauschliste.Aufloesen(katalog, eintrag);
+    return Zeile(katalog, pokemon, form, eintrag);
+  }
+
+  public static AnzeigeZeile Zeile(Katalog katalog, UeberEintrag eintrag)
+  {
+    var (pokemon, form) = Tauschliste.Aufloesen(katalog, eintrag);
+    return Zeile(katalog, pokemon, form, eintrag);
+  }
+
+  private static AnzeigeZeile Zeile(
+    Katalog katalog,
+    Pokemon pokemon,
+    PokemonForm? form,
+    SuchZeile zeile)
+  {
+    var muster = zeile.Muster;
+    return new AnzeigeZeile(
+      katalog.RegionZuDex(pokemon.DexNr),
+      pokemon.DexNr,
+      EintragText.Erzeugen(pokemon, form, muster),
+      SuchZusatz(zeile),
+      zeile.Offen == 0,
+      false,
+      muster)
+    {
+      Titel = EintragText.Titel(pokemon, form),
+      Marken =
+      [
+        .. EintragText.Marken(form, muster),
+        .. Bedingungen(muster.Glueck, muster.Hundert, muster.EinsZuEins)
+      ],
+      Stand = zeile.Erledigt,
+      Ziel = zeile.Ziel
+    };
+  }
+
+  private static AnzeigeZeile Zeile(
+    Katalog katalog,
+    Pokemon pokemon,
+    PokemonForm? form,
+    HabeEintrag eintrag)
+  {
+    var bedingungen = Bedingungen(eintrag.Glueck, eintrag.Hundert, false);
+    return new AnzeigeZeile(
+      katalog.RegionZuDex(pokemon.DexNr),
+      pokemon.DexNr,
+      EintragText.Erzeugen(pokemon, form, eintrag),
+      Klammer(bedingungen),
+      false,
+      false,
+      Eintrag: eintrag,
+      Anzahl: eintrag.Anzahl)
+    {
+      Titel = EintragText.Titel(pokemon, form),
+      Marken = [.. EintragText.Marken(form, eintrag), .. bedingungen]
+    };
+  }
+
+  private static AnzeigeZeile Zeile(
+    Katalog katalog,
+    Pokemon pokemon,
+    PokemonForm? form,
+    UeberEintrag eintrag)
+  {
+    return new AnzeigeZeile(
+      katalog.RegionZuDex(pokemon.DexNr),
+      pokemon.DexNr,
+      EintragText.Erzeugen(pokemon, form, eintrag),
+      "",
+      false,
+      false,
+      Eintrag: eintrag)
+    {
+      Titel = EintragText.Titel(pokemon, form),
+      Marken = EintragText.Marken(form, eintrag)
+    };
   }
 
   // Leerer Filter passt immer. Zahl (auch mit #) = Dex-Nummer, sonst Teil des Namens.

@@ -75,9 +75,10 @@ Stand: 2026-12-25, 562 Tests gruen (Debug).
 
 ### Bauschritt 4 (umgesetzt)
 
-- Seite "Import/Export" mit den Registerkarten "Meine Tauschliste"
-  (erzeugen, anzeigen, kopieren) und "Fremde Liste abgleichen" (einfuegen,
-  abgleichen); Ergebnisseite "Abgleich" mit "Er:/Ich:"-Darstellung.
+- Seite "Import/Export" mit den Registerkarten "Meine Liste" (erzeugen,
+  anzeigen, kopieren) und "Abgleichen" (fremde Liste einfuegen, abgleichen);
+  kurze Namen, damit auf dem S10 alle drei nebeneinander passen.
+  Ergebnisseite "Abgleich" mit "Er:/Ich:"-Darstellung.
 - Tauschlisten-Format: "1:1" und "fehlt" nach Region, "Abzugeben:" ohne
   Region gesammelt am Ende hinter einer Trennlinie.
 - Die fremde Liste wird nicht gespeichert.
@@ -235,16 +236,38 @@ Stand: 2026-12-25, 562 Tests gruen (Debug).
   Ueberschrift "Kopf- und Fusszeilen der Tauschliste").
 - Seiten mit Pokemon-Auswahl: fester Speichern-Bereich unten (Gerit:
   Variante ohne begrenzte Listenhoehe, kein Scrollen im Scrollen).
+- Hauptseite: vier gleich grosse Kacheln (`Button.kachel` in
+  `HauptseiteView`), "Beenden" fest unten.
 - Verwaltung gruppiert (Sicherungen | eigene Daten | Kopf-/Fusszeilen |
-  Systeminformationen mit "Kopieren" direkt ueber dem Text), Buttons volle
-  Breite; Systeminformationen mit Nutzdaten-Version und Zaehlern. Hauptseite:
-  "Beenden" fest unten, so hoch wie die anderen. Grosse Buttons zentriert.
+  Darstellung), Buttons volle Breite.
+- Eigene Seite "Systemdaten" (`SystemdatenViewModel`): Systeminformationen mit
+  Nutzdaten-Version, Zaehlern und Lademeldungen, "Kopieren" direkt ueber dem
+  Text; Diagnoseprotokoll nur im Debug-Build auf Android.
 - Merkmals-Haken im 2x2-Raster; "Glueck" heisst "Gluecks"; in der Oberflaeche
   heisst es "Merkmale" statt "Anforderungen" (Klassennamen bleiben).
 - Angezeigte Texte schreiben "Pokemon" mit Akzent (im Code `\u00e9` bzw.
   `&#xE9;`);
   Bezeichner, Dateinamen, der CSV-Wert `Pokemon` in `schreibweisen.csv` und
   die Dokumente bleiben bei "Pokemon".
+- Farben und Formen stehen zentral in `Stile/Farben.axaml` und
+  `Stile/Formen.axaml` (siehe `DESIGN.md`). Seiten verwenden keine festen
+  Farben. Hauptbutton einer Seite: `Classes="accent"`, kleiner Button:
+  `Classes="klein"`.
+- Schriftgroessen stehen nur in `Views/Schriftgroessen.cs` (Konstanten, in XAML
+  ueber `x:Static`; ein Tippfehler faellt beim Bauen auf).
+  Gruppenueberschrift: `Classes="gruppe"`, zurueckhaltender Text:
+  `Classes="leise"`.
+- Auswahl eines Pokemon oder einer Form: `ListBox` mit `Classes="auswahl"`, die
+  Eintraege erfuellen `IAuswahlZiel`; Stil und Vorlage stehen in `Formen.axaml`.
+- Die Seiten zum Bearbeiten und "Entwickeln" zeigen oben `EintragKarte`; den
+  Inhalt liefert `ListenAnzeige.Zeile`, wie in der Liste.
+- Tauschlisten: eine Karte je Eintrag (`ListenTabView`). Titel, Marken und
+  Fortschritt liefert `ListenAnzeige`; `MarkenZeile` und `Fortschrittsbalken`
+  sind je ein selbst gezeichnetes Element, um beim Scrollen Zeit zu sparen.
+  Avalonia 12.1.6 baut Karten beim Scrollen laufend neu (auf dem S10 Haenger
+  bis 423 ms); deshalb verwendet `KartenVorrat` sie wieder.
+- Zeichendaten (`Path`, `Geometry`) prueft der Build nicht: Bei einem Fehler
+  bleibt die ganze Seite leer. Nach Aenderungen die Seite ansehen.
 
 ### Tauschtext: Gluecks/100er, zusammengefasste Zeilen, Formgruppen (eingebaut)
 
@@ -292,7 +315,7 @@ Stand: 2026-12-25, 562 Tests gruen (Debug).
 
 ### Teilen auf Android (eingebaut)
 
-- Import/Export > "Meine Tauschliste": Button "Teilen" (ohne Punkte) neben
+- Import/Export > "Meine Liste": Button "Teilen" (ohne Punkte) neben
   "Kopieren", nur auf Android. Avalonia hat keine eigene Teilen-Funktion
   (nur `ILauncher` zum Oeffnen von URIs und Dateien); deshalb Android-Intent
   `ACTION_SEND` mit `text/plain` ueber `Intent.CreateChooser` in
@@ -330,6 +353,24 @@ Stand: 2026-12-25, 562 Tests gruen (Debug).
   | Shiny anhaken ("+ Neu")         | unter 100 ms  | 123-150 ms           |
 
   Gefuehlt laeuft die App auf beiden Geraeten fluessig, auch beim Scrollen.
+- **Nach dem Design-Umbau** (2026-12-26, Galaxy S10, gleiche Listen):
+
+  | Aktion                       | vor den Karten | Karten    | mit `KartenVorrat` |
+  |------------------------------|----------------|-----------|--------------------|
+  | App-Start gesamt             | ca. 2,8 s      | ca. 2,7 s | ca. 2,7 s          |
+  | Tauschlisten, erstes Oeffnen | 465 ms         | 688 ms    | 627 ms             |
+  | Tauschlisten, danach         | 254-299 ms     | 256-286 ms| 259-284 ms         |
+  | Scrollen, laengster Haenger  | unter 100 ms   | 423 ms    | 301 ms             |
+
+  Die Spalte "vor den Karten" enthaelt schon Farben und Kacheln; gescrollt
+  wurde dort nur "Suche ich". Mit `KartenVorrat` lief das Scrollen fuer Gerit
+  fluessig. Das erste Oeffnen bleibt langsamer als vorher.
+
+  Endstand mit zentralen Schriftgroessen und Karten in den Auswahllisten: erstes
+  Oeffnen der Tauschlisten 717 und 719 ms (zwei Starts), danach 266-276 ms.
+  Die rund 90 ms mehr beim ersten Oeffnen sind nicht untersucht. "Zeile
+  bearbeiten" 502 ms, danach 268-348 ms; "Neuer Sucheintrag" beim ersten
+  Oeffnen 485 ms, Scrollen in der Auswahl ohne Haenger ab 100 ms.
 - **Massstab fuer den Umbau:** das S10. Vorschlag (noch nicht von Gerit
   bestaetigt): Tauschlisten dort nach dem ersten Oeffnen unter 300 ms; nach
   jedem groesseren Umbauschritt messen.
@@ -339,12 +380,17 @@ Stand: 2026-12-25, 562 Tests gruen (Debug).
   Kaltstart die App vorher in den Android-Einstellungen beenden
   ("Stopp erzwingen").
 
-### Fensterposition auf dem Desktop (eingebaut)
+### Einstellungen des Geraets (eingebaut)
 
-- Position, Groesse und "maximiert" stehen in `fenster.csv`
-  (`Services/Fensterlage.cs`), bewusst nicht in `einstellungen.csv`: Sie
-  gehoeren zum Geraet und nicht in Sicherung und Exportpaket. Entwickelt
-  unter Windows; unter Linux noch nicht erprobt.
+- `geraet.csv` (`Services/GeraeteEinstellungen.cs`), bewusst getrennt von
+  `einstellungen.csv`: Die Werte gehoeren zum Geraet und nicht in Sicherung
+  und Exportpaket. Weitere solche Werte kommen als neue Schluessel hinzu.
+- Desktop: Position, Groesse und "maximiert" (`Services/Fensterlage.cs`).
+  Das fruehere `fenster.csv` wird nicht mehr gelesen und kann weg.
+- Darstellung hell, dunkel oder wie das System (`Services/DarstellungsWahl.cs`,
+  Auswahl in der Verwaltung). `App.axaml.cs` setzt sie vor dem ersten Fenster
+  und stellt `AppActions.DarstellungAnwenden` bereit. Der Startbildschirm von
+  Android folgt weiter dem System, weil er vor der App erscheint.
 
 ### Bildschirmtastatur (eingebaut)
 
@@ -523,8 +569,8 @@ sollen nicht erneut vorgeschlagen werden, ausser Gerit fragt danach.
   ```
 
 - Pruefung: `test/Pruefung_Format.sh` meldet zu lange Zeilen, fehlende
-  Klammern, BOM, Einrueckung, Nicht-ASCII-Zeichen und ausgerichtete
-  Folgezeilen.
+  Klammern, BOM, Einrueckung, Nicht-ASCII-Zeichen, feste Schriftgroessen und
+  ausgerichtete Folgezeilen.
 
 ### Architektur
 
@@ -645,8 +691,14 @@ sollen nicht erneut vorgeschlagen werden, ausser Gerit fragt danach.
 - **CSV mit Komma gespeichert** (z.B. LibreOffice): Wird jetzt gesperrt
   statt "repariert". Wiederherstellung aus der `.bak_N`, die vor der ersten
   Aenderung entstand.
-- **NumericUpDown:** Ein versehentlicher Klick auf "Pfeil runter" setzt 0;
-  deshalb die Rueckfrage bei Anzahl 0.
+- **NumericUpDown:** Der erste Klick auf die Pfeile holt nur den Fokus ins
+  Textfeld, eine Einstellung dagegen gibt es nicht (Avalonia 12.1.6). Fuer
+  Mengen deshalb `Views/MengenFeld` mit eigenen Minus- und Plus-Buttons
+  verwenden. Ein versehentlicher Klick auf Minus kann 0 setzen; deshalb die
+  Rueckfrage bei Anzahl 0.
+- **Eigene Farben fuer Hell** in `Stile/Farben.axaml` stehen unter dem
+  Schluessel `Default`, nicht `Light`: Mit `Light` blieb die Markierung in
+  Listen blau (Avalonia 12.1.6).
 - **Test-Hilfsmethoden fuer Rohzeilen** muessen neue Spalten mitfuehren,
   sonst landen Werte in der falschen Spalte. Auch `CsvSpeicherTests` nutzt
   `PokemonMap` als Beispiel: Neue Spalten in Maps aendern dort die erwartete
@@ -833,21 +885,10 @@ sollen nicht erneut vorgeschlagen werden, ausser Gerit fragt danach.
 
 ### Als Naechstes
 
-- **Design ueberarbeiten** (Farben, Schriften, Abstaende, einheitlicher
-  Stil). Es gilt "Performance vor Schoen" (siehe "Performance"). Vorschlag
-  fuer die Reihenfolge: zentrale Farben und Stile, dann die Hauptseite mit
-  Kacheln, zuletzt die Listenzeilen. Von Gerit noch zu entscheiden:
-  Stilrichtung (ruhig und modern oder verspielt) und hell, dunkel oder nach
-  Systemeinstellung.
-  Wichtig: Die Stile sollen ressourcenschonend bleiben, kein
-  Komponentenpaket, das das Projekt stark vergroessert (z.B. auf 100 MB).
-  **Bereits erledigt** (Aufbau und Bedienung, siehe "Seitenrahmen und Design
-  (eingebaut)"): gemeinsamer Seitenrahmen (Ueberschrift oben fett und
-  zentriert, "Zurueck" unten), fester Speichern-Bereich auf den
-  Auswahlseiten, gruppierte Verwaltung, Buttons ueber die volle Breite und
-  zentriert, "Beenden" unten, Merkmals-Haken im 2x2-Raster, Bildschirmtastatur.
-  **Noch offen:** das eigentliche Aussehen (bisher Standard-Fluent-Thema ohne
-  eigene Farben und Stile), am besten zentral als Stile statt je Seite.
+- Derzeit keine Punkte. Der Design-Umbau ist eingebaut (siehe "Seitenrahmen und
+  Design"). Weiter gilt "Performance vor Schoen": Stile ressourcenschonend
+  halten, kein Komponentenpaket, das das Projekt stark vergroessert (z.B. auf
+  100 MB).
 
 ### Spaeter
 

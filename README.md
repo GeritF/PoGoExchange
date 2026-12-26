@@ -94,15 +94,15 @@ Die Hauptseite fuehrt ueber Kacheln zu den Bereichen:
   importieren (Registerkarte "Eigene Listen")
 - **Verwaltung**: Buttons ueber die volle Breite, durch Linien gruppiert:
   "Sicherungen" | "Eigene Pokemon", "Eigene Formen", "Eigene
-  Shiny-Freischaltungen" | "Kopf- und Fusszeilen der Tauschliste". Darunter
-  die **Systeminformationen** mit "Kopieren" direkt ueber dem Text:
-  Datenordner, Nutzdaten-Version, Anzahl der Pokemon (mit eigenen), eigene
-  Pokemon, eigene Formen, Shiny-Freischaltungen, Zeilen der Listen (bei "Habe
-  ich" auch Exemplare), letzte Aenderung und Lademeldungen.
+  Shiny-Freischaltungen" | "Kopf- und Fusszeilen der Tauschliste" | Auswahl
+  **Darstellung** ("Wie das System", "Hell", "Dunkel"; wirkt sofort)
+- **Systemdaten**: die **Systeminformationen** mit "Kopieren" direkt ueber dem
+  Text: Datenordner, Nutzdaten-Version, Anzahl der Pokemon (mit eigenen),
+  eigene Pokemon, eigene Formen, Shiny-Freischaltungen, Zeilen der Listen (bei
+  "Habe ich" auch Exemplare), letzte Aenderung und Lademeldungen
 - **Beenden**, fest am unteren Rand.
 
-Grosse Buttons (Hauptseite, Verwaltung) sind horizontal und vertikal
-zentriert. Angezeigte Texte schreiben "Pokemon" mit Akzent (e mit Akut); diese
+Angezeigte Texte schreiben "Pokemon" mit Akzent (e mit Akut); diese
 Dokumentation und der Code bleiben bei ASCII ("Pokemon").
 
 In allen Listen gilt:
@@ -121,8 +121,11 @@ In allen Listen gilt:
 - Eintraege, die nicht zu den Nutzdaten passen (z.B. unbekanntes Pokemon),
   stehen in einer eigenen Gruppe "Fehlerhafte Eintraege" am Ende.
 - Gab es beim Laden Meldungen, weist eine Hinweisleiste darauf hin.
-- In "Habe ich" steht vor Zeilen mit mehreren gleichen Exemplaren die
-  Anzahl, z.B. `3x #4 Glumanda - Shiny [Gluecks]`.
+- In den drei Tauschlisten steht jeder Eintrag auf einer eigenen Karte: oben
+  Dex-Nummer und Name mit Form und Region, z.B. `#37 Vulpix (Alola)`, darunter
+  die uebrigen Merkmale als kleine Marken ("Shiny", "100er").
+- In "Habe ich" steht bei mehreren gleichen Exemplaren die Anzahl davor, z.B.
+  `3x #4 Glumanda`.
 
 Suchfeld und Region gibt es genauso auf allen Seiten, auf denen ein Pokemon
 oder eine Form gewaehlt wird: "Neuer Sucheintrag", "Neues Exemplar",
@@ -145,8 +148,8 @@ dort "+ Neu" und das Oeffnen; die Hinweisleiste nennt den Grund.
 In "Suche ich" zusaetzlich:
 
 - Neben "+ Neu" gibt es "+ Mehrere" (siehe "Mehrere auf einmal suchen").
-- Jede Zeile zeigt ihre Bedingungen in eckigen Klammern (Gluecks, 100er, 1:1)
-  und den Fortschritt, z.B. `#4 Glumanda - Shiny [Gluecks, 1:1] (1/3)`.
+- Auch die Bedingungen (Gluecks, 100er, 1:1) stehen als Marken auf der Karte.
+  Den Fortschritt zeigen eine Angabe wie `1/3` und ein Balken.
 - Vollstaendig erledigte Zeilen sind ausgeblendet. Der Button "Erledigte
   anzeigen" blendet sie nach einer Rueckfrage ein; sie erscheinen dann blass
   und durchgestrichen. Ein Hinweis zeigt jeweils, ob erledigte Zeilen
@@ -235,7 +238,7 @@ Fortschritt in "Suche ich":
 - Der Fortschritt wird nicht gespeichert, sondern aus "Habe ich" berechnet:
   Summe der Anzahlen aller passenden Zeilen, hoechstens die gesuchte Anzahl.
   Die gesuchte Anzahl selbst aendert sich dadurch nicht. Bei 7
-  passenden Exemplaren und 5 gesuchten zeigt die Zeile `(5/5)`.
+  passenden Exemplaren und 5 gesuchten zeigt die Zeile `5/5`.
 - Ein Exemplar zaehlt in **jeder** Zeile, deren Anforderungen es erfuellt.
   Beispiel: Gesucht werden "5x Glumanda Shiny" und "1x Glumanda Shiny
   [100er]". Ein Shiny-100er ergibt `(1/5)` und `(1/1)`.
@@ -293,7 +296,8 @@ und keine Zeilenumbrueche enthalten.
 ## Zeile in "Suche ich" bearbeiten
 
 Antippen einer Zeile oeffnet sie (der Button "erhalten" rechts an der Zeile
-oeffnet dagegen direkt "Erhalten", siehe dort):
+oeffnet dagegen direkt "Erhalten", siehe dort). Oben steht dieselbe Karte wie
+in der Liste, mit Marken, Balken und dem Fortschritt, z.B. "1 von 3 erhalten":
 
 - **Merkmale aendern** (Button "Merkmale uebernehmen") gilt fuer die Zeile.
   Pokemon und Form lassen sich nicht aendern; dafuer wird eine neue Zeile
@@ -307,7 +311,7 @@ oeffnet dagegen direkt "Erhalten", siehe dort):
   mindestens 1 ist.
 - **Anzahl 0** entfernt die Zeile, aber erst nach der Rueckfrage "Anzahl 0
   entfernt die Zeile vollstaendig. Wirklich loeschen?". Ein versehentlicher
-  Klick auf "Pfeil runter" loescht so nichts. Bei "Nein" springt das
+  Klick auf den Minus-Button loescht so nichts. Bei "Nein" springt das
   Eingabefeld auf die gespeicherte Anzahl zurueck.
 - **Loeschen**: Der Button zeigt nur den Hinweis "Setze die Anzahl auf 0, um
   die Zeile zu loeschen". So ist eindeutig, dass die ganze Zeile entfernt
@@ -596,7 +600,7 @@ Antippen einer Zeile in "Habe ich" oeffnet "Exemplar bearbeiten":
 
 ## Tauschliste erstellen
 
-Unter "Import/Export", Registerkarte "Meine Tauschliste", erzeugt das
+Unter "Import/Export", Registerkarte "Meine Liste", erzeugt das
 Programm beim Oeffnen eine Tauschliste als Text. Der Button "Kopieren" legt
 sie in die Zwischenablage, z.B. zum Einfuegen in einen Messenger. Auf Android
 gibt es daneben **"Teilen"**: Er oeffnet das Teilen-Menue des Systems (z.B.
@@ -688,7 +692,7 @@ Fehler gemeldet.
 
 ## Tauschlisten anderer Spieler abgleichen
 
-Unter "Import/Export", Registerkarte "Fremde Liste abgleichen", wird eine
+Unter "Import/Export", Registerkarte "Abgleichen", wird eine
 fremde Tauschliste in das Textfeld eingefuegt (Button "Einfuegen" aus der
 Zwischenablage oder direkt ins Feld) und mit "Abgleichen" einmalig mit den
 eigenen Listen verglichen. Sie wird nicht gespeichert, weil sie beim
@@ -895,9 +899,10 @@ Beim ersten Start legt das Programm dort leere Dateien mit Kopfzeile an
 (`habe_ich.csv`, `suche_ich.csv`, `habe_ich_ueber.csv`, `eigene_formen.csv`).
 Jede Aenderung wird sofort gespeichert.
 
-Auf dem Desktop (Linux, Windows) merkt sich das Programm ausserdem Position
-und Groesse des Fensters in `fenster.csv`. Wird die Datei geloescht, startet
-das Fenster wieder in der Standardgroesse.
+Einstellungen, die nur fuer dieses Geraet gelten, stehen in `geraet.csv`: die
+gewaehlte Darstellung (hell, dunkel oder wie das System) und auf dem Desktop
+Position und Groesse des Fensters. Wird die Datei geloescht, gelten wieder die
+Vorgaben.
 
 Unter Android erfolgt der Zugriff von aussen ueber Export und Import (siehe
 "Abgleich zwischen Geraeten").
@@ -1308,23 +1313,26 @@ Mehrzeilige Werte stehen in Anfuehrungszeichen, wie in CSV ueblich. Fehlt
 die Datei, wird sie beim Start leer mit Kopfzeile angelegt; fehlende
 Schluessel gelten als leer.
 
-### fenster.csv
+### geraet.csv
 
-Letzte Lage des Fensters als Schluessel-Wert-Paare, nur auf dem Desktop.
-Geschrieben beim Schliessen des Fensters.
+Einstellungen dieses Geraets als Schluessel-Wert-Paare. Die Fensterwerte gibt
+es nur auf dem Desktop, geschrieben beim Schliessen des Fensters; die
+Darstellung wird beim Umstellen geschrieben.
 
-| Schluessel | Inhalt                                                    |
-|------------|-----------------------------------------------------------|
-| X, Y       | Position in Bildschirmpixeln                              |
-| Breite     | Breite in Avalonia-Einheiten                              |
-| Hoehe      | Hoehe in Avalonia-Einheiten                               |
-| Maximiert  | `0` / `1`; bei `1` gelten die uebrigen Werte fuer die Lage im Normalzustand |
+| Schluessel        | Inhalt                                             |
+|-------------------|----------------------------------------------------|
+| Darstellung       | `System`, `Hell` oder `Dunkel`                     |
+| FensterX, FensterY | Position in Bildschirmpixeln                      |
+| FensterBreite     | Breite in Avalonia-Einheiten                       |
+| FensterHoehe      | Hoehe in Avalonia-Einheiten                        |
+| FensterMaximiert  | `0` / `1`; bei `1` gelten die uebrigen Werte fuer die Lage im Normalzustand |
 
 Die Datei gehoert zum Geraet, nicht zu den Daten des Spielers: Sie ist weder
 in Sicherungen noch im Exportpaket enthalten, und das Speichern zaehlt nicht
-als `LetzteAenderung`. Fehlt sie oder ist sie unlesbar, gilt die Standardlage,
-ohne Meldung. Liegt die Position ausserhalb aller Bildschirme (z.B. zweiter
-Bildschirm abgesteckt), wird nur die Groesse uebernommen.
+als `LetzteAenderung`. Fehlt sie oder ist sie unlesbar, gelten Standardlage und
+Darstellung des Systems, ohne Meldung. Liegt die Position ausserhalb aller
+Bildschirme (z.B. zweiter Bildschirm abgesteckt), wird nur die Groesse
+uebernommen.
 
 ## Exportpaket (ZIP)
 
@@ -1974,7 +1982,7 @@ zugeordnet werden koennen.
 ## Plattformen
 
 - Desktop (Linux, Windows): Das Programm wird regulaer beendet. Position und
-  Groesse des Fensters bleiben erhalten (`fenster.csv`).
+  Groesse des Fensters bleiben erhalten (`geraet.csv`).
 - Android: "Beenden" schliesst die App und entfernt sie aus der Liste der
   zuletzt genutzten Apps. Den Prozess selbst darf Android noch eine Weile im
   Speicher halten. Da Android eine App jederzeit beenden kann, werden alle
@@ -2002,6 +2010,7 @@ zugeordnet werden koennen.
 - Die Einrichtung der Entwicklungsumgebung steht in
   `install/Entwicklungsumgebung_Linux.md`.
 - Aufbau und Erzeugung des App-Symbols beschreibt `APP_SYMBOL.md`.
+- Entscheidungen, Farben und Masse der Oberflaeche beschreibt `DESIGN.md`.
 - Die Fachlogik (Ordner `Models` und `Services`) ist unabhaengig von der
   Oberflaeche und wird im Projekt `PoGoExchange.Tests` mit xUnit getestet.
 - `test/Test_XUnit.sh` fuehrt alle Tests aus und zeigt eine Auswertung pro
@@ -2130,7 +2139,7 @@ zugeordnet werden koennen.
   mindestens 100 ms nicht reagiert, und schreibt das mit Klicks, Eingaben und
   Startzeiten nach `ruckler.log` im Datenordner (bei jedem Start neu). Das
   Protokoll enthaelt Eingaben im Klartext. Auf Android laesst es sich im
-  Debug-Build unter Verwaltung > "Diagnoseprotokoll teilen (nur Debug)" als
+  Debug-Build unter Systemdaten > "Diagnoseprotokoll teilen (nur Debug)" als
   Datei weitergeben. Einzelheiten und Messwerte stehen in `ENTWICKLUNG.md`.
 - Die Suchfelder geben ihren Text mit `Delay=200` an das ViewModel weiter.
   Neue Seiten mit Suchfeld sollten das ebenso machen, sonst wird die Liste

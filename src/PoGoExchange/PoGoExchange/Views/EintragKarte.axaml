@@ -1,0 +1,33 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:svc="using:PoGoExchange.Services"
+             xmlns:views="using:PoGoExchange.Views"
+             x:Class="PoGoExchange.Views.EintragKarte"
+             x:DataType="svc:AnzeigeZeile">
+  <!-- Einzelne Karte oben auf den Seiten zum Bearbeiten und Entwickeln. Die
+       Karten der Listen stehen in ListenTabView (dort zaehlt jedes Element). -->
+  <Border Classes="karte">
+    <StackPanel>
+      <!-- Die beiden Run ohne Zwischenraum, sonst entsteht ein Leerzeichen -->
+      <TextBlock FontSize="{x:Static views:Schriftgroessen.Gross}"
+                 TextWrapping="Wrap"><Run Text="{Binding Nummer}"
+           Foreground="{DynamicResource LeiseBrush}" /><Run Text="{Binding Titel}"
+           FontWeight="Bold" /></TextBlock>
+      <views:MarkenZeile Marken="{Binding Marken}"
+                         IsVisible="{Binding HatMarken}"
+                         Flaeche="{DynamicResource MarkeBrush}"
+                         Schrift="{DynamicResource MarkeTextBrush}"
+                         Margin="0,4,0,0" />
+      <TextBlock Classes="leise"
+                 Text="{Binding FortschrittText}"
+                 IsVisible="{Binding HatZiel}"
+                 Margin="0,6,0,0" />
+      <views:Fortschrittsbalken Stand="{Binding Stand}"
+                                Ziel="{Binding Ziel}"
+                                IsVisible="{Binding HatZiel}"
+                                Leer="{DynamicResource RandBrush}"
+                                Voll="{DynamicResource HauptBrush}"
+                                Margin="0,7,0,0" />
+    </StackPanel>
+  </Border>
+</UserControl>

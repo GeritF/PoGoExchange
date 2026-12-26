@@ -27,14 +27,15 @@ public sealed partial class HabeZeileViewModel : SeiteViewModel
     _geaendert = geaendert;
     Merkmale.Uebernehmen(zeile);
     Anzahl = zeile.Anzahl;
-    Auffrischen();
+    Karte = ListenAnzeige.Zeile(bestand.Katalog, zeile);
   }
 
   public override string Titel => "Exemplar bearbeiten";
 
   public ExemplarViewModel Merkmale { get; } = new();
 
-  [ObservableProperty] private string _kopf = "";
+  // Karte oben auf der Seite, wie in der Liste
+  [ObservableProperty] private AnzeigeZeile _karte;
 
   [ObservableProperty] private decimal? _anzahl;
 
@@ -109,7 +110,7 @@ public sealed partial class HabeZeileViewModel : SeiteViewModel
     HabeBearbeitung.AnzahlSetzen(_bestand.Habe, _zeile, anzahl);
     if (Speichern("Gespeichert"))
     {
-      Auffrischen();
+      Karte = ListenAnzeige.Zeile(_bestand.Katalog, _zeile);
       Meldung = "Gespeichert";
     }
   }
@@ -163,7 +164,7 @@ public sealed partial class HabeZeileViewModel : SeiteViewModel
 
     Merkmale.Uebernehmen(_zeile);
     Anzahl = _zeile.Anzahl;
-    Auffrischen();
+    Karte = ListenAnzeige.Zeile(_bestand.Katalog, _zeile);
     Meldung = "Gespeichert";
   }
 
@@ -179,12 +180,5 @@ public sealed partial class HabeZeileViewModel : SeiteViewModel
     }
 
     return true;
-  }
-
-  private void Auffrischen()
-  {
-    var (pokemon, form) = Tauschliste.Aufloesen(_bestand.Katalog, _zeile);
-    var anzahl = _zeile.Anzahl > 1 ? $"{_zeile.Anzahl}x " : "";
-    Kopf = $"{anzahl}#{pokemon.DexNr} {EintragText.Erzeugen(pokemon, form, _zeile)}";
   }
 }

@@ -1,3 +1,4 @@
+using PoGoExchange.Services;
 using System;
 using System.Threading.Tasks;
 
@@ -7,6 +8,9 @@ public static class AppActions
 {
   // Wird vom jeweiligen Plattformprojekt gesetzt
   public static Action? CloseApp { get; set; }
+
+  // Helles oder dunkles Aussehen sofort anwenden; wird von App gesetzt
+  public static Action<Darstellung>? DarstellungAnwenden { get; set; }
 
   // Text in die Zwischenablage kopieren; wird von der Oberflaeche (MainView) gesetzt
   public static Func<string, Task>? InZwischenablageKopieren { get; set; }

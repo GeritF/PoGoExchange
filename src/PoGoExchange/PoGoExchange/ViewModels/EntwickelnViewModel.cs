@@ -43,8 +43,7 @@ public sealed partial class EntwickelnViewModel : SeiteViewModel
     _zeile = zeile;
     _fertig = fertig;
 
-    var (pokemon, form) = Tauschliste.Aufloesen(bestand.Katalog, zeile);
-    Kopf = $"#{pokemon.DexNr} {EintragText.Erzeugen(pokemon, form, zeile)}";
+    Karte = ListenAnzeige.Zeile(bestand.Katalog, zeile);
     AnzahlHinweis = zeile.Anzahl > 1
       ? $"Es wird 1 von {zeile.Anzahl} Exemplaren entwickelt."
       : "";
@@ -55,7 +54,8 @@ public sealed partial class EntwickelnViewModel : SeiteViewModel
 
   public override string Titel => "Entwickeln";
 
-  public string Kopf { get; }
+  // Karte oben auf der Seite, wie in der Liste
+  public AnzeigeZeile Karte { get; }
 
   public string AnzahlHinweis { get; }
 

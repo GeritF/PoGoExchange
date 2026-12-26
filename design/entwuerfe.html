@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<!-- Design-Entwuerfe zum Anschauen im Browser. Entscheidungen und Farben: ../DESIGN.md -->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PoGoExchange: Design-Entw&uuml;rfe</title>
+<style>
+* { box-sizing: border-box; margin: 0; }
+body { font: 15px/1.4 Roboto, "Segoe UI", sans-serif; background: #dfe3e9; color: #1b2434;
+  padding: 24px 20px 60px; }
+h1 { font-size: 24px; }
+h2 { font-size: 20px; margin: 40px 0 4px; }
+.info { max-width: 80ch; margin-top: 6px; color: #414c60; }
+.reihe { display: grid; grid-template-columns: repeat(4, 372px); gap: 20px; margin-top: 14px;
+  overflow-x: auto; padding-bottom: 10px; }
+.name { font-weight: 600; margin-bottom: 8px; }
+
+/* Farben, wie in DESIGN.md */
+.neutral.hell { --bg:#f4f6f9; --kopf:#f4f6f9; --kopftext:#1b2638; --strich:#d3dae4;
+  --karte:#ffffff; --rand:#d3dae4; --kante:#c3ccd8; --text:#1b2638; --leise:#566277;
+  --haupt:#1b7568; --aufhaupt:#ffffff; --marke:#e3f2ef; --markentext:#155e53; }
+.neutral.dunkel { --bg:#11161f; --kopf:#11161f; --kopftext:#e8ecf3; --strich:#354156;
+  --karte:#1c2431; --rand:#354156; --kante:#0a0e15; --text:#e8ecf3; --leise:#a3aec0;
+  --haupt:#4fc3b0; --aufhaupt:#0f1a24; --marke:#1d3b3b; --markentext:#8ce0d2; }
+.farbig.hell { --bg:#e6f5f2; --kopf:#22304a; --kopftext:#ffffff; --strich:#ffb84d;
+  --karte:#ffffff; --rand:#bcdcd6; --kante:#a5d2c9; --text:#1b2638; --leise:#566277;
+  --haupt:#1b7568; --aufhaupt:#ffffff; --marke:#ffe7c2; --markentext:#633a00; }
+.farbig.dunkel { --bg:#17213a; --kopf:#0f172b; --kopftext:#ffffff; --strich:#ffb84d;
+  --karte:#24345a; --rand:#40547f; --kante:#0f172b; --text:#e8ecf3; --leise:#b3bfd8;
+  --haupt:#4fc3b0; --aufhaupt:#0f1a24; --marke:#ffb84d; --markentext:#3b2300; }
+
+.handy { width: 372px; height: 752px; border-radius: 26px; overflow: hidden; display: flex;
+  flex-direction: column; background: var(--bg); color: var(--text); border: 6px solid #0b0e14; }
+.kopf { background: var(--kopf); color: var(--kopftext); text-align: center; font-weight: 700;
+  font-size: 20px; padding: 14px 10px 12px; border-bottom: 1px solid var(--strich); }
+.farbig .kopf { border-bottom-width: 4px; }
+.inhalt { flex: 1; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px;
+  overflow: hidden; }
+.fuss { padding: 10px 14px 14px; }
+.knopf { display: flex; align-items: center; justify-content: center; min-height: 44px;
+  padding: 0 12px; font-weight: 600; background: var(--karte); border: 1px solid var(--rand);
+  border-radius: 10px; text-align: center; }
+.haupt { background: var(--haupt); color: var(--aufhaupt); border-color: var(--haupt); }
+.klein { min-height: 38px; font-size: 13.5px; white-space: nowrap; flex: none; }
+.zeile { display: flex; gap: 8px; align-items: center; }
+.voll { flex: 1; min-width: 0; }
+.feld { min-height: 42px; border: 1px solid var(--rand); background: var(--karte);
+  border-radius: 10px; padding: 0 12px; display: flex; align-items: center;
+  justify-content: space-between; color: var(--leise); }
+.feld.wert { color: var(--text); }
+.leise { color: var(--leise); font-size: 13px; }
+.gruppe { font-weight: 700; font-size: 16px; margin-top: 2px; }
+
+/* Hauptseite */
+.kacheln { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.kachel { height: 158px; border-radius: 20px; background: var(--karte);
+  border: 1px solid var(--rand); border-bottom: 5px solid var(--kante); display: flex;
+  flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  font-size: 17px; font-weight: 700; }
+.kachel svg { width: 72px; height: 72px; color: var(--haupt); }
+.kachel .bild { padding: 8px; }
+
+/* Tauschlisten */
+.reiter { display: flex; border-bottom: 1px solid var(--rand); }
+.reiter span { flex: 1; text-align: center; padding: 7px 0 9px; color: var(--leise);
+  font-weight: 600; font-size: 15px; white-space: nowrap; }
+.reiter .aktiv { color: var(--haupt); box-shadow: inset 0 -3px var(--haupt); }
+.karte { background: var(--karte); border: 1px solid var(--rand); border-radius: 14px;
+  padding: 9px 12px; }
+.eintrag { display: flex; align-items: center; gap: 12px; }
+.nr { color: var(--leise); font-weight: 400; }
+.marken { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+.marke { font-size: 12px; font-weight: 600; background: var(--marke); color: var(--markentext);
+  border-radius: 6px; padding: 1px 7px; }
+.balken { height: 5px; border-radius: 3px; background: var(--rand); margin-top: 7px; }
+.balken i { display: block; height: 100%; border-radius: 3px; background: var(--haupt); }
+
+/* Zeile bearbeiten */
+.haken { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.haken span { display: flex; align-items: center; gap: 8px; }
+.kasten { width: 22px; height: 22px; border: 2px solid var(--leise); border-radius: 6px;
+  display: inline-grid; place-items: center; font: 700 14px/1 sans-serif; }
+.an .kasten { background: var(--haupt); border-color: var(--haupt); color: var(--aufhaupt); }
+.menge { display: flex; gap: 4px; }
+.menge b { display: grid; place-items: center; width: 48px; }
+.menge .knopf { width: 44px; padding: 0; font-size: 20px; }
+.linie { height: 1px; background: var(--rand); margin: 2px 0; }
+.text { font-size: 13.5px; line-height: 1.55; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<h1>PoGoExchange: Design-Entw&uuml;rfe</h1>
+<p class="info">Aufbau und Formen sind &uuml;berall gleich, nur die Farben unterscheiden sich:
+<b>Neutral</b> oder <b>Farbig</b>, jeweils hell und dunkel. Eintr&auml;ge und Zahlen sind
+erfunden, die Buttons nur gezeichnet.</p>
+
+<h2>Hauptseite</h2>
+<div class="reihe" data-seite="haupt"></div>
+<h2>Tauschlisten</h2>
+<div class="reihe" data-seite="liste"></div>
+<h2>Zeile bearbeiten</h2>
+<p class="info">Gek&uuml;rzt: Kost&uuml;m, Hintergrund und L&ouml;schen folgen beim Scrollen.</p>
+<div class="reihe" data-seite="zeile"></div>
+<h2>Verwaltung</h2>
+<div class="reihe" data-seite="verwaltung"></div>
+<h2>Systemdaten</h2>
+<div class="reihe" data-seite="system"></div>
+
+<script>
+const strich = d => `<svg class="bild" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+  stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="${d}"/></svg>`;
+const liste = strich('M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01');
+const regler = strich('M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4');
+const info = strich('M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 11v5M12 7.5h.01');
+// Motiv des App-Symbols, siehe ../APP_SYMBOL.md
+const symbol = `<svg viewBox="17 17 74 74" aria-hidden="true">
+  <circle cx="54" cy="54" r="34.75" fill="#22304A" stroke="#fff" stroke-width="2.5"/>
+  <g fill="#4FC3B0"><circle cx="41" cy="47.75" r="6"/>
+    <path d="M31 66.25V64.25A10 9 0 0 1 51 64.25V66.25Z"/></g>
+  <g fill="#FFB84D"><circle cx="67" cy="47.75" r="6"/>
+    <path d="M57 66.25V64.25A10 9 0 0 1 77 64.25V66.25Z"/></g>
+  <g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round">
+    <path d="M37 36Q54 25 69 34"/><path d="M71 72Q54 83 39 74"/></g>
+  <g fill="#fff"><path d="M76.2 38.32L62.83 37.29L69 27Z"/><circle cx="53.5" cy="30" r="5.4"/>
+    <path d="M31.8 69.68L45.17 70.71L39 81Z"/><circle cx="54.5" cy="78" r="5.4"/></g></svg>`;
+
+const kopf = t => `<div class="kopf">${t}</div>`;
+const knopf = t => `<div class="knopf">${t}</div>`;
+const zurueck = `<div class="fuss">${knopf('&lt; Zur\u00fcck')}</div>`;
+const marken = m => `<div class="marken">${m.map(x => `<span class="marke">${x}</span>`).join('')}
+  </div>`;
+const balken = (ist, soll) =>
+  `<div class="balken"><i style="width:${100 * ist / soll}%"></i></div>`;
+const auswahl = (name, wert) => `<div class="zeile"><span style="width:92px">${name}</span>
+  <div class="feld wert voll">${wert} <span>\u25be</span></div></div>`;
+const haken = (name, an) => `<span class="${an ? 'an' : ''}"><i class="kasten">${an ? '\u2713' : ''}
+  </i>${name}</span>`;
+const eintrag = (nr, name, m, ist, soll) => `<div class="karte eintrag"><div class="voll">
+  <div class="zeile"><b class="voll"><span class="nr">#${nr}</span> ${name}</b>
+    <span class="leise">${ist}/${soll}</span></div>${marken(m)}${balken(ist, soll)}</div>
+  <div class="knopf klein">erhalten</div></div>`;
+
+const seiten = {
+  haupt: kopf('PoGoExchange') + `<div class="inhalt"><div class="kacheln">
+      <div class="kachel">${liste}Tauschlisten</div>
+      <div class="kachel">${symbol}Import/Export</div>
+      <div class="kachel">${regler}Verwaltung</div>
+      <div class="kachel">${info}Systemdaten</div>
+    </div></div><div class="fuss">${knopf('Beenden')}</div>`,
+
+  liste: kopf('Tauschlisten') + `<div class="inhalt">
+    <div class="reiter"><span class="aktiv">Suche ich</span><span>Habe ich</span>
+      <span>Habe ich \u00fcber</span></div>
+    <div class="zeile"><div class="knopf haupt voll">+ Neu</div>
+      <div class="knopf voll">+ Mehrere</div></div>
+    <div class="feld">Name oder Dex-Nummer</div>
+    <div class="feld wert">Alle Regionen <span>\u25be</span></div>
+    <div class="zeile"><div class="knopf klein">Erledigte anzeigen</div>
+      <span class="leise">Erledigte werden nicht angezeigt</span></div>
+    <div class="gruppe">Kanto</div>
+    ${eintrag(4, 'Glumanda', ['Shiny', 'Gl\u00fccks', '1:1'], 1, 3)}
+    ${eintrag(37, 'Vulpix (Alola)', ['100er'], 0, 1)}
+    ${eintrag(133, 'Evoli', ['Shiny'], 5, 8)}
+    </div>` + zurueck,
+
+  zeile: kopf('Zeile bearbeiten') + `<div class="inhalt">
+    <div class="karte"><b style="font-size:17px"><span class="nr">#4</span> Glumanda</b>
+      ${marken(['Shiny', 'Gl\u00fccks', '1:1'])}
+      <div class="leise" style="margin-top:6px">1 von 3 erhalten</div>${balken(1, 3)}</div>
+    <div class="knopf haupt">Erhalten</div>
+    <div class="gruppe">Merkmale</div>
+    ${auswahl('Geschlecht', 'egal')}${auswahl('Dynamax', 'egal')}
+    <div class="haken">${haken('Shiny', 1)}${haken('Gl\u00fccks', 1)}${haken('100er', 0)}
+      ${haken('1:1 m\u00f6glich', 1)}</div>
+    ${knopf('Merkmale \u00fcbernehmen')}
+    <div class="gruppe">Anzahl</div>
+    <div class="zeile"><div class="menge">${knopf('\u2212')}<b>3</b>${knopf('+')}</div>
+      <div class="knopf voll">Anzahl \u00fcbernehmen</div></div>
+    </div>` + zurueck,
+
+  verwaltung: kopf('Verwaltung') + `<div class="inhalt">
+    ${knopf('Sicherungen')}<div class="linie"></div>
+    ${knopf('Eigene Pok\u00e9mon')}${knopf('Eigene Formen')}
+    ${knopf('Eigene Shiny-Freischaltungen')}<div class="linie"></div>
+    ${knopf('Kopf- und Fu\u00dfzeilen der Tauschliste')}<div class="linie"></div>
+    ${auswahl('Darstellung', 'Wie das System')}</div>` + zurueck,
+
+  system: kopf('Systemdaten') + `<div class="inhalt">
+    <div class="gruppe">Systeminformationen</div>
+    ${knopf('Kopieren')}
+    <div class="karte text">Datenordner: /data/user/0/...<br>Nutzdaten-Version: 2026-11-27<br>
+      Pok\u00e9mon (mit eigenen): 1026<br>Eigene Pok\u00e9mon: 1<br>Eigene Formen: 2<br>
+      Shiny-Freischaltungen: 3<br>Habe ich: 210 Zeilen, 245 Exemplare<br>
+      Suche ich: 120 Zeilen<br>Habe ich \u00fcber: 64<br>
+      Letzte \u00c4nderung: 2026-12-26 09:15:00 (UTC)<br>Meldungen: keine</div>
+    <div class="gruppe">Diagnoseprotokoll</div>
+    ${knopf('Diagnoseprotokoll teilen (nur Debug)')}</div>` + zurueck
+};
+
+const varianten = [
+  ['neutral', 'hell', 'Neutral, hell'], ['neutral', 'dunkel', 'Neutral, dunkel'],
+  ['farbig', 'hell', 'Farbig, hell'], ['farbig', 'dunkel', 'Farbig, dunkel']];
+document.querySelectorAll('.reihe').forEach(reihe => {
+  reihe.innerHTML = varianten.map(([farbe, ton, name]) => `<div><div class="name">${name}</div>
+    <div class="handy ${farbe} ${ton}">${seiten[reihe.dataset.seite]}</div></div>`).join('');
+});
+</script>
+</body>
+</html>

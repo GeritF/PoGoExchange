@@ -1,7 +1,10 @@
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Styling;
 using PoGoExchange.Diagnose;
+using PoGoExchange.Services;
 using PoGoExchange.ViewModels;
 using PoGoExchange.Views;
 
@@ -26,6 +29,14 @@ public partial class App : Application
   public override void OnFrameworkInitializationCompleted()
   {
     DiagnoseProtokoll.Abschnitt("Avalonia fertig einrichten");
+    AppActions.DarstellungAnwenden = DarstellungAnwenden;
+    if (!Design.IsDesignMode)
+    {
+      // Vor dem ersten Fenster, damit es nicht kurz im falschen Thema erscheint
+      DarstellungAnwenden(DarstellungsWahl.Laden(Datenordner.Standard()));
+      DiagnoseProtokoll.Abschnitt("Darstellung laden");
+    }
+
     if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
     {
       AppActions.CloseApp = () => desktop.Shutdown();
@@ -52,5 +63,16 @@ public partial class App : Application
     }
 
     base.OnFrameworkInitializationCompleted();
+  }
+
+  // Default folgt dem System, auch wenn dort im Betrieb umgeschaltet wird
+  private void DarstellungAnwenden(Darstellung darstellung)
+  {
+    RequestedThemeVariant = darstellung switch
+    {
+      Darstellung.Hell => ThemeVariant.Light,
+      Darstellung.Dunkel => ThemeVariant.Dark,
+      _ => ThemeVariant.Default
+    };
   }
 }

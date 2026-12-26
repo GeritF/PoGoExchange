@@ -4,7 +4,7 @@
              x:Class="PoGoExchange.Views.VerwaltungView"
              x:DataType="vm:VerwaltungViewModel">
   <UserControl.Styles>
-    <!-- Buttons ueber die volle Breite, wie auf der Hauptseite -->
+    <!-- Buttons ueber die volle Breite -->
     <Style Selector="Button.voll">
       <Setter Property="HorizontalAlignment" Value="Stretch" />
       <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -14,7 +14,7 @@
     <!-- Trennlinie zwischen den Gruppen -->
     <Style Selector="Border.trenner">
       <Setter Property="Height" Value="1" />
-      <Setter Property="Background" Value="Gray" />
+      <Setter Property="Background" Value="{DynamicResource RandBrush}" />
       <Setter Property="Margin" Value="0,4" />
     </Style>
   </UserControl.Styles>
@@ -53,21 +53,17 @@
 
       <Border Classes="trenner" IsVisible="{Binding HatEigeneFormen}" />
 
-      <!-- Systeminformationen; "Kopieren" gehoert zum Text darunter -->
-      <TextBlock Text="Systeminformationen" FontWeight="Bold" />
-      <Button Classes="voll"
-              Content="Kopieren"
-              Command="{Binding KopierenCommand}" />
-      <Button Classes="voll"
-              Content="Diagnoseprotokoll teilen (nur Debug)"
-              Command="{Binding ProtokollTeilenCommand}"
-              IsVisible="{Binding KannProtokollTeilen}" />
-      <TextBlock Text="{Binding Rueckmeldung}"
-                 IsVisible="{Binding HatRueckmeldung}"
+      <!-- Hell, dunkel oder wie das System; gilt nur fuer dieses Geraet -->
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <TextBlock Text="Darstellung:" VerticalAlignment="Center" Width="100" />
+        <ComboBox ItemsSource="{Binding DarstellungAuswahl}"
+                  SelectedIndex="{Binding DarstellungIndex}"
+                  MinWidth="180" />
+      </StackPanel>
+      <TextBlock Text="{Binding DarstellungFehler}"
+                 IsVisible="{Binding HatDarstellungFehler}"
+                 Foreground="{DynamicResource FehlerBrush}"
                  TextWrapping="Wrap" />
-      <Border BorderThickness="1" BorderBrush="Gray" Padding="8">
-        <SelectableTextBlock Text="{Binding Status}" TextWrapping="Wrap" />
-      </Border>
-    </StackPanel>
+</StackPanel>
   </ScrollViewer>
 </UserControl>

@@ -22,7 +22,7 @@ public sealed partial class TauschlistenTexteViewModel : SeiteViewModel
 
   public string Erklaerung =>
     "Diese Texte stehen vor bzw. nach deiner Tauschliste (Import/Export, " +
-    "Meine Tauschliste), z.B. Trainername und Freundescode. Leere Texte entfallen.";
+    "Meine Liste), z.B. Trainername und Freundescode. Leere Texte entfallen.";
 
   // Zeilen mit Aufzaehlungszeichen liest der Import als Eintrag
   public string Hinweis =>

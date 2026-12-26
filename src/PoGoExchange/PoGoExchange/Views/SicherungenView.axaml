@@ -9,18 +9,17 @@
         Sicherungen enthalten die pers&#xF6;nlichen Listen und eigenen Formen.
         Alte Sicherungen werden automatisch aufger&#xE4;umt.
       </TextBlock>
-      <StackPanel Orientation="Horizontal" Spacing="8">
-        <Button Content="Jetzt sichern"
-                Command="{Binding JetztSichernCommand}" />
-        <TextBlock Text="{Binding Meldung}"
-                   IsVisible="{Binding HatMeldung}"
-                   VerticalAlignment="Center"
-                   TextWrapping="Wrap" />
-      </StackPanel>
+      <Button Classes="accent"
+              Content="Jetzt sichern"
+              Command="{Binding JetztSichernCommand}"
+              HorizontalAlignment="Stretch" />
+      <TextBlock Text="{Binding Meldung}"
+                 IsVisible="{Binding HatMeldung}"
+                 TextWrapping="Wrap" />
 
       <StackPanel IsVisible="{Binding RueckfrageSichtbar}" Spacing="4">
         <TextBlock Text="{Binding RueckfrageText}"
-                   Foreground="Red"
+                   Foreground="{DynamicResource FehlerBrush}"
                    TextWrapping="Wrap" />
         <StackPanel Orientation="Horizontal" Spacing="8">
           <Button Content="Ja, wiederherstellen"
@@ -30,7 +29,7 @@
         </StackPanel>
       </StackPanel>
 
-      <TextBlock Text="Vorhandene Sicherungen" FontWeight="Bold" Margin="0,12,0,0" />
+      <TextBlock Classes="gruppe" Text="Vorhandene Sicherungen" Margin="0,12,0,0" />
       <TextBlock Text="Noch keine Sicherungen vorhanden."
                  IsVisible="{Binding KeineVorhanden}" />
       <ItemsControl ItemsSource="{Binding Liste}">
@@ -40,7 +39,8 @@
               <TextBlock Text="{Binding Text}"
                          VerticalAlignment="Center"
                          MinWidth="160" />
-              <Button Content="Wiederherstellen"
+              <Button Classes="klein"
+                      Content="Wiederherstellen"
                       Command="{Binding WiederherstellenCommand}" />
             </StackPanel>
           </DataTemplate>

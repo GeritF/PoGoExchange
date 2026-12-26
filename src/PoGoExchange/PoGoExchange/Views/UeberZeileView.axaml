@@ -6,16 +6,17 @@
              x:DataType="vm:UeberZeileViewModel">
   <ScrollViewer>
     <StackPanel Margin="16" Spacing="8">
-      <TextBlock Text="{Binding Kopf}" FontSize="18" TextWrapping="Wrap" />
+      <views:EintragKarte DataContext="{Binding Karte}" />
       <TextBlock Text="{Binding Meldung}"
                  IsVisible="{Binding HatMeldung}"
-                 Foreground="Green"
+                 Foreground="{DynamicResource ErfolgBrush}"
                  TextWrapping="Wrap" />
 
-      <TextBlock Text="Merkmale" FontWeight="Bold" Margin="0,12,0,0" />
+      <TextBlock Classes="gruppe" Text="Merkmale" Margin="0,12,0,0" />
       <views:ExemplarView DataContext="{Binding Merkmale}" />
       <Button Content="Merkmale &#xFC;bernehmen"
-              Command="{Binding MerkmaleUebernehmenCommand}" />
+              Command="{Binding MerkmaleUebernehmenCommand}"
+              HorizontalAlignment="Stretch" />
 
       <StackPanel IsVisible="{Binding KonfliktSichtbar}" Spacing="4">
         <TextBlock Text="Diesen Eintrag gibt es bereits. Zusammenf&#xFC;hren?"
@@ -28,10 +29,11 @@
 
       <Button Content="L&#xF6;schen"
               Command="{Binding LoeschenCommand}"
+              HorizontalAlignment="Stretch"
               Margin="0,12,0,0" />
       <StackPanel IsVisible="{Binding LoeschRueckfrageSichtbar}" Spacing="4">
         <TextBlock Text="Diesen Eintrag wirklich l&#xF6;schen?"
-                   Foreground="Red"
+                   Foreground="{DynamicResource FehlerBrush}"
                    TextWrapping="Wrap" />
         <StackPanel Orientation="Horizontal" Spacing="8">
           <Button Content="Ja, l&#xF6;schen" Command="{Binding LoeschenJaCommand}" />

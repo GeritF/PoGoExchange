@@ -1,7 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:PoGoExchange.ViewModels"
-             xmlns:svc="using:PoGoExchange.Services"
              xmlns:views="using:PoGoExchange.Views"
              x:Class="PoGoExchange.Views.EigeneFormView"
              x:DataType="vm:EigeneFormViewModel">
@@ -10,68 +9,64 @@
     <Border DockPanel.Dock="Bottom"
             Padding="16,8"
             BorderThickness="0,1,0,0"
-            BorderBrush="Gray">
+            BorderBrush="{DynamicResource RandBrush}">
       <StackPanel Spacing="6">
-        <Button Content="Speichern"
+        <Button Classes="accent"
+                Content="Speichern"
                 Command="{Binding SpeichernCommand}"
                 HorizontalAlignment="Stretch"
                 HorizontalContentAlignment="Center" />
         <TextBlock Text="{Binding Meldung}"
                    IsVisible="{Binding HatMeldung}"
-                   Foreground="Red"
+                   Foreground="{DynamicResource FehlerBrush}"
                    TextWrapping="Wrap" />
       </StackPanel>
     </Border>
 
     <ScrollViewer>
       <StackPanel Margin="16" Spacing="8">
-        <TextBlock Text="{Binding Kopf}"
-                   IsVisible="{Binding HatKopf}"
-                   FontSize="18"
-                   TextWrapping="Wrap" />
+        <Border Classes="karte" IsVisible="{Binding HatKopf}">
+          <TextBlock Text="{Binding Kopf}"
+                     FontSize="{x:Static views:Schriftgroessen.Gross}"
+                     FontWeight="Bold"
+                     TextWrapping="Wrap" />
+        </Border>
         <TextBlock Text="Diese Form ist archiviert und kann nicht neu ausgew&#xE4;hlt werden."
                    IsVisible="{Binding Archiviert}"
                    TextWrapping="Wrap" />
 
         <StackPanel IsVisible="{Binding PokemonWaehlbar}" Spacing="8">
-          <TextBlock Text="Pok&#xE9;mon w&#xE4;hlen" FontWeight="Bold" />
-          <TextBlock Text="Suche (Name oder Dex-Nummer):" />
-          <TextBox Text="{Binding Suchtext, Delay=200}" />
+          <TextBlock Classes="gruppe" Text="Pok&#xE9;mon w&#xE4;hlen" />
+          <TextBox Text="{Binding Suchtext, Delay=200}" PlaceholderText="Name oder Dex-Nummer" />
           <views:RegionFilterView DataContext="{Binding RegionFilter}" />
           <TextBlock Text="{Binding MehrHinweis}"
                      IsVisible="{Binding HatMehrHinweis}"
-                     Foreground="DarkOrange"
+                     Foreground="{DynamicResource WarnungBrush}"
                      TextWrapping="Wrap" />
-          <ListBox ItemsSource="{Binding Ziele}"
-                   SelectedItem="{Binding Auswahl}">
-            <ListBox.ItemTemplate>
-              <DataTemplate x:DataType="svc:PokemonZiel">
-                <TextBlock Text="{Binding Anzeige}" />
-              </DataTemplate>
-            </ListBox.ItemTemplate>
-          </ListBox>
+          <ListBox Classes="auswahl"
+                   ItemsSource="{Binding Ziele}"
+                   SelectedItem="{Binding Auswahl}" />
           <TextBlock Text="{Binding AuswahlText}"
                      FontWeight="Bold"
                      TextWrapping="Wrap" />
         </StackPanel>
 
-        <TextBlock Text="Form" FontWeight="Bold" Margin="0,12,0,0" />
-        <StackPanel Orientation="Horizontal" Spacing="8">
-          <TextBlock Text="Form-Text:" VerticalAlignment="Center" Width="100" />
-          <TextBox Text="{Binding FormText}" MinWidth="150" />
-        </StackPanel>
-        <TextBlock Text="leer = Grundform; z.B. &quot;Rot&quot;, &quot;XL&quot; oder &quot;?&quot;"
-                   Opacity="0.6"
-                   TextWrapping="Wrap" />
-        <StackPanel Orientation="Horizontal" Spacing="8">
-          <TextBlock Text="Region:" VerticalAlignment="Center" Width="100" />
-          <ComboBox ItemsSource="{Binding Regionen}"
+        <TextBlock Classes="gruppe" Text="Form" Margin="0,12,0,0" />
+        <Grid ColumnDefinitions="108,*">
+          <TextBlock Grid.Column="0" Text="Form-Text:" VerticalAlignment="Center" />
+          <TextBox Grid.Column="1" Text="{Binding FormText}" />
+        </Grid>
+        <TextBlock Classes="leise">
+          leer = Grundform; z.B. &quot;Rot&quot;, &quot;XL&quot; oder &quot;?&quot;
+        </TextBlock>
+        <Grid ColumnDefinitions="108,*">
+          <TextBlock Grid.Column="0" Text="Region:" VerticalAlignment="Center" />
+          <ComboBox Grid.Column="1"
+                    ItemsSource="{Binding Regionen}"
                     SelectedIndex="{Binding RegionIndex}"
-                    MinWidth="150" />
-        </StackPanel>
-        <TextBlock Text="nur f&#xFC;r Regionalformen, z.B. Alola"
-                   Opacity="0.6"
-                   TextWrapping="Wrap" />
+                    HorizontalAlignment="Stretch" />
+        </Grid>
+        <TextBlock Classes="leise" Text="nur f&#xFC;r Regionalformen, z.B. Alola" />
         <CheckBox Content="Shiny verf&#xFC;gbar"
                   IsChecked="{Binding ShinyVerfuegbar}" />
 
@@ -79,11 +74,12 @@
                     Spacing="4"
                     Margin="0,12,0,0">
           <Button Content="L&#xF6;schen"
-                  Command="{Binding LoeschenCommand}" />
+                  Command="{Binding LoeschenCommand}"
+                  HorizontalAlignment="Stretch" />
           <StackPanel IsVisible="{Binding LoeschRueckfrageSichtbar}"
                       Spacing="4">
             <TextBlock Text="Diese Form wirklich l&#xF6;schen?"
-                       Foreground="Red"
+                       Foreground="{DynamicResource FehlerBrush}"
                        TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="8">
               <Button Content="Ja, l&#xF6;schen"

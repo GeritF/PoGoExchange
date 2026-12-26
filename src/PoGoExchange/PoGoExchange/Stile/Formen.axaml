@@ -1,0 +1,116 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:svc="using:PoGoExchange.Services"
+        xmlns:views="using:PoGoExchange.Views">
+  <!--
+  Formen und Masse aller Seiten, siehe DESIGN.md. Farben stehen in Farben.axaml,
+  Schriftgroessen in Views/Schriftgroessen.cs.
+  Bewusst ohne Schatten und Farbverlaeufe ("Performance vor Schoen").
+  Hauptbutton einer Seite: Classes="accent", kleiner Button: Classes="klein".
+  Gruppenueberschrift: Classes="gruppe", zurueckhaltender Text: Classes="leise".
+  Karte: Border mit Classes="karte". Auswahl eines Pokemon oder einer Form:
+  ListBox mit Classes="auswahl".
+  -->
+  <Styles.Resources>
+    <!-- Namen des Fluent-Themas -->
+    <CornerRadius x:Key="ControlCornerRadius">10</CornerRadius>
+    <CornerRadius x:Key="OverlayCornerRadius">10</CornerRadius>
+    <x:Double x:Key="TextControlThemeMinHeight">42</x:Double>
+    <Thickness x:Key="TextControlThemePadding">12,10,12,10</Thickness>
+    <x:Double x:Key="ComboBoxMinHeight">42</x:Double>
+    <Thickness x:Key="CheckBoxBorderThemeThickness">2</Thickness>
+    <FontWeight x:Key="TabItemHeaderThemeFontWeight">SemiBold</FontWeight>
+    <x:Double x:Key="TabItemMinHeight">42</x:Double>
+    <Thickness x:Key="TabItemHeaderMargin">10,0,10,0</Thickness>
+  </Styles.Resources>
+
+  <Style Selector="TextBlock.gruppe">
+    <Setter Property="FontSize" Value="{x:Static views:Schriftgroessen.Gruppe}" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector="TextBlock.leise">
+    <Setter Property="FontSize" Value="{x:Static views:Schriftgroessen.Leise}" />
+    <Setter Property="Foreground" Value="{DynamicResource LeiseBrush}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+
+  <Style Selector="Border.karte">
+    <Setter Property="Padding" Value="12,9" />
+    <Setter Property="Background" Value="{DynamicResource KarteBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RandBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="14" />
+  </Style>
+
+  <Style Selector="Button">
+    <Setter Property="MinHeight" Value="44" />
+    <Setter Property="Padding" Value="14,6" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.klein">
+    <Setter Property="MinHeight" Value="38" />
+    <Setter Property="Padding" Value="12,4" />
+    <Setter Property="FontSize" Value="{x:Static views:Schriftgroessen.KleinerButton}" />
+  </Style>
+  <Style Selector="RepeatButton">
+    <Setter Property="MinHeight" Value="44" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+
+  <Style Selector="CheckBox">
+    <Setter Property="CornerRadius" Value="6" />
+  </Style>
+
+  <Style Selector="TabItem">
+    <Setter Property="FontSize" Value="{x:Static views:Schriftgroessen.Text}" />
+  </Style>
+  <Style Selector="TabItem /template/ Border#PART_SelectedPipe">
+    <Setter Property="Height" Value="3" />
+  </Style>
+
+  <Style Selector="ListBox">
+    <Setter Property="Background" Value="{DynamicResource KarteBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RandBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="10" />
+  </Style>
+
+  <!-- Auswahl: je Ziel eine Karte. Flaeche und Rand zeichnet die Zeile selbst,
+       ohne zusaetzliches Element, damit das Scrollen schnell bleibt. -->
+  <Style Selector="ListBox.auswahl">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="ItemTemplate">
+      <DataTemplate x:DataType="svc:IAuswahlZiel">
+        <!-- Die beiden Run ohne Zwischenraum, sonst entsteht ein Leerzeichen -->
+        <TextBlock TextWrapping="Wrap"><Run Text="{Binding Nummer}"
+             Foreground="{DynamicResource LeiseBrush}" /><Run Text="{Binding Text}"
+             FontWeight="Bold" /></TextBlock>
+      </DataTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="ListBox.auswahl ListBoxItem">
+    <Setter Property="Margin" Value="0,0,0,6" />
+    <Setter Property="Padding" Value="12,10" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RandBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="14" />
+  </Style>
+  <Style Selector="ListBox.auswahl ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource KarteBrush}" />
+  </Style>
+  <Style Selector="ListBox.auswahl ListBoxItem:selected">
+    <Setter Property="BorderBrush" Value="{DynamicResource HauptBrush}" />
+  </Style>
+  <Style Selector="ListBox.auswahl ListBoxItem:selected /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource MarkeBrush}" />
+  </Style>
+  <Style Selector="ListBox.auswahl ListBoxItem:pressed /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource RandBrush}" />
+  </Style>
+</Styles>

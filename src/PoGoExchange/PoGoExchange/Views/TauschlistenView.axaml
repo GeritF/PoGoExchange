@@ -8,7 +8,7 @@
     <TextBlock DockPanel.Dock="Top"
                Text="{Binding Meldungshinweis}"
                IsVisible="{Binding HatMeldungen}"
-               Foreground="DarkOrange"
+               Foreground="{DynamicResource WarnungBrush}"
                TextWrapping="Wrap"
                Margin="8" />
     <TabControl>
