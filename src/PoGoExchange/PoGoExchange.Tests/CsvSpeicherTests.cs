@@ -171,6 +171,44 @@ public class CsvSpeicherTests : IDisposable
     Assert.True(pokemon.InGoVerfuegbar);
   }
 
+  // Zweite Spalte "name" zaehlt nicht, "Kategorie" fehlt, "Notiz" ist unbekannt.
+  // Datensaetze: Trennzeichen und Umbruch im Feld, zu kurz, falsche DexNr
+  [Fact]
+  public void LesenMitPruefung_AbweichendeSpaltenUndZeilen()
+  {
+    var guid = Guid.NewGuid();
+    File.WriteAllText(
+      _pfad,
+      "NAME;Notiz;Guid;DexNr;name;InGoVerfuegbar\r\n" +
+      $"\"Glu;man\nda\";x;{guid};4;falsch;1\r\n" +
+      "\r\n" +
+      $"Bisasam;x;{guid};1\r\n" +
+      $"Schiggy;x;{guid};sieben;;1\r\n",
+      new UTF8Encoding(true));
+
+    var ergebnis = CsvSpeicher.LesenMitPruefung<Pokemon, PokemonMap>(_pfad);
+
+    Assert.Equal(["Kategorie"], ergebnis.FehlendeSpalten);
+    Assert.Equal(["Notiz"], ergebnis.UnbekannteSpalten);
+    Assert.Equal(["Glu;man\nda", "Bisasam"], ergebnis.Eintraege.Select(p => p.Name));
+    Assert.Equal([4, 1], ergebnis.Eintraege.Select(p => p.DexNr));
+    Assert.Equal([true, false], ergebnis.Eintraege.Select(p => p.InGoVerfuegbar));
+    Assert.Equal(4, Assert.Single(ergebnis.Fehler).Zeile);
+  }
+
+  [Fact]
+  public void LesenMitPruefung_LeereDatei_MeldetAlleSpaltenAlsFehlend()
+  {
+    File.WriteAllText(_pfad, "");
+
+    var ergebnis = CsvSpeicher.LesenMitPruefung<Pokemon, PokemonMap>(_pfad);
+
+    Assert.Equal(CsvSpeicher.Spaltennamen<Pokemon, PokemonMap>(), ergebnis.FehlendeSpalten);
+    Assert.Empty(ergebnis.UnbekannteSpalten);
+    Assert.Empty(ergebnis.Eintraege);
+    Assert.Empty(ergebnis.Fehler);
+  }
+
   [Theory]
   [InlineData("Guid;DexNr;Name;Kategorie;InGoVerfuegbar\r\n{0};1;Bisasam;;1\r\n", true)]
   [InlineData("Guid;DexNr;Name;Kategorie\r\n{0};1;Bisasam;\r\n", false)]

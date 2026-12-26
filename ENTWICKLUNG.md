@@ -371,6 +371,26 @@ Stand: 2026-12-25, 562 Tests gruen (Debug).
   Die rund 90 ms mehr beim ersten Oeffnen sind nicht untersucht. "Zeile
   bearbeiten" 502 ms, danach 268-348 ms; "Neuer Sucheintrag" beim ersten
   Oeffnen 485 ms, Scrollen in der Auswahl ohne Haenger ab 100 ms.
+- **App-Start im Release** (2026-12-26, Galaxy S10, je 6 Kaltstarts mit
+  `adb shell am start -W`, Wert `TotalTime`): Debug 2,60-2,65 s, Release
+  1,48-1,51 s. Das Release ist vorab uebersetzt (AOT) und laesst ungenutzten
+  Code weg (80 Module). Aufteilung, gemessen in einer Kopie ausserhalb des
+  Projekts mit eingeschaltetem Waechter: Laufzeit bis zu unserem Code 340 ms,
+  Thema 220 ms, Darstellung laden 70 ms, Fenster und Uebriges 140 ms, Daten
+  250 ms, danach bis zur freien Oberflaeche (vor allem erstes Zeichnen) 570 ms.
+  Der normale Release-Build enthaelt keine Messung.
+- **CSV-Dateien in einem Durchgang lesen** (eingebaut): Frueher las
+  `CsvSpeicher.LesenMitPruefung` jede Datei roh, schrieb sie im Speicher neu
+  und las sie noch einmal. Jetzt ordnet `Services/SpaltenParser.cs` die Spalten
+  beim Lesen um. Gewinn im Release nur rund 15 ms, aber einfacher.
+- **Erstes Zeichnen untersucht** (Release-Messkopie mit Zeitmarken, S10, je 3
+  Kaltstarts, mittlerer `TotalTime`): normal 1571 ms, nur Kopfzeile ohne
+  Hauptseite 1325 ms, nur ein Text statt `MainView` 1234 ms. Die Hauptseite
+  kostet also rund 250 ms (XAML aufbauen 76, Messen 120, Anordnen 34 ms), der
+  Rahmen `MainView` rund 90 ms. Der Rest entsteht auch ohne unsere Oberflaeche.
+- **Beim Messen beachten:** Das Handy muss entsperrt sein. Gesperrt und mit
+  dunklem Bildschirm lief alles etwa dreimal so langsam, und `am start -W`
+  lieferte keinen `TotalTime`.
 - **Massstab fuer den Umbau:** das S10. Vorschlag (noch nicht von Gerit
   bestaetigt): Tauschlisten dort nach dem ersten Oeffnen unter 300 ms; nach
   jedem groesseren Umbauschritt messen.
@@ -480,8 +500,7 @@ sollen nicht erneut vorgeschlagen werden, ausser Gerit fragt danach.
   entfernt.
 - **Performance, gemessen und verworfen:** Listen in einem Rutsch ersetzen
   statt einzeln fuellen (am Laptop nur 1-2 ms) und eigene Daten im Hintergrund
-  laden (nur etwa 110 von 1100 ms Startzeit am Laptop). Ein eigener
-  Release-Test mit Waechter lohnt den Aufwand nicht (Gerit). Kuenstliche
+  laden (nur etwa 110 von 1100 ms Startzeit am Laptop). Kuenstliche
   Bremsen (`Sleep`) sind durch das echte aeltere Handy (S10) ersetzt.
 - **Getrennte Test-App** mit eigener `ApplicationId`. Getestet wird mit der
   normalen App und den echten Listen (Gerit); vorher exportieren.

@@ -74,11 +74,12 @@ public static class CsvSpeicher
   public static CsvLeseErgebnis<T> LesenMitPruefung<T, TMap>(string pfad)
     where TMap : ClassMap<T>, new()
   {
-    var roh = RohLesen(pfad);
+    using var reader = new StreamReader(pfad, Utf8MitBom, detectEncodingFromByteOrderMarks: true);
+    using var parser = new CsvParser(reader, LeseKonfiguration());
     var erwartet = Spaltennamen<T, TMap>();
-    var kopf = roh.Count == 0
-      ? new List<string>()
-      : roh[0].Select(TextBereinigung.Bereinigen).ToList();
+    var kopf = parser.Read()
+      ? (parser.Record ?? []).Select(TextBereinigung.Bereinigen).ToList()
+      : [];
 
     var fehlend = erwartet
       .Where(s => !kopf.Contains(s, StringComparer.OrdinalIgnoreCase))
@@ -90,48 +91,24 @@ public static class CsvSpeicher
       .Select(s => kopf.FindIndex(k => string.Equals(k, s, StringComparison.OrdinalIgnoreCase)))
       .ToArray();
 
-    // Datensaetze in die erwartete Spaltenreihenfolge bringen, fehlende Spalten leer
-    var normiert = new StringWriter();
-    using (var writer = new CsvWriter(normiert, SchreibKonfiguration(), leaveOpen: true))
-    {
-      foreach (var name in erwartet)
-      {
-        writer.WriteField(name);
-      }
-
-      writer.NextRecord();
-      foreach (var zeile in roh.Skip(1))
-      {
-        foreach (var index in indizes)
-        {
-          writer.WriteField(index >= 0 && index < zeile.Length ? zeile[index] : "");
-        }
-
-        writer.NextRecord();
-      }
-    }
-
     var eintraege = new List<T>();
     var fehler = new List<CsvZeilenFehler>();
-    using (var reader = new StringReader(normiert.ToString()))
-    using (var csv = new CsvReader(reader, LeseKonfiguration()))
+    using var csv = new CsvReader(new SpaltenParser(parser, [.. erwartet], indizes));
+    csv.Context.RegisterClassMap<TMap>();
+    csv.Read();
+    csv.ReadHeader();
+    var zeilenNummer = 1;
+    while (csv.Read())
     {
-      csv.Context.RegisterClassMap<TMap>();
-      csv.Read();
-      csv.ReadHeader();
-      var zeilenNummer = 1;
-      while (csv.Read())
+      zeilenNummer++;
+      try
       {
-        zeilenNummer++;
-        try
-        {
-          eintraege.Add(csv.GetRecord<T>()!);
-        }
-        catch (Exception ex) when (
-          ex is CsvHelperException or FormatException or ArgumentException or OverflowException)
-        {
-          fehler.Add(new CsvZeilenFehler(zeilenNummer, KurzeMeldung(ex)));
-        }
+        eintraege.Add(csv.GetRecord<T>()!);
+      }
+      catch (Exception ex) when (
+        ex is CsvHelperException or FormatException or ArgumentException or OverflowException)
+      {
+        fehler.Add(new CsvZeilenFehler(zeilenNummer, KurzeMeldung(ex)));
       }
     }
 
@@ -165,19 +142,6 @@ public static class CsvSpeicher
     }
 
     File.Move(temp, pfad, overwrite: true);
-  }
-
-  private static List<string[]> RohLesen(string pfad)
-  {
-    var zeilen = new List<string[]>();
-    using var reader = new StreamReader(pfad, Utf8MitBom, detectEncodingFromByteOrderMarks: true);
-    using var parser = new CsvParser(reader, LeseKonfiguration());
-    while (parser.Read())
-    {
-      zeilen.Add(parser.Record ?? []);
-    }
-
-    return zeilen;
   }
 
   // Innerste Fehlermeldung, nur die erste Zeile (CsvHelper haengt viel Kontext an)
