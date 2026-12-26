@@ -94,8 +94,11 @@ ausfuehren "Build erfolgreich" desktop_bauen win-x64 "$arbeit/windows"
 
 echo "=== Linux ==="
 ausfuehren "Build erfolgreich" desktop_bauen linux-x64 "$arbeit/linux"
-[ -f "$arbeit/linux/$name/PoGoExchange.Desktop" ] || abbruch "Programmdatei fehlt"
-chmod +x "$arbeit/linux/$name/PoGoExchange.Desktop"
+# Dateimanager halten die Endung ".Desktop" fuer eine Verknuepfung (.desktop) und
+# starten das Programm dann nicht per Doppelklick
+mv "$arbeit/linux/$name/PoGoExchange.Desktop" "$arbeit/linux/$name/PoGoExchange" \
+  || abbruch "Programmdatei fehlt"
+chmod +x "$arbeit/linux/$name/PoGoExchange"
 
 echo "=== Android (dauert einige Minuten) ==="
 # Immer frisch bauen, damit keine mit dem Debug-Schluessel signierte APK uebrig ist

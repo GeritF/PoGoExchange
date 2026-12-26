@@ -94,7 +94,8 @@ Programm keine kostenpflichtige Signatur hat. Mit "Weitere Informationen" >
 "Trotzdem ausfuehren" startet es.
 
 **Linux:** Die Datei mit der Endung `_Linux.tar.gz` laden, entpacken und im
-entpackten Ordner `./PoGoExchange.Desktop` starten.
+entpackten Ordner `PoGoExchange` starten, per Doppelklick oder im Terminal mit
+`./PoGoExchange`.
 
 **Updates:** Das Programm beenden, die neue Datei entpacken und den alten
 Programmordner loeschen. Die eigenen Listen bleiben erhalten, sie liegen in einem

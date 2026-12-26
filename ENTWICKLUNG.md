@@ -837,6 +837,10 @@ sollen nicht erneut vorgeschlagen werden, ausser Gerit fragt danach.
   Windows in `%LOCALAPPDATA%\Xamarin\Mono for Android\`. Eine Kopie sicher
   ausserhalb der Rechner ablegen, nie ins Repository. Fuer eine Verteilung
   der App ist ein eigener Release-Schluessel mit Passwort noetig.
+- **Linux, Endung ".Desktop":** Der Dateimanager haelt `PoGoExchange.Desktop` fuer
+  eine Verknuepfung (`.desktop`) und meldet beim Doppelklick "Beim Starten der
+  Anwendung ist ein Fehler aufgetreten". `Release_Bauen.sh` benennt die Datei
+  deshalb im Linux-Paket in `PoGoExchange` um.
 - **Android-Entwicklerregistrierung:** Google verlangt sie weltweit ab 2027
   (Monat nicht genannt, Stand 2026-12-26). Ohne sie brauchen Anwender den
   "Advanced Flow", beschrieben in der README ("Installation auf Android"). Der
