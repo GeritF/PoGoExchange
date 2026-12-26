@@ -400,6 +400,25 @@ Stand: 2026-12-25, 562 Tests gruen (Debug).
   Kaltstart die App vorher in den Android-Einstellungen beenden
   ("Stopp erzwingen").
 
+### Versionsnummer (eingebaut)
+
+- Vierstellig "W.X.Y.Z", Beginn mit 1.0.0.0 (Gerit; die Regeln koennen sich noch
+  aendern). Steigt eine Stelle, werden alle Stellen rechts davon 0.
+
+  | Stelle | steigt bei                                                         |
+  |--------|--------------------------------------------------------------------|
+  | W      | anderer Technologie, anderem Basis-Design oder massiv geaenderter Datenstruktur (alte Daten evtl. nicht uebernehmbar) |
+  | X      | neuen Daten: Spalten, Listen, Einstellungen                        |
+  | Y      | neuen sichtbaren Funktionen, auch neuen Nutzdaten (Vorschlag)      |
+  | Z      | Fehlerbehebungen, Performance und Aehnlichem                       |
+
+- Einzige Stelle: `src/PoGoExchange/Directory.Build.props`, gilt fuer alle
+  Projekte. Jede Stelle hoechstens 99: Android braucht eine steigende ganze Zahl
+  und bekommt sie daraus berechnet (1.2.3.4 wird 1020304).
+- Anzeige unter "Systemdaten" fest ueber "Zurueck" (`Services/Programmversion.cs`):
+  Version, Plattform und "Release" oder "Debug" ("Debug" in der Warnfarbe). Steht
+  auch im Text von "Kopieren", damit sie bei Fehlermeldungen dabei ist.
+
 ### Einstellungen des Geraets (eingebaut)
 
 - `geraet.csv` (`Services/GeraeteEinstellungen.cs`), bewusst getrennt von
@@ -818,6 +837,12 @@ sollen nicht erneut vorgeschlagen werden, ausser Gerit fragt danach.
   Windows in `%LOCALAPPDATA%\Xamarin\Mono for Android\`. Eine Kopie sicher
   ausserhalb der Rechner ablegen, nie ins Repository. Fuer eine Verteilung
   der App ist ein eigener Release-Schluessel mit Passwort noetig.
+- **Android-Entwicklerregistrierung:** Google verlangt sie weltweit ab 2027
+  (Monat nicht genannt, Stand 2026-12-26). Ohne sie brauchen Anwender den
+  "Advanced Flow", beschrieben in der README ("Installation auf Android"). Der
+  Ablauf dort stammt aus Googles Hilfe und Presseberichten, er ist nicht auf den
+  eigenen Geraeten erprobt; vor jedem Release kurz gegenlesen. `adb` ist
+  ausgenommen.
 - **`adb install` auf dem S10** meldet "Incremental installation not
   allowed"; das ist harmlos, adb wechselt selbst auf den normalen Weg.
 - **`Padding` der `MainView` nicht setzen:** Dort legt Avalonia auf Android
@@ -860,6 +885,14 @@ sollen nicht erneut vorgeschlagen werden, ausser Gerit fragt danach.
     hochgeladen.
   - `DatenAufsHandy.sh`: persoenliche Daten in die Debug-App kopieren
     (ueberschreibt sie).
+- Release bauen (nur Linux): `bash verteilung/Release_Bauen.sh` fragt das Passwort
+  ab, laesst die Tests laufen und legt APK, Windows-ZIP, Linux-Archiv und
+  Pruefsummen in `../3c_Release_PoGoExchange/<Version>/` ab (neben dem
+  Projektordner). Der Schluessel liegt in `../3b_Schluessel_PoGoExchange/`, nie
+  im Repository. Das Skript bricht ab, wenn die APK nicht mit ihm signiert ist.
+  Kommt eine Bibliothek hinzu, `LIZENZEN_DRITTER.txt` ergaenzen (bewusst UTF-8
+  wegen der Eigennamen); das Skript haengt die Hinweise von .NET, SkiaSharp,
+  HarfBuzzSharp und ANGLE an und legt die Datei den Paketen bei.
 - Nutzdaten: die echten (1025 Pokemon) in `PoGoExchange/Nutzdaten/`;
   Testdaten (11 Pokemon) in `PoGoExchange.Tests/Testdaten/`. Persoenliche
   Beispieldaten nur im Datenordner, nicht im Repository.
@@ -926,10 +959,26 @@ sollen nicht erneut vorgeschlagen werden, ausser Gerit fragt danach.
   nach `eigene_formen.csv` uebernehmen). Bisher wurde nie eine offizielle
   Form entfernt; erst bauen, wenn der Fall eintritt.
 
+### Ideen fuer spaeter
+
+- **Tauschlisten direkt austauschen:** vor Ort per Bluetooth von Handy zu Handy
+  oder per WLAN (Handy und PC, Handy und Handy), statt den Text ueber einen
+  Messenger zu schicken. Anders als der WLAN-Abgleich oben ersetzt das keine
+  eigenen Daten, sondern uebergibt nur die Tauschliste zum Abgleichen.
+- **Berechtigung INTERNET** im Android-Manifest bleibt deshalb bestehen: Sie wird
+  heute nicht genutzt, Verbindungen per WLAN brauchen sie aber. Bluetooth braucht
+  eigene Berechtigungen. Kommt der Austausch, den Abschnitt "Rechtliche Hinweise"
+  der README pruefen.
+- **APK verkleinern:** Sie enthaelt auch die Fassung fuer x86_64, die fast nur
+  Emulatoren nutzen. Ohne sie waere die APK statt 50 MB etwa halb so gross. Auf
+  die Startzeit hat das voraussichtlich keinen Einfluss, denn das Handy laedt nur
+  die passende Fassung.
+
 ### Aufraeumen bei Gelegenheit
 
 Hier werden kleine Aufraeumpunkte gesammelt, die waehrend anderer Runden
 auffallen (z.B. Hinweise aus dem Hauptchat), und bei passender Gelegenheit
 nebenbei erledigt.
 
-- Derzeit keine offenen Punkte (letzte Aufraeumrunde 2026-11-27).
+- Android: Unter dem App-Symbol steht "PoGoExchange.Android" statt "PoGoExchange"
+  (`Label` in `MainActivity.cs`).

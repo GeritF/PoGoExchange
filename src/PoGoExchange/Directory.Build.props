@@ -1,0 +1,15 @@
+<Project>
+  <!--
+  Version der App, einzige Stelle fuer alle Projekte. Wann welche Stelle steigt,
+  steht in ENTWICKLUNG.md ("Versionsnummer"). Jede Stelle hoechstens 99, sonst
+  stimmt die Reihenfolge der Android-Versionsnummer nicht mehr.
+  -->
+  <PropertyGroup>
+    <VersionW>1</VersionW>
+    <VersionX>0</VersionX>
+    <VersionY>0</VersionY>
+    <VersionZ>0</VersionZ>
+    <Version>$(VersionW).$(VersionX).$(VersionY).$(VersionZ)</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+</Project>

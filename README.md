@@ -4,6 +4,10 @@ Verwaltung von Tausch- und Sammellisten fuer Pokemon GO, mit besonderem
 Fokus auf Shiny-Tausche (Glueckstausch). Laeuft unter Linux, Windows und
 Android aus einer gemeinsamen Codebasis (C#, .NET, Avalonia UI).
 
+**Inoffizielles Fan-Projekt:** Dieses Programm steht in keiner Verbindung zu
+Nintendo, The Pok&eacute;mon Company, Scopely oder Niantic, siehe
+[Rechtliche Hinweise](#5-rechtliche-hinweise).
+
 Hinweis zur Schreibweise: Dieses Dokument ist bewusst in reinem ASCII
 gehalten (ae, oe, ue, ss statt Umlauten), damit das Encoding
 editorunabhaengig bleibt. Das Programm selbst und seine Datendateien
@@ -15,6 +19,8 @@ Die Einrichtung der Entwicklungsumgebung ist in
 ## Inhalt
 
 1. [Funktionen fuer Anwender](#1-funktionen-fuer-anwender)
+   - [Installation unter Windows und Linux](#installation-unter-windows-und-linux)
+   - [Installation auf Android](#installation-auf-android)
    - [Grundidee](#grundidee)
    - [Aufbau der Oberflaeche](#aufbau-der-oberflaeche)
    - [Formen und Merkmale](#formen-und-merkmale)
@@ -69,10 +75,96 @@ Die Einrichtung der Entwicklungsumgebung ist in
    - [Sprache](#sprache)
    - [Plattformen](#plattformen)
 4. [Hinweise zur Entwicklung](#4-hinweise-zur-entwicklung)
+5. [Rechtliche Hinweise](#5-rechtliche-hinweise)
 
 ---
 
 # 1. Funktionen fuer Anwender
+
+## Installation unter Windows und Linux
+
+Die Dateien liegen auf der GitHub-Seite dieses Projekts unter "Releases". Eine
+Installation ist nicht noetig, .NET ist enthalten. Voraussetzung ist ein
+64-Bit-System (x64).
+
+**Windows:** Die Datei mit der Endung `_Windows.zip` laden, **vollstaendig
+entpacken** und im entpackten Ordner `PoGoExchange.Desktop.exe` starten. Meldet
+Windows "Der Computer wurde durch Windows geschuetzt", liegt das daran, dass das
+Programm keine kostenpflichtige Signatur hat. Mit "Weitere Informationen" >
+"Trotzdem ausfuehren" startet es.
+
+**Linux:** Die Datei mit der Endung `_Linux.tar.gz` laden, entpacken und im
+entpackten Ordner `./PoGoExchange.Desktop` starten.
+
+**Updates:** Das Programm beenden, die neue Datei entpacken und den alten
+Programmordner loeschen. Die eigenen Listen bleiben erhalten, sie liegen in einem
+anderen Ordner (siehe "Wo die Daten liegen").
+
+Wer die Dateien pruefen moechte, findet ihre SHA256-Pruefsummen in
+`SHA256SUMS.txt`.
+
+## Installation auf Android
+
+Die App gibt es nicht im Play Store, sondern als APK-Datei auf der
+GitHub-Seite dieses Projekts unter "Releases". Bitte nur von dort laden.
+
+1. Die Datei mit der Endung `.apk` auf dem Handy herunterladen und oeffnen.
+2. Beim ersten Mal fragt Android, ob der Browser bzw. die Dateien-App Apps
+   installieren darf. Das fuer diese App erlauben und die Installation
+   fortsetzen.
+3. Meldet das Handy, dass die App von einem **nicht bestaetigten Entwickler**
+   stammt, und laesst sich nicht installieren: siehe naechster Abschnitt.
+
+**Samsung:** Blockiert die "Automatische Sperre" die Installation, laesst sie
+sich unter Einstellungen > "Sicherheit und Datenschutz" > "Automatische Sperre"
+voruebergehend ausschalten. Danach wieder einschalten.
+
+**Updates:** Die neue APK-Datei genauso laden und ueber die vorhandene App
+installieren. Die App vorher **nicht deinstallieren**, sonst sind die eigenen
+Listen weg.
+
+### Apps von nicht bestaetigten Entwicklern zulassen
+
+Google laesst auf Android-Geraeten mit Google-Diensten (ab Android 8) kuenftig
+nur noch Apps zu, deren Entwickler sich bei Google registriert haben. Das gilt
+seit Ende September 2026 zuerst in Brasilien, Indonesien, Singapur und
+Thailand, weltweit laut Google im Jahr 2027. Diese App ist nicht registriert.
+Wer sie dann installieren oder aktualisieren moechte, muss das einmalig
+freischalten (bei Google "Advanced Flow"). **Dabei gibt es eine Wartezeit von
+24 Stunden**, also am besten rechtzeitig erledigen:
+
+1. **Entwickleroptionen einschalten:** In den Einstellungen unter "Ueber das
+   Telefon" siebenmal auf "Build-Nummer" tippen (Samsung: "Telefoninfo" >
+   "Softwareinformationen" > "Buildnummer") und die Geraete-PIN eingeben.
+2. **Freischalten:** Einstellungen > "System" > "Entwickleroptionen" (Samsung:
+   "Entwickleroptionen" ganz unten in den Einstellungen) > "Apps von nicht
+   bestaetigten Entwicklern zulassen" einschalten und mit der Displaysperre
+   bestaetigen.
+3. **Rueckfrage beantworten:** Android fragt, ob jemand zu diesem Schritt
+   draengt. Das schuetzt vor Betruegern am Telefon. Wer dazu gedraengt wird,
+   sollte hier abbrechen.
+4. **Handy neu starten.** Erst danach laufen die 24 Stunden.
+5. **Nach 24 Stunden** denselben Punkt in den Entwickleroptionen wieder oeffnen,
+   mit Fingerabdruck, Gesicht oder PIN bestaetigen und waehlen, ob die
+   Freischaltung **7 Tage** oder **unbegrenzt** gilt.
+6. **App installieren.** Android warnt weiterhin; mit "Trotzdem installieren"
+   geht es weiter.
+
+Gut zu wissen:
+
+- Die Freischaltung gilt fuer alle Apps, nicht nur fuer diese. Google raet von
+  "unbegrenzt" ab. "7 Tage" genuegt fuer die Installation, fuer ein spaeteres
+  Update muss die Freischaltung aber wieder aktiv sein.
+- Die Entwickleroptionen selbst duerfen danach wieder ausgeschaltet werden.
+- Fehlt der Punkt in den Entwickleroptionen, hat das Handy die Funktion
+  vielleicht noch nicht: Google verteilt sie seit August 2026 schrittweise.
+  Laesst sich die App ohne Meldung installieren, ist nichts weiter noetig.
+- Wer das Handy per USB mit einem PC verbindet und `adb install` nutzt, braucht
+  die Freischaltung nicht.
+
+Menuenamen koennen je nach Hersteller und Android-Version abweichen (Stand
+Dezember 2026). Massgeblich ist die
+[Android-Hilfe von Google](https://support.google.com/android/answer/17588095?hl=de).
 
 ## Grundidee
 
@@ -99,7 +191,9 @@ Die Hauptseite fuehrt ueber Kacheln zu den Bereichen:
 - **Systemdaten**: die **Systeminformationen** mit "Kopieren" direkt ueber dem
   Text: Datenordner, Nutzdaten-Version, Anzahl der Pokemon (mit eigenen),
   eigene Pokemon, eigene Formen, Shiny-Freischaltungen, Zeilen der Listen (bei
-  "Habe ich" auch Exemplare), letzte Aenderung und Lademeldungen
+  "Habe ich" auch Exemplare), letzte Aenderung und Lademeldungen. Fest am
+  unteren Rand stehen Version, Plattform (Android, Windows, Linux) und Art des
+  Programms ("Release" oder "Debug"); "Kopieren" nimmt sie mit
 - **Beenden**, fest am unteren Rand.
 
 Angezeigte Texte schreiben "Pokemon" mit Akzent (e mit Akut); diese
@@ -2116,10 +2210,8 @@ zugeordnet werden koennen.
   nehmen die Region als optionalen Parameter (null = alle). In der Oberflaeche
   ist die Auswahl ein eigener Baustein (`RegionFilterViewModel`,
   `RegionFilterView`), den die Listen-Registerkarten, alle Seiten mit
-  Pokemon-Auswahl und "+ Mehrere" einbinden. `BeschriftungsBreite` an der
-  View richtet die Beschriftung bei Bedarf mit anderen Zeilen aus (bei
-  "+ Mehrere" 100). "+ Mehrere" uebergibt die Region an `SammelSuche`, die
-  gewollt nur ueber die Dex-Nummer filtert.
+  Pokemon-Auswahl und "+ Mehrere" einbinden. "+ Mehrere" uebergibt die Region
+  an `SammelSuche`, die gewollt nur ueber die Dex-Nummer filtert.
 - Die Oberflaeche verwendet eine eigene, testbare Navigation
   (`ViewModels/Navigation.cs`) mit einem Seitenstapel. Seiten werden nur in
   `Views/MainView.axaml` ausdruecklich ihren ViewModels zugeordnet (keine
@@ -2163,3 +2255,43 @@ zugeordnet werden koennen.
   C#-Klasse keine Eigenschaft mit ihrem eigenen Namen haben darf:
   `PokemonForm` (Datei `formen.csv`, Spalte `Form`) und `RegionBereich`
   (Datei `regionen.csv`, Spalte `Region`).
+- Die Versionsnummer steht nur in `src/PoGoExchange/Directory.Build.props`. Wann
+  welche Stelle steigt, beschreibt `ENTWICKLUNG.md` ("Versionsnummer").
+
+---
+
+# 5. Rechtliche Hinweise
+
+**Zweck:** Ein kostenloses Zusatzprogramm, das Spielern von Pok&eacute;mon GO hilft,
+ihre Tausch- und Sammellisten zu fuehren und mit den Listen anderer Spieler
+abzugleichen. Getauscht wird ausschliesslich im Spiel selbst.
+
+**Kein Zugriff auf das Spiel:** Das Programm verbindet sich nicht mit
+Pok&eacute;mon GO oder dessen Servern, fragt keine Zugangsdaten ab, liest und
+veraendert keine Spieldaten und automatisiert nichts. Alle Eintraege macht der
+Anwender selbst; sie bleiben auf seinem Geraet, bis er sie selbst weitergibt.
+
+**Keine Verbindung zu den Rechteinhabern:** Dies ist ein inoffizielles
+Fan-Projekt. Es wird von Nintendo, Creatures Inc., GAME FREAK inc.,
+The Pok&eacute;mon Company, Scopely und Niantic weder angeboten noch unterstuetzt,
+gesponsert oder genehmigt.
+
+**Marken:** Pok&eacute;mon, Pok&eacute;mon GO und die Namen der Pok&eacute;mon sind
+Marken von Nintendo bzw. ihren jeweiligen Inhabern. Sie werden hier nur genannt,
+um zu beschreiben, wofuer das Programm gedacht ist. Das Programm enthaelt keine
+Bilder, Logos, Klaenge oder anderen Dateien aus den Spielen; das App-Symbol ist
+eine eigene Zeichnung.
+
+**Datenquellen:** Die Angaben zu Pok&eacute;mon und Formen wurden eigenstaendig
+zusammengestellt, geprueft und korrigiert. Als Nachschlagewerke dienten unter
+anderem [Pok&eacute;Wiki](https://www.pokewiki.de) und
+[Pok&eacute;mon GO Hub](https://pokemongohub.net).
+
+**Lizenz:** Der Quelltext steht unter der MIT-Lizenz (Datei `LICENSE`). Sie gilt nur
+fuer die eigenen Teile dieses Projekts und raeumt keine Rechte an den genannten
+Marken oder an Inhalten Dritter ein. Verwendete Bibliotheken haben eigene
+Lizenzen, siehe `LIZENZEN_DRITTER.txt`.
+
+**Keine Gewaehr:** Das Programm wird ohne Garantie bereitgestellt (siehe
+`LICENSE`). Die mitgelieferten Angaben zu Pok&eacute;mon und Formen koennen
+Fehler enthalten oder veraltet sein.

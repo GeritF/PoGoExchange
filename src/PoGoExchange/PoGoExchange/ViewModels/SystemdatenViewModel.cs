@@ -23,7 +23,15 @@ public sealed partial class SystemdatenViewModel : SeiteViewModel
 
   public override string Titel => "Systemdaten";
 
-  // Datenordner, Anzahl der Eintraege und Lademeldungen
+  // Zeile am unteren Rand, z.B. "Version 1.0.0.0 | Android | Release" (mit
+  // Mittelpunkt statt "|"); "Debug" wird hervorgehoben
+  public string Version { get; } =
+    $"Version {Programmversion.Nummer} \u00b7 {Programmversion.Plattform} \u00b7 ";
+
+  public string BuildArt { get; } = Programmversion.Art;
+  public bool IstDebug { get; } = Programmversion.IstDebug;
+
+  // Version, Datenordner, Anzahl der Eintraege und Lademeldungen
   public string Status { get; }
 
   // Rueckmeldung nach dem Kopieren, z.B. "In die Zwischenablage kopiert"
@@ -92,6 +100,8 @@ public sealed partial class SystemdatenViewModel : SeiteViewModel
   private static string StatusText(Datenbestand? bestand, string ordner, string ladefehler)
   {
     var text = new StringBuilder();
+    text.AppendLine(
+      $"Version: {Programmversion.Nummer} ({Programmversion.Plattform}, {Programmversion.Art})");
     text.AppendLine($"Datenordner: {ordner}");
 
     if (ladefehler != "")

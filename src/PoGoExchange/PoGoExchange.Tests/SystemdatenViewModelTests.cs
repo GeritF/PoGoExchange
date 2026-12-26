@@ -130,6 +130,16 @@ public class SystemdatenViewModelTests
   }
 
   [Fact]
+  public void Version_VierStellig_AuchImKopiertenText()
+  {
+    var vm = new SystemdatenViewModel(null, "/test/ordner", "");
+
+    Assert.Matches(@"^Version [1-9]\d?(\.\d{1,2}){3} \S+ (Windows|Linux) \S+ $", vm.Version);
+    Assert.Equal(vm.IstDebug ? "Debug" : "Release", vm.BuildArt);
+    Assert.StartsWith($"Version: {Programmversion.Nummer} (", vm.Status);
+  }
+
+  [Fact]
   public void Hauptseite_Ladefehler_VerweistAufSystemdatenMitDetails()
   {
     var navigation = new Navigation();

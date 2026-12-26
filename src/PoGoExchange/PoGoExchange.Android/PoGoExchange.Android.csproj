@@ -5,8 +5,11 @@
     <SupportedOSPlatformVersion>23</SupportedOSPlatformVersion>
     <Nullable>enable</Nullable>
     <ApplicationId>com.GeritF.PoGoExchange</ApplicationId>
-    <ApplicationVersion>1</ApplicationVersion>
-    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <!-- Android nimmt Updates nur mit gleicher oder hoeherer Nummer an: 1.2.3.4 wird 1020304 -->
+    <ApplicationVersion>$(VersionW)$(VersionX.PadLeft(2, '0'))</ApplicationVersion>
+    <ApplicationVersion>$(ApplicationVersion)$(VersionY.PadLeft(2, '0'))</ApplicationVersion>
+    <ApplicationVersion>$(ApplicationVersion)$(VersionZ.PadLeft(2, '0'))</ApplicationVersion>
+    <ApplicationDisplayVersion>$(Version)</ApplicationDisplayVersion>
     <AndroidPackageFormat>apk</AndroidPackageFormat>
     <AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
   </PropertyGroup>
